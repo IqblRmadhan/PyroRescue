@@ -1,19 +1,33 @@
 import { level1Map } from './Level1Map.js';
+import { needsLevel2Water } from './Level2Challenges.js';
 import { hideMissionLabels, showMissionLabelForTarget } from './PumpLabel.js';
 
 export function getMissionCameraTarget(level, challenge, scene, state = {}) {
     if (level === 1) return [null, level1Map.waterAction, level1Map.post1Action,
         level1Map.post2Action, level1Map.finish][challenge];
     if (level === 3) return scene.activeStep?.target;
+    if (challenge === 4 && state.fireOut) return scene.map.finish;
 
-    const requiredWater = state.requiredWater ?? scene.definitions?.[challenge]?.requiredWater ?? 0;
+    const hasCurrentWater = Number.isFinite(state.water) || Number.isFinite(scene.water);
     const currentWater = state.water ?? scene.water ?? 0;
-    if ((challenge === 1 || challenge >= 3) && currentWater < requiredWater) {
+    const sprays = state.sprays ?? scene.sprays ?? 0;
+    if (hasCurrentWater && needsLevel2Water(challenge, currentWater, sprays, scene.definitions)) {
         const pump = challenge >= 3 ? scene.map.evaluationPump : scene.map.pump;
         return pump?.action;
     }
 
     return scene.map.fires[challenge]?.action;
+}
+
+export function shouldFocusLevel2ObjectiveAfterWaterChange(
+    challenge,
+    initialWater,
+    currentWater,
+    sprays = 0,
+    definitions,
+) {
+    return needsLevel2Water(challenge, initialWater, sprays, definitions)
+        && !needsLevel2Water(challenge, currentWater, sprays, definitions);
 }
 
 // Sorot tujuan sebentar, lalu kembalikan pandangan ke posisi pemain.

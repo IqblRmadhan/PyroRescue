@@ -96,7 +96,12 @@ class PlayerProgressTest extends TestCase
     public function test_guests_have_no_level_locks_and_never_write_progress(): void
     {
         $this->post('/login/guest');
-        $this->get('/main-menu')->assertOk()->assertDontSee('Selesaikan semua misi di Level 1')->assertDontSee('Selesaikan semua misi di Level 2')->assertSee('Mode tamu');
+        $this->get('/main-menu')
+            ->assertOk()
+            ->assertDontSee('Selesaikan semua misi di Level 1')
+            ->assertDontSee('Selesaikan semua misi di Level 2')
+            ->assertSee('Pemain Tamu')
+            ->assertSee('Profil terkunci');
         $this->get('/game/2')->assertOk()->assertSee('data-progress-url=""', false);
         $this->postJson('/progress/challenge', ['level' => 2, 'challenge' => 4])->assertOk()->assertJsonPath('saved', false);
         $this->assertDatabaseCount('user_level_progress', 0);

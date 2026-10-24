@@ -15,7 +15,11 @@ import level2Challenges, {
 import Level2Scene from './scenes/Level2Scene.js';
 import Level3Scene from './scenes/Level3Scene.js';
 import level3Challenges from './Level3Challenges.js';
-import { focusMissionTarget, getMissionCameraTarget } from './MissionCamera.js';
+import {
+    focusMissionTarget,
+    getMissionCameraTarget,
+    shouldFocusLevel2ObjectiveAfterWaterChange,
+} from './MissionCamera.js';
 import { renderFireStatus } from './FireStatusHud.js';
 import { gameAudio, initGameAudioControls } from './GameAudio.js';
 import { shouldPlayTargetCue, playCollisionFeedback } from './GameFeedback.js';
@@ -762,8 +766,13 @@ async function runCode() {
         if (isLevel3 && latestState.step !== stepBeforeRun && !outcome.missionSuccess) {
             showMissionTarget(scene.activeStep?.target);
         }
-        if (isLevel2 && initialWater < definition.requiredWater
-            && latestState.water >= definition.requiredWater && !outcome.missionSuccess) {
+        if (isLevel2 && shouldFocusLevel2ObjectiveAfterWaterChange(
+            currentChallenge,
+            initialWater,
+            latestState.water,
+            latestState.sprays,
+            challengeDefinitions,
+        ) && !outcome.missionSuccess) {
             showMissionTarget();
         }
         if (outcome.status === 'error') {

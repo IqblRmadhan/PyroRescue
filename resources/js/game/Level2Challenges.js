@@ -19,7 +19,7 @@ const challenges = {
         lesson: 'semprot() adalah aksi penyemprotan dalam game. Karena api Challenge 1 membutuhkan dua semprotan, tulis aksi yang sama pada dua baris. Setiap aksi mengurangi 1 unit air dalam tangki secara otomatis.',
         hints: [
             'Datangi penanda biru di sebelah pompa dan isi tangki dengan 6 unit air, lalu lanjut ke api Challenge 1.',
-            'Dari awal challenge: kanan(15), isi tangki dengan 6 unit air, kanan(2), bawah(3), kanan(2), lalu semprot() pada dua baris. Jalankan tiap perintah sesuai urutan.',
+            'Dari awal challenge: kanan(17), isi tangki dengan 6 unit air, bawah(3), kanan(2), lalu semprot() pada dua baris. Jalankan tiap perintah sesuai urutan.',
         ],
         nextMessage: 'Empat unit air tersisa. Sekarang langsung menuju titik api Challenge 2 di kanan atas.',
     },
@@ -53,7 +53,7 @@ const challenges = {
             { key: 'fire', label: 'Padamkan api dengan variabel + for: 3 semprotan' },
         ],
         example: 'jumlah_semprot = 3\nfor i in range(jumlah_semprot):\n    semprot()',
-        lesson: 'isi_air menyimpan tiga unit air yang tersisa. Variabel jumlah_semprot menyimpan banyaknya iterasi. range(jumlah_semprot) membaca nilai 3, jadi semprot() dijalankan tiga kali.',
+        lesson: 'isi_air menyimpan jumlah air di dalam tangki. Variabel jumlah_semprot menyimpan banyaknya iterasi. range(jumlah_semprot) membaca nilai 3, jadi semprot() dijalankan tiga kali.',
         hints: [
             'Ikuti jalan ke kanan dan turun menuju pompa bawah. Isi 3 unit air, lalu kembali sedikit ke penanda api Challenge 3.',
             'Dari awal challenge: bawah(2), kanan(4), bawah(14), lalu isi_air = 3. Setelah itu atas(3), tulis jumlah_semprot = 3, lalu gunakan for dengan semprot() berindentasi.',
@@ -68,7 +68,7 @@ const challenges = {
         targets: [
             { key: 'water', label: 'Siapkan pasokan air' },
             { key: 'location', label: 'Temukan petak semprot terakhir' },
-            { key: 'fire', label: 'Padamkan api pada Evaluasi dengan 5 semprotan' },
+            { key: 'fire', label: 'Padamkan api dengan 5 semprotan menggunakan variabel sebagai jumlah perulangan' },
             { key: 'finish', label: 'Capai petak FINISH' },
         ],
         example: '',
@@ -91,6 +91,25 @@ export function isLevel2WaterTargetComplete(challengeNumber, water, definitions 
     const target = getLevel2WaterTarget(challengeNumber, definitions);
 
     return Number(challengeNumber) === 4 ? water >= target : water === target;
+}
+
+export function needsLevel2Water(challengeNumber, water, sprays = 0, definitions = challenges) {
+    const number = Number(challengeNumber);
+    const completedSprays = Number.isFinite(Number(sprays)) ? Math.max(0, Number(sprays)) : 0;
+    const currentWater = Number.isFinite(Number(water)) ? Number(water) : 0;
+    const remainingSprays = Math.max(0, definitions[number].requiredWater - completedSprays);
+
+    if (number === 1 && completedSprays === 0) {
+        return !isLevel2WaterTargetComplete(number, currentWater, definitions);
+    }
+
+    return currentWater < remainingSprays;
+}
+
+export function canBeginLevel2Spraying(challengeNumber, sprays, water, definitions = challenges) {
+    return Number(challengeNumber) !== 1
+        || Number(sprays) > 0
+        || isLevel2WaterTargetComplete(1, water, definitions);
 }
 
 export function getPumpAnimationCycleCount(amount, currentWater = 0) {

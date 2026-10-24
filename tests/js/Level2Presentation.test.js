@@ -49,6 +49,39 @@ test('water targets support the Challenge 3 refill and five-spray evaluation', (
     assert.equal(level2Config.isLevel2WaterTargetComplete(4, 6, challenges), true);
 });
 
+test('Challenge 1 requires six units before the first spray', () => {
+    assert.equal(typeof level2Config.canBeginLevel2Spraying, 'function');
+    if (!level2Config.canBeginLevel2Spraying) return;
+
+    assert.equal(level2Config.canBeginLevel2Spraying(1, 0, 2, challenges), false);
+    assert.equal(level2Config.canBeginLevel2Spraying(1, 0, 6, challenges), true);
+    assert.equal(level2Config.canBeginLevel2Spraying(1, 1, 5, challenges), true);
+    assert.equal(level2Config.canBeginLevel2Spraying(2, 0, 4, challenges), true);
+});
+
+test('water guidance follows the remaining sprays after firefighting starts', () => {
+    assert.equal(typeof level2Config.needsLevel2Water, 'function');
+    if (!level2Config.needsLevel2Water) return;
+
+    assert.equal(level2Config.needsLevel2Water(1, 2, 0, challenges), true);
+    assert.equal(level2Config.needsLevel2Water(1, 5, 1, challenges), false);
+    assert.equal(level2Config.needsLevel2Water(2, 0, 0, challenges), true);
+    assert.equal(level2Config.needsLevel2Water(3, 2, 1, challenges), false);
+    assert.equal(level2Config.needsLevel2Water(3, 1, 1, challenges), true);
+    assert.equal(level2Config.needsLevel2Water(4, 3, 2, challenges), false);
+});
+
+test('Challenge 1 hint reaches the pump before filling the tank', () => {
+    assert.match(challenges[1].hints[1], /kanan\(17\), isi tangki dengan 6 unit air, bawah\(3\), kanan\(2\)/);
+    assert.doesNotMatch(challenges[1].hints[1], /kanan\(15\)/);
+});
+
+test('evaluation states the variable requirement without revealing the answer', () => {
+    const fireTarget = challenges[4].targets.find((target) => target.key === 'fire');
+    assert.match(fireTarget.label, /variabel.*jumlah perulangan/i);
+    assert.doesNotMatch(fireTarget.label, /jumlah_semprot\s*=/);
+});
+
 test('route hints follow the relocated C2 marker', () => {
     assert.match(challenges[2].hints[1], /bawah\(2\), kanan\(4\)\./);
     assert.doesNotMatch(challenges[2].hints[1], /kanan\(4\), bawah\(2\)/);

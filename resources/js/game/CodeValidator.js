@@ -36,8 +36,11 @@ export default class CodeValidator {
             const assignment = line.match(/^jumlah_semprot\s*=\s*(0|[1-9]\d*)$/);
             const waterAssignment = line.match(/^isi_air\s*=\s*(0|[1-9]\d*)$/);
             const loop = line.match(/^for\s+([a-zA-Z_]\w*)\s+in\s+range\s*\(\s*(jumlah_semprot|0|[1-9]\d*)\s*\)\s*:$/);
+            const loopWithoutColon = line.match(/^for\s+([a-zA-Z_]\w*)\s+in\s+range\s*\(\s*(jumlah_semprot|0|[1-9]\d*)\s*\)\s*$/);
 
-            if (movement) {
+            if (loopWithoutColon) {
+                return fail('Tambahkan tanda : setelah range() untuk membuka blok perulangan.');
+            } else if (movement) {
                 const count = Number(movement[2]);
                 if (!Number.isSafeInteger(count) || count < 1 || commands.length + count > 120) {
                     return fail('Jumlah langkah minimal 1, dengan maksimal 120 aksi dalam satu Run.');
@@ -62,6 +65,7 @@ export default class CodeValidator {
                 const usesVariable = loop[2] === 'jumlah_semprot';
                 const count = usesVariable ? jumlahSemprot : Number(loop[2]);
                 if (count === undefined) return fail('Isi jumlah_semprot sebelum menggunakannya di range().');
+                if (count < 1) return fail('range() harus melakukan perulangan minimal 1 kali.');
                 if (!Number.isSafeInteger(count) || count > 120) return fail('Gunakan maksimal 120 aksi dalam satu Run.');
                 let bodyCount = 0;
                 let indentation;
@@ -74,6 +78,9 @@ export default class CodeValidator {
                         return fail('Blok for hanya berisi semprot() dengan indentasi yang sama.');
                     }
                     bodyCount += 1;
+                    if (bodyCount > 1) {
+                        return fail('Blok for cukup berisi satu semprot(). Nilai range() menentukan berapa kali aksi itu diulang.');
+                    }
                 }
                 if (!bodyCount) return fail('Letakkan semprot() menjorok ke kanan di bawah for.');
                 const total = count * bodyCount;
@@ -99,7 +106,7 @@ export default class CodeValidator {
         if (result.conceptValid) {
             result.message = 'Kode valid. Pemadam akan menjalankan gerakan dan semprotan sesuai urutan.';
         } else if (challengeNumber === 4) {
-            result.message = 'Kode belum memenuhi konsep evaluasi.';
+            result.message = 'Evaluasi meminta jumlah perulangan disimpan pada variabel jumlah_semprot, lalu dibaca oleh range().';
         } else if (challengeNumber === 2) {
             result.message = 'Gunakan for dan range() untuk mengulang semprot(), bukan menulisnya satu per satu.';
         } else {

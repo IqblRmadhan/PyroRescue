@@ -88,7 +88,8 @@ kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuk
 - Setelah story selesai atau dilewati, loader kedua tidak ditampilkan. Adegan
   terakhir tetap terlihat sampai Phaser siap, lalu halaman game masuk dengan
   fade-in selama 1,6 detik. Preferensi reduced motion menampilkan game tanpa
-  animasi tersebut.
+  animasi tersebut. Gambar story Level 2 memakai WebP agar tahap pemuatan awal
+  lebih ringan tanpa mengubah ukuran tampilannya.
 - Potret pemandu memakai `assets/characters/mission-guide.png`, dengan gambar
   asli tetap utuh dan ditampilkan sebagai potret melalui CSS.
 - Isi dialog arahan disusun sebagai kartu situasi, chip istilah Python, kartu
@@ -139,6 +140,7 @@ kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuk
   pompa berada di `(740,240)`, menghadap kanan, dengan penanda biru `(17,5)`.
   Pemain diminta mengisi enam unit air di penanda tersebut. Editor tidak
   diisi otomatis di pompa agar pemain mengetik kodenya sendiri.
+  Semprotan pertama C1 ditolak sampai tangki berisi tepat enam unit.
   HUD menampilkan sisa isi tangki, dan setiap `semprot()` memakai satu unit.
 - `Level2Assets.js` membaca setiap sprite api sebagai lima frame 200 × 200:
   empat frame animasi api dan satu frame padam. PNG asli tidak diubah.
@@ -146,8 +148,8 @@ kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuk
   Sprite C1 untuk area tengah (2 semprotan), C2 kanan atas (4 semprotan),
   dan C3 kanan bawah (3 semprotan). Evaluasi memakai `LEVEL2-EVAL.png`
   (5 semprotan).
-- Visual api C2 berada di `(1450,245)`. Label **CHALLENGE 2** muncul di bawah
-  objek dengan panah mengarah ke atas dan tetap terpusat pada `x = 1450`,
+- Visual api C2 berada di `(1445,240)`. Label **CHALLENGE 2** muncul di bawah
+  objek dengan panah mengarah ke atas dan tetap terpusat pada `x = 1445`,
   sedangkan penanda interaksinya tetap pada jalan `(34,4)`.
 - Visual api C3 berada di `(1470,780)` dengan penanda interaksi tetap pada
   jalan `(38,17)`.
@@ -169,7 +171,8 @@ kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuk
   untuk evaluasi. Ubin FINISH menyelesaikan
   level setelah api evaluasi padam. Selama evaluasi, Hint, materi, dan kamus
   disembunyikan. Rekomendasi Ctrl+Space tetap tersedia hanya untuk urutan
-  gerak `atas`, `bawah`, `kanan`, dan `kiri`.
+  gerak `atas`, `bawah`, `kanan`, dan `kiri`. Checklist tetap menyebut bahwa
+  jumlah perulangan harus memakai variabel, tanpa menampilkan jawaban lengkap.
 - HUD Level 2 dan Level 3 menampilkan kebutuhan semprotan sebagai deretan ikon
   api dari `assets/ui/fire.png`, tanpa tulisan tambahan pada layar. Setiap
   semprotan berhasil meredupkan satu ikon dari kiri ke kanan. Ketika seluruh
@@ -190,8 +193,15 @@ kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuk
 - Assignment `isi_air` pada pompa mengganti isi tangki dan boleh berada di
   bawah kapasitas. Nilai yang melebihi kapasitas ditolak. Animasi pompa
   diputar satu siklus untuk setiap unit air yang diambil.
-- Validator mendukung satu tingkat loop berisi `semprot()`, dengan maksimal
-  120 aksi per Run. Python pemain tidak dieksekusi oleh server atau shell.
+- Validator mendukung satu tingkat loop dengan tepat satu baris `semprot()` di
+  dalam bloknya, dengan maksimal 120 aksi per Run. Nilai `range()` menentukan
+  jumlah aksi. `for` tanpa tanda `:`, `range(0)`, dan blok dengan beberapa baris
+  `semprot()` menghasilkan feedback khusus. Python pemain tidak dieksekusi oleh
+  server atau shell.
+- Kamera Level 2 memakai target air misi: C1 tetap menyorot pompa sebelum enam
+  unit tersedia untuk semprotan pertama. Sesudah penyemprotan dimulai, kamera
+  membandingkan isi tangki dengan sisa semprotan; jika masih cukup, tujuan tetap
+  api. Setelah api evaluasi padam tombol **Lihat Tujuan** menyorot FINISH.
 - Pada Challenge 1–3 Level 2, kesalahan kode tidak mengurangi HP dan tabrakan
   mengurangi 5 HP. Evaluasi kembali memakai penalti penuh 5/10 agar eksperimen
   selama materi tidak langsung menghukum pemain.

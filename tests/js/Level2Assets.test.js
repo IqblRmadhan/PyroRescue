@@ -16,6 +16,22 @@ test('Level 2 uses final map filenames without a version suffix', () => {
     assert.equal(existsSync(path.join(process.cwd(), 'public/assets/maps/level2-maps.png')), false);
 });
 
+test('Level 2 story uses compact WebP images', () => {
+    const storyFiles = ['1.webp', '2.webp', '3.webp', '4.webp'];
+    const storyDirectory = path.join(process.cwd(), 'public/assets/story/level2');
+
+    for (const file of storyFiles) {
+        assert.equal(existsSync(path.join(storyDirectory, file)), true, file);
+        assert.equal(existsSync(path.join(storyDirectory, file.replace('.webp', '.png'))), false, file);
+    }
+
+    const totalSize = storyFiles.reduce(
+        (size, file) => size + statSync(path.join(storyDirectory, file)).size,
+        0,
+    );
+    assert.ok(totalSize < 4_000_000, `Story Level 2 masih ${totalSize} byte`);
+});
+
 test('Level 2 map shadow fills the map with one layer like Level 1', () => {
     const layers = [];
     const scene = {

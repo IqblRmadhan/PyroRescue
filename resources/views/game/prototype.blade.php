@@ -33,23 +33,23 @@
         : ($isLevel2
         ? [
             [
-                'image' => 'assets/story/level2/1.png',
+                'image' => 'assets/story/level2/1.webp',
                 'alt' => 'Anggota PyroRescue tiba di jembatan menuju hutan gambut yang terbakar',
                 'text' => 'Setelah menuntaskan misi pertama, anggota PyroRescue tiba di jembatan menuju hutan gambut. Di seberang sungai, tanah mulai hangus dan asap muncul dari beberapa arah.',
             ],
             [
-                'image' => 'assets/story/level2/2.png',
+                'image' => 'assets/story/level2/2.webp',
                 'alt' => 'Kebakaran menyebar di antara pepohonan setelah jembatan',
                 'text' => 'Kebakaran kali ini lebih parah. Api telah menyebar ke beberapa titik, menghitamkan pepohonan, dan memenuhi udara dengan asap yang lebih tebal daripada sebelumnya.',
             ],
             [
-                'image' => 'assets/story/level2/3.png',
+                'image' => 'assets/story/level2/3.webp',
                 'alt' => 'Komandan PyroRescue memberi briefing melalui radio dari pos',
                 'speaker' => 'KOMANDAN',
                 'text' => 'Api sudah menyebar ke beberapa titik. Satu kali semprotan tidak cukup. Gunakan perulangan untuk memadamkan api secara efektif.',
             ],
             [
-                'image' => 'assets/story/level2/4.png',
+                'image' => 'assets/story/level2/4.webp',
                 'alt' => 'Anggota PyroRescue memegang PyroPad sebelum memasuki area operasi',
                 'speaker' => 'TIM PEMADAM',
                 'text' => 'PyroPad siap, Komandan. Kami akan menyeberangi jembatan, menyelesaikan tiga titik latihan, lalu menghadapi satu titik api terakhir.',

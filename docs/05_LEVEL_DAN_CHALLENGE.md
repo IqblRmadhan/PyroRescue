@@ -59,6 +59,8 @@ di atas gambar peta. Di penanda bawah pompa, pemain diminta mengisi tangki
 dengan enam unit air. Editor dibiarkan kosong agar pemain mengetik kodenya sendiri.
 Enam unit awal dipakai untuk dua semprotan di C1 dan empat di C2. Setelah
 tangki kosong, pemain mengisi ulang tiga unit di pompa bawah sebelum C3.
+Rute awal menuju pompa adalah `kanan(17)`; dari pompa menuju C1 adalah
+`bawah(3)` lalu `kanan(2)`.
 Setiap `semprot()` mengurangi `isi_air` satu unit menurut aturan game.
 Pompa menerima assignment sebagian sampai kapasitas enam unit. Contohnya,
 `isi_air = 3` menghasilkan `3/6`; menjalankan nilai yang sama lagi tetap `3/6`
@@ -79,7 +81,8 @@ semprot()
 ```
 
 Api membutuhkan **2 semprotan**. Gunakan sprite `LEVEL2-C1.png`.
-Sebelum menuju C1, pemain harus mengisi tangki di pompa. Materi C1 membahas
+Sebelum semprotan pertama C1, pemain wajib mengisi tangki tepat enam unit;
+jumlah yang lebih sedikit ditolak dengan arahan kembali ke pompa. Materi C1 membahas
 bahwa satu `semprot()` memanggil satu aksi dan air berkurang otomatis.
 
 ### Challenge 2 — Mengulang Semprotan (kanan atas)
@@ -119,7 +122,8 @@ memakai variabel `jumlah_semprot` bersama `for/range()` untuk memadamkannya,
 lalu menuju petak FINISH. Panel materi, kamus, dan tombol Hint disembunyikan
 selama evaluasi. Rekomendasi Ctrl+Space tetap tersedia, tetapi hanya berisi
 urutan gerak `atas`, `bawah`, `kanan`, dan `kiri`. Nilai dan bintang dihitung
-setelah FINISH dicapai.
+setelah FINISH dicapai. Checklist evaluasi menyebut bahwa jumlah perulangan
+harus berasal dari variabel tanpa menampilkan susunan jawaban lengkap.
 
 Nomor file sprite mengikuti urutan challenge: C1 di tengah = 2 semprotan,
 C2 di kanan atas = 4 semprotan, C3 di kanan bawah = 3 semprotan, dan
@@ -132,6 +136,11 @@ semprotan yang melebihi sisa kebutuhan ditolak sebelum aksi berjalan. Reset
 mengembalikan posisi dan api challenge aktif ke checkpoint, sementara api
 challenge sebelumnya tetap padam. C2 harus memakai loop, sedangkan C3 harus
 memakai `jumlah_semprot` dalam `range()` pada setiap Run yang menyemprot.
+Baris `for` tanpa tanda `:` dan `range(0)` mendapat feedback khusus agar
+pemain mengetahui bagian yang perlu diperbaiki. Satu blok `for` hanya menerima
+satu baris `semprot()`; banyaknya aksi ditentukan oleh nilai di dalam `range()`.
+Jika pemain sudah melakukan sebagian penyemprotan, dialog api dan pompa
+menampilkan jumlah yang masih diperlukan, bukan mengulang target awal.
 Kebutuhan api aktif ditampilkan pada HUD sebagai ikon api. Satu ikon meredup
 setelah setiap semprotan berhasil, termasuk pada evaluasi.
 Label peta memakai nama lengkap **CHALLENGE 1**, **CHALLENGE 2**,
@@ -189,6 +198,6 @@ sebagai karakter pemain di kiri. Bantuan evaluasi tidak memuat solusi lengkap.
 
 Pembaruan penanda: START Level 3 di (7,18), FINISH di (34,18), sesuai gambar pengguna. Penanda merah api yang belum padam tetap tampak; tujuan aktif lebih terang. Kamera semua level menyorot tujuan setelah challenge selesai, dan Level 3 setelah submisi selesai, lalu kembali mengikuti pemain setelah sekitar 1,4 detik. Label target hanya tampil selama sorotan kamera tersebut agar tidak menutupi jalan ketika pemain menjelajah. Potret dialog ditampilkan setengah badan.
 
-Pemain dapat mengulang sorotan tersebut dengan tombol bidik **Lihat Tujuan**. Sorotan manual menunggu sekitar dua detik; kamera bergerak halus saat pergi dan kembali. Pada Level 2, tujuan yang ditampilkan adalah pompa selama air belum cukup, kemudian berpindah ke api aktif setelah tangki siap.
+Pemain dapat mengulang sorotan tersebut dengan tombol bidik **Lihat Tujuan**. Sorotan manual menunggu sekitar dua detik; kamera bergerak halus saat pergi dan kembali. Pada Level 2, tujuan yang ditampilkan adalah pompa selama air belum cukup untuk sisa semprotan, kemudian berpindah ke api aktif setelah tangki siap. Challenge 1 tetap menunjuk pompa sampai tangki berisi tepat enam unit sebelum semprotan pertama. Setelah penyemprotan dimulai, kamera menghitung kebutuhan yang masih tersisa. Setelah api evaluasi padam, sorotan berpindah ke FINISH.
 
 Habitat terakhir: lahan cokelat di pulau kiri atas, titik coding (20,4), checkpoint (19,4).

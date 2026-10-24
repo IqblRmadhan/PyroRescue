@@ -21,6 +21,7 @@ import { enableMapCameraControls } from '../MapCameraControls.js';
 import { addFinishTile, getChallengeMarkerStyle, getMarkerTexture, showChallengeMarker } from '../MapMarkers.js';
 import { addFireLabel, addPumpLabel, registerMissionLabel } from '../PumpLabel.js';
 import challenges, {
+    canBeginLevel2Spraying,
     getFirePresentation,
     getPumpAnimationCycleCount,
     isPlayerNearBurningFire,
@@ -328,6 +329,18 @@ export default class Level2Scene extends Phaser.Scene {
             } else if (command.type === 'spray') {
                 if (!this.isAt(this.map.fires[this.challengeNumber].action)) {
                     return { status: 'error', missionSuccess: false, message: 'Berdirilah di penanda merah dekat api sebelum menjalankan semprot().' };
+                }
+                if (!canBeginLevel2Spraying(
+                    this.challengeNumber,
+                    this.sprays,
+                    this.water,
+                    this.definitions,
+                )) {
+                    return {
+                        status: 'error',
+                        missionSuccess: false,
+                        message: 'Challenge 1 harus dimulai dengan 6 unit air. Kembali ke pompa dan isi tangki sebelum menyemprot.',
+                    };
                 }
                 if (this.water === 0) {
                     return { status: 'error', missionSuccess: false, message: 'Tangki kosong. Ambil air di pompa sebelum menyemprot.' };

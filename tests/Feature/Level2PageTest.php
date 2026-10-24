@@ -19,10 +19,10 @@ class Level2PageTest extends TestCase
             ->assertSee('data-level-number="2"', false)
             ->assertSee('Cerita pembuka Level 2')
             ->assertSeeInOrder([
-                'assets/story/level2/1.png',
-                'assets/story/level2/2.png',
-                'assets/story/level2/3.png',
-                'assets/story/level2/4.png',
+                'assets/story/level2/1.webp',
+                'assets/story/level2/2.webp',
+                'assets/story/level2/3.webp',
+                'assets/story/level2/4.webp',
             ])
             ->assertSee('Setelah menuntaskan misi pertama, anggota PyroRescue tiba di jembatan menuju hutan gambut.')
             ->assertSee('Api sudah menyebar ke beberapa titik. Satu kali semprotan tidak cukup. Gunakan perulangan untuk memadamkan api secara efektif.')

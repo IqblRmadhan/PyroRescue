@@ -1,5 +1,5 @@
 import level1Challenges from './Level1Challenges.js';
-import level2Challenges from './Level2Challenges.js';
+import level2Challenges, { needsLevel2Water } from './Level2Challenges.js';
 import { getLevel3Guidance } from './Level3Guidance.js';
 import { getChallengeStarterCode } from './ChallengeStarterCode.js';
 
@@ -183,14 +183,13 @@ export function getGuideInstruction({ levelNumber, challengeNumber, state = {} }
             ? 'Api evaluasi sudah padam! Pergi ke petak FINISH untuk menyelesaikan misi.'
             : 'Siapkan pasokan air, padamkan api evaluasi, lalu capai FINISH. Gunakan konsep yang sebelumnya sudah kamu pelajari.';
     }
-    const remaining = level2Challenges[challengeNumber].requiredWater - (state.sprays ?? 0);
+    const completedSprays = state.sprays ?? 0;
+    const remaining = Math.max(0, level2Challenges[challengeNumber].requiredWater - completedSprays);
     const waterTarget = challengeNumber === 1 ? 6 : level2Challenges[challengeNumber].requiredWater;
-    const needsWater = (state.water ?? 0) < remaining
-        || ((challengeNumber === 1 || challengeNumber === 3) && !state.sprays
-            && (state.water ?? 0) < waterTarget);
-    if (needsWater) {
+    if (needsLevel2Water(challengeNumber, state.water, state.sprays, level2Challenges)) {
+        const refillTarget = completedSprays > 0 ? remaining : waterTarget;
         return state.atPump
-            ? `Kamu sudah berada di pompa air! Misi: Isi tangki dengan ${waterTarget} unit air.`
+            ? `Kamu sudah berada di pompa air! Misi: Isi tangki dengan ${refillTarget} unit air.`
             : 'Pergi ke penanda pompa untuk mengambil air sebelum mendekati api.';
     }
     if (!state.atFire) {
@@ -203,7 +202,10 @@ export function getGuideInstruction({ levelNumber, challengeNumber, state = {} }
         return `Kamu sudah tiba di Challenge 1. semprot() memanggil satu aksi penyemprotan. ${sprayTask}`;
     }
     if (challengeNumber === 2) {
-        return 'Kamu sudah tiba di Challenge 2. Gunakan for dan range() agar semprot() dapat dijalankan berulang tanpa menulis perintah yang sama berkali-kali. Misi: jalankan 4 kali penyemprotan menggunakan perulangan.';
+        const sprayTask = completedSprays > 0
+            ? `Misi: lakukan ${remaining} semprotan lagi menggunakan perulangan.`
+            : 'Misi: jalankan 4 kali penyemprotan menggunakan perulangan.';
+        return `Kamu sudah tiba di Challenge 2. Gunakan for dan range() agar semprot() dapat dijalankan berulang tanpa menulis perintah yang sama berkali-kali. ${sprayTask}`;
     }
     return `Kamu sudah tiba di Challenge 3. Variabel jumlah_semprot menyimpan jumlah yang diperlukan. Misi: simpan angka ${remaining} pada variabel jumlah_semprot, lalu gunakan range(nama variabel) agar for menjalankan semprot() sebanyak nilai tersebut.`;
 }

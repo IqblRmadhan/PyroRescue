@@ -41,10 +41,17 @@ test('Level 2 guides pumping, approaching fires, and the remaining sprays', () =
     assert.doesNotMatch(instruction(1, { water: 0, atPump: true }), /isi_air/);
     assert.match(instruction(1, { water: 6 }), /titik kebakaran/);
     assert.match(instruction(1, { water: 5, sprays: 1, atFire: true }), /satu semprotan/);
+    assert.doesNotMatch(instruction(1, { water: 5, sprays: 1, atFire: true }), /pompa/);
     assert.match(instruction(2, { water: 4, atFire: true }), /4 kali/);
+    assert.match(instruction(2, { water: 2, sprays: 2, atFire: true }), /2 semprotan lagi/);
+    assert.doesNotMatch(instruction(2, { water: 2, sprays: 2, atFire: true }), /4 kali/);
+    assert.match(instruction(2, { water: 0, sprays: 0 }), /pompa/);
     assert.match(instruction(3, { water: 3, atFire: true }), /jumlah_semprot/);
+    assert.match(instruction(3, { water: 2, sprays: 1, atFire: true }), /angka 2/);
+    assert.doesNotMatch(instruction(3, { water: 2, sprays: 1, atFire: true }), /pompa/);
     assert.match(instruction(3, { water: 0 }), /pompa/);
     assert.match(instruction(3, { water: 0, atPump: true }), /3 unit air/);
+    assert.match(instruction(3, { water: 0, sprays: 1, atPump: true }), /2 unit air/);
     for (const challengeNumber of [1, 2, 3]) {
         assert.match(instruction(challengeNumber, { water: 6, atFire: true }), /Misi:/);
     }

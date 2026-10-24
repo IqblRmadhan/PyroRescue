@@ -21,14 +21,14 @@ test('evaluation accepts a fresh water variable and a variable controlled loop',
     assert.equal(validator.validateLoop('for i in range(5):\n    semprot()', 5, 4).conceptValid, false);
 });
 
-test('Level 2 fills six units at the pump before spraying C1', () => {
+test('Level 2 parser preserves a six-unit assignment before C1 sprays', () => {
     const result = validator.validateLoop(
-        'kanan(17)\nbawah(2)\nisi_air = 6\nbawah(1)\nkanan(2)\nsemprot()\nsemprot()', 2, 1,
+        'kanan(17)\nisi_air = 6\nbawah(3)\nkanan(2)\nsemprot()\nsemprot()', 2, 1,
     );
     assert.equal(result.syntaxValid, true);
     assert.equal(result.conceptValid, true);
-    assert.equal(result.actions.commands[19].type, 'setWater');
-    assert.equal(result.actions.commands[19].amount, 6);
+    assert.equal(result.actions.commands[17].type, 'setWater');
+    assert.equal(result.actions.commands[17].amount, 6);
     assert.deepEqual(result.actions.commands.slice(-2), [{ type: 'spray' }, { type: 'spray' }]);
     const partial = validator.validateLoop('isi_air = 3\nisi_air = 3', 2, 1);
     assert.deepEqual(partial.actions.commands, [
@@ -67,6 +67,19 @@ test('later challenges require the requested learning concept', () => {
     assert.equal(result.actions.sprayCount, 3);
 });
 
+test('one loop iteration cannot hide several spray actions', () => {
+    for (const [code, challengeNumber, requiredWater] of [
+        ['for i in range(2):\n    semprot()\n    semprot()', 2, 4],
+        ['jumlah_semprot = 1\nfor i in range(jumlah_semprot):\n    semprot()\n    semprot()\n    semprot()', 3, 3],
+        ['jumlah_semprot = 1\nfor i in range(jumlah_semprot):\n    semprot()\n    semprot()\n    semprot()\n    semprot()\n    semprot()', 4, 5],
+    ]) {
+        const result = validator.validateLoop(code, requiredWater, challengeNumber);
+        assert.equal(result.syntaxValid, false, code);
+        assert.equal(result.actions, null, code);
+        assert.match(result.message, /satu semprot\(\)/i, code);
+    }
+});
+
 test('movement alone remains valid so the player can approach a fire over multiple runs', () => {
     const result = validator.validateLoop('atas(3)', 3, 3);
     assert.equal(result.syntaxValid, true);
@@ -95,6 +108,21 @@ test('unsupported Python and malformed loops never produce executable actions', 
         assert.equal(result.syntaxValid, false, code);
         assert.equal(result.actions, null, code);
     }
+});
+
+test('loop mistakes return specific feedback for beginner errors', () => {
+    const missingColon = validator.validateLoop('for i in range(4)\n    semprot()', 4, 2);
+    assert.equal(missingColon.syntaxValid, false);
+    assert.match(missingColon.message, /tanda :/i);
+
+    const zeroLoop = validator.validateLoop('for i in range(0):\n    semprot()', 4, 2);
+    assert.equal(zeroLoop.syntaxValid, false);
+    assert.match(zeroLoop.message, /minimal 1 kali/i);
+
+    const evaluationLiteral = validator.validateLoop('for i in range(5):\n    semprot()', 5, 4);
+    assert.equal(evaluationLiteral.syntaxValid, true);
+    assert.equal(evaluationLiteral.conceptValid, false);
+    assert.match(evaluationLiteral.message, /variabel jumlah_semprot/i);
 });
 
 test('the total expanded action budget includes all loops and movements', () => {
