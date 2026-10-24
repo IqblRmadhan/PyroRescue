@@ -162,7 +162,9 @@ AND evaluasi selesai
 Pada Level 1, evaluasi akhir dimulai setelah air sampai di Pos 2. Pemain menuju
 FINISH untuk memeriksa hasil tiga challenge. Jika challenge atau evaluasi belum
 selesai, pemandu meminta pemain menyelesaikan semua misi; permainan tetap aktif.
-HP awal 100; kode tidak valid atau aksi salah mengurangi 5, tabrakan mengurangi 10.
+HP awal 100 dan penalti bergantung pada fase permainan. Pada tiga challenge
+latihan di setiap level, kesalahan kode tidak mengurangi HP dan tabrakan hanya
+mengurangi 5. Penalti penuh 5/10 kembali berlaku pada evaluasi.
 Keduanya membuat karakter memerah, kamera bergetar, dan tepi peta memerah singkat.
 Saat HP habis, level aktif diulang dari Challenge 1 dengan HP 100; pencapaian
 terbaik akun tetap tersimpan. Tombol Ulangi tetap mengulang challenge aktif.

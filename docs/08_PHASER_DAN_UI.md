@@ -60,11 +60,13 @@ kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuk
 - `air_pos = isi_air` menyalin nilai. Pengosongan tangki setelah penyerahan
   adalah aturan game, bukan perilaku assignment Python; jika diperlukan,
   `isi_air = 0` mengosongkan tangki secara eksplisit.
-- Tombol Setelan dan Hint berada di kanan atas peta. Setelan membuka panel
+- Tombol Lihat Tujuan, Setelan, dan Hint berada di kanan atas peta. Setelan membuka panel
   Musik, SFX, Ulangi Challenge, dan Keluar ke Menu; Hint tetap terpisah.
   Tombol Hapus di samping Run Code mengosongkan editor tanpa mengulang misi.
 - `MissionGuide.js` menentukan arahan menurut posisi dan keadaan misi terkini:
   menuju pompa, mengisi air, menuju Pos 1, menuju Pos 2, lalu FINISH.
+- Dialog pengerjaan Level 1 memakai konteks singkat dan bagian **Misi** yang
+  terpisah. Evaluasi Level 1 tetap memeriksa seluruh challenge di FINISH.
 - Setelah Run, pemandu menjelaskan aksi yang benar-benar selesai. Scene melaporkan
   tiap aksi berhasil melalui callback `onCommandComplete`; aksi yang gagal atau
   belum dijalankan tidak disebut berhasil. Teks kode disalin sebelum Run sehingga
@@ -83,6 +85,10 @@ kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuk
   memakai transisi geser/fade. Klik berulang dikunci selama transisi. Preferensi
   `prefers-reduced-motion` mematikan animasi. Escape melakukan aksi yang sama
   dengan tombol Lanjut/Mengerti tanpa melewati antrean penjelasan.
+- Setelah story selesai atau dilewati, loader kedua tidak ditampilkan. Adegan
+  terakhir tetap terlihat sampai Phaser siap, lalu halaman game masuk dengan
+  fade-in selama 1,6 detik. Preferensi reduced motion menampilkan game tanpa
+  animasi tersebut.
 - Potret pemandu memakai `assets/characters/mission-guide.png`, dengan gambar
   asli tetap utuh dan ditampilkan sebagai potret melalui CSS.
 - Isi dialog arahan disusun sebagai kartu situasi, chip istilah Python, kartu
@@ -112,10 +118,11 @@ kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuk
   membuka hasil nilai, badge, dan tautan Level 2 setelah seluruh misi selesai.
 - Label pompa, pos, dan kebakaran memakai bentuk papan, panah,
   tipografi, dan aturan zoom yang sama. Warna dibedakan berdasarkan fungsi.
-- Tanda POS 1 dan POS 2 berada di atas tenda pada map. Tanda tujuan challenge
-  yang sedang aktif tampil lebih terang agar arah perjalanan mudah dikenali.
-  Titik biru di pompa tetap terlihat untuk isi ulang. Titik merah challenge yang
-  selesai menghilang; titik challenge aktif dan berikutnya tetap terlihat.
+  Label tersembunyi saat pemain menjelajah agar tidak menutupi jalan. Hanya
+  label target yang tampil selama kamera menyorot tujuan, lalu menghilang
+  ketika kamera kembali mengikuti pemain setelah sekitar 1,4 detik.
+  Titik biru di pompa tetap terlihat untuk isi ulang. Hanya titik merah challenge
+  aktif yang terlihat; titik selesai dan tujuan berikutnya disembunyikan.
 
 ## Implementasi Level 2
 
@@ -136,32 +143,43 @@ kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuk
 - `Level2Assets.js` membaca setiap sprite api sebagai lima frame 200 × 200:
   empat frame animasi api dan satu frame padam. PNG asli tidak diubah.
 - `Level2Challenges.js` menyimpan jumlah semprotan, sprite, materi, dan hint.
-  Sprite C1 untuk area tengah (2 semprotan), C2 kanan atas (1 semprotan),
+  Sprite C1 untuk area tengah (2 semprotan), C2 kanan atas (4 semprotan),
   dan C3 kanan bawah (3 semprotan). Evaluasi memakai `LEVEL2-EVAL.png`
-  (3 semprotan).
-- Visual api C2 berada di `(1450,245)` dengan label yang terpusat pada
-  `x = 1450`, sedangkan penanda interaksinya tetap pada jalan `(34,4)`.
+  (5 semprotan).
+- Visual api C2 berada di `(1450,245)`. Label **CHALLENGE 2** muncul di bawah
+  objek dengan panah mengarah ke atas dan tetap terpusat pada `x = 1450`,
+  sedangkan penanda interaksinya tetap pada jalan `(34,4)`.
 - Visual api C3 berada di `(1470,780)` dengan penanda interaksi tetap pada
   jalan `(38,17)`.
 - Marker evaluasi berada pada petak jalan `(24,27)`, dua petak di atas FINISH.
-  Label EVALUASI berada pada posisi `(1100,1080)`.
+  Label **EVALUASI AKHIR** berada pada posisi `(1100,1080)`.
 - Setiap pompa memiliki titik biru, sedangkan api memiliki titik merah pada
   petak interaksinya. FINISH Level 2 memakai ubin kotak-kotak yang sama dengan
   Level 1 tanpa label dan marker merah.
   Titik merah yang selesai menghilang, sedangkan titik biru pompa tetap tersedia.
-  Label status berada di atas api dan menampilkan kebutuhan, sisa semprotan,
-  atau status padam.
-- `Level2Scene.js` menjalankan gerakan dan semprotan secara berurutan. Pompa
-  kedua berada di rumput sebelah kiri jalan bawah dengan kapasitas 6 unit;
-  evaluasi membutuhkan 3 unit. Ubin FINISH menyelesaikan
+  Saat kamera menyorot api, label status memakai nama lengkap **CHALLENGE 1**,
+  **CHALLENGE 2**, **CHALLENGE 3**, atau **EVALUASI AKHIR**, lalu menampilkan
+  kebutuhan, sisa semprotan, atau status padam. Di luar transisi kamera label
+  disembunyikan agar jalan dan objek peta tetap terlihat.
+  Marker merah Level 2 hanya menampilkan challenge aktif; marker challenge
+  berikutnya baru muncul setelah challenge sebelumnya selesai.
+- `Level2Scene.js` menjalankan gerakan dan semprotan secara berurutan. Enam unit
+  awal habis setelah C1 dan C2. Pompa kedua berada di rumput sebelah kiri jalan
+  bawah dengan kapasitas 6 unit; pemain mengisi ulang 3 unit untuk C3 dan 5 unit
+  untuk evaluasi. Ubin FINISH menyelesaikan
   level setelah api evaluasi padam. Selama evaluasi, Hint, materi, dan kamus
   disembunyikan. Rekomendasi Ctrl+Space tetap tersedia hanya untuk urutan
   gerak `atas`, `bawah`, `kanan`, dan `kiri`.
+- HUD Level 2 dan Level 3 menampilkan kebutuhan semprotan sebagai deretan ikon
+  api dari `assets/ui/fire.png`, tanpa tulisan tambahan pada layar. Setiap
+  semprotan berhasil meredupkan satu ikon dari kiri ke kanan. Ketika seluruh
+  ikon padam, tanda centang muncul. Indikator tetap tersedia pada evaluasi;
+  `aria-label` menyimpan informasi tekstual untuk pembaca layar.
 - Pemandu Level 2 memakai dialog sesedikit mungkin. Challenge 1 dimulai dengan
   arahan langsung ke pompa; setelah tangki berisi enam unit, pemain langsung
   diarahkan ke api. Materi baru tampil ketika pemain menginjak penanda merah.
   Challenge 1 menjelaskan aksi `semprot()`, Challenge 2 membedah
-  `for i in range(1):`, tanda `:`, dan indentasi dengan Tab, sedangkan
+  `for i in range(4):`, tanda `:`, dan indentasi dengan Tab, sedangkan
   Challenge 3 menjelaskan variabel `jumlah_semprot` di dalam `range()`.
 - Penyelesaian C1-C3 hanya menampilkan satu feedback hasil kode yang sekaligus
   mengarahkan pemain ke titik berikutnya. Dialog “Misi berhasil” dan kotak
@@ -174,6 +192,9 @@ kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuk
   diputar satu siklus untuk setiap unit air yang diambil.
 - Validator mendukung satu tingkat loop berisi `semprot()`, dengan maksimal
   120 aksi per Run. Python pemain tidak dieksekusi oleh server atau shell.
+- Pada Challenge 1–3 Level 2, kesalahan kode tidak mengurangi HP dan tabrakan
+  mengurangi 5 HP. Evaluasi kembali memakai penalti penuh 5/10 agar eksperimen
+  selama materi tidak langsung menghukum pemain.
 - Akun menyimpan checkpoint tiap challenge dan memuatnya kembali saat level dibuka.
   Posisi langkah di dalam challenge tidak disimpan. Tamu mengulang dari awal
   ketika halaman dimuat ulang, tanpa penulisan progres ke database.
@@ -191,7 +212,11 @@ kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuk
   membaca api_padam terbaru. Baris cabang aktif ditandai pada PyroPad.
 - Komandan tampil di kanan memakai komandan.png; karakter pemain di kiri
   memakai mission-guide.png. Story Level 3 mempunyai briefing dan tutorial sendiri.
+- Dialog pada titik keputusan memakai konteks singkat dan bagian **Misi**.
+  Evaluasi tetap menguji seluruh kondisi tanpa kisi-kisi jawaban.
 - Checklist submisi ditampilkan satu kolom sesuai urutan pengerjaan.
+- Checklist target pada seluruh level ditampilkan satu kolom dari atas ke bawah
+  agar urutan misi berikutnya terbaca berurutan, bukan menyamping ke kanan.
 - HUD selalu menampilkan HP dan jumlah air. Status satwa hanya muncul ketika
   dipakai oleh submisi aktif; kondisi dunia dan api tetap diproses tanpa panel tambahan.
 - Level 3 memakai satu pompa di persimpangan tengah. Pompa dekat pos evakuasi
@@ -213,9 +238,10 @@ kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuk
 
 ## Umpan balik tabrakan dan bar HP
 
-- HUD memakai bar HP 0–100 sebagai tampilan nilai permainan. Kode atau aksi
-  salah mengurangi 5 HP; tabrakan dengan petak terlarang atau batas peta
-  mengurangi 10 HP satu kali, lalu menghentikan Run pada petak terakhir yang valid.
+- HUD memakai bar HP 0–100 sebagai tampilan nilai permainan. Pada Challenge
+  1–3 di setiap level, kesalahan kode tidak mengurangi HP dan tabrakan mengurangi
+  5 HP. Evaluasi memakai penalti penuh: kode atau aksi salah mengurangi 5 HP,
+  sedangkan tabrakan mengurangi 10 HP satu kali dan menghentikan Run.
 - Saat tabrakan atau kode salah, karakter memerah selama 360 ms, kamera bergetar ringan selama
   220 ms, dan tepi peta memerah singkat. Dialog pemandu tidak dibuka.
   Preferensi reduced motion mematikan getaran dan mengurangi efek merah.
@@ -496,7 +522,9 @@ button {
 
 Jangan buat admin panel, leaderboard, shop, atau kustomisasi avatar dulu.
 
-Pembaruan penanda: START Level 3 di (7,18), FINISH di (34,18), sesuai gambar pengguna. Penanda merah api yang belum padam tetap tampak; tujuan aktif lebih terang. Kamera semua level menyorot tujuan setelah challenge selesai, dan Level 3 setelah submisi selesai, lalu kembali mengikuti pemain setelah sekitar dua detik. Potret dialog ditampilkan setengah badan.
+Pembaruan penanda: START Level 3 di (7,18), FINISH di (34,18), sesuai gambar pengguna. Penanda merah api yang belum padam tetap tampak; tujuan aktif lebih terang. Kamera semua level menyorot tujuan setelah challenge selesai, dan Level 3 setelah submisi selesai, lalu kembali mengikuti pemain setelah sekitar 1,4 detik. Potret dialog ditampilkan setengah badan.
+
+Tombol bidik **Lihat Tujuan** tersedia di kanan atas peta. Tombol memilih tujuan aktif, termasuk pompa Level 2 ketika air belum cukup, menggeser kamera secara halus ke tujuan, menampilkan label selama sorotan, menunggu sekitar dua detik, lalu kembali secara halus ke pemain. Sorotan otomatis menunggu sekitar 1,4 detik. Kontrol aksi dan gesture peta dikunci selama sorotan agar transisi tidak terputus.
 
 Kisi-kisi PyroPad: ChallengeStarterCode.js menyediakan kerangka dengan ... untuk challenge latihan Level 1–3. Kerangka muncul sekali per titik pengerjaan/submisi sesudah Run selesai; kode yang sedang diedit tidak ditimpa. Reset mengaktifkan kerangka kembali. Seluruh evaluasi tidak mendapat kerangka kode.
 

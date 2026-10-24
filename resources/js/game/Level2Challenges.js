@@ -1,8 +1,8 @@
 import { level2Map } from './Level2Map.js';
 
 // Nomor challenge mengikuti area: tengah, kanan atas, kanan bawah, lalu evaluasi.
-// Kekuatan aset: LEVEL2-C1 = 2 semprotan, LEVEL2-C2 = 1, LEVEL2-C3 = 3,
-// dan LEVEL2-EVAL = 3 semprotan.
+// Kekuatan aset: LEVEL2-C1 = 2 semprotan, LEVEL2-C2 = 4, LEVEL2-C3 = 3,
+// dan LEVEL2-EVAL = 5 semprotan.
 const challenges = {
     1: {
         title: 'Challenge 1 - Mengenal Semprotan',
@@ -25,49 +25,50 @@ const challenges = {
     },
     2: {
         title: 'Challenge 2 - Mengulang Semprotan',
-        effect: 'Di game: datangi penanda Challenge 2, lalu padamkan api dengan 1 kali semprotan.',
-        description: 'Pergi ke Challenge 2 dan gunakan for i in range(1): untuk menjalankan satu semprotan melalui perulangan.',
+        effect: 'Di game: datangi penanda Challenge 2, lalu padamkan api dengan 4 kali semprotan.',
+        description: 'Pergi ke Challenge 2 dan gunakan for i in range(4): untuk menjalankan empat semprotan melalui perulangan.',
         texture: 'fireC2',
-        requiredWater: 1,
+        requiredWater: 4,
         targets: [
             { key: 'location', label: 'Pergi ke penanda api kanan atas' },
-            { key: 'fire', label: 'Padamkan api dengan for/range: 1 semprotan' },
+            { key: 'fire', label: 'Padamkan api menggunakan perulangan dengan 4 semprotan' },
         ],
-        example: 'for i in range(1):\n    semprot()',
-        lesson: 'for memulai perulangan, i mencatat putaran yang sedang berjalan, dan range(1) melakukan 1 kali perulangan. Setelah tanda (:), baris berikutnya harus memakai indentasi. Tekan Tab untuk membuat indentasi sebelum semprot().',
+        example: 'for i in range(4):\n    semprot()',
+        lesson: 'for memulai perulangan, i menjadi variabel penghitung, dan range(4) menjalankan blok sebanyak 4 kali. Setelah tanda (:), baris berikutnya harus memakai indentasi. Tekan Tab untuk membuat indentasi sebelum semprot().',
         hints: [
-            'Kembali ke jalan utama, lalu ikuti jalan atas ke kanan. Gunakan for/range agar semprot() dijalankan satu kali.',
-            'Dari awal challenge: kiri(2), atas(6), kanan(13), bawah(2), kanan(4). Lalu tulis for i in range(1): dan tekan Tab untuk memberi indentasi pada semprot() di baris berikutnya.',
+            'Kembali ke jalan utama, lalu ikuti jalan atas ke kanan. Gunakan for/range agar semprot() dijalankan empat kali.',
+            'Dari awal challenge: kiri(2), atas(6), kanan(13), bawah(2), kanan(4). Lalu tulis for i in range(4): dan tekan Tab untuk memberi indentasi pada semprot() di baris berikutnya.',
         ],
-        nextMessage: 'Tiga unit air tersisa. Sekarang langsung menuju titik api Challenge 3 di kanan bawah.',
+        nextMessage: 'Tangki sekarang kosong. Pergi ke pompa bawah dan isi 3 unit air sebelum menuju Challenge 3.',
     },
     3: {
         title: 'Challenge 3 - Variabel dalam Perulangan',
         effect: 'Di game: datangi penanda Challenge 3, lalu padamkan api dengan 3 kali semprotan.',
-        description: 'Gunakan sisa 3 unit air di api kanan bawah. Simpan jumlah_semprot = 3, lalu gunakan nilainya dalam range().',
+        description: 'Isi ulang 3 unit air di pompa bawah, lalu pergi ke api kanan bawah. Simpan jumlah_semprot = 3 dan gunakan nilainya dalam range().',
         texture: 'fireC3',
         requiredWater: 3,
         targets: [
+            { key: 'water', label: 'Isi ulang 3 unit air di pompa bawah' },
             { key: 'location', label: 'Pergi ke penanda api kanan bawah' },
             { key: 'fire', label: 'Padamkan api dengan variabel + for: 3 semprotan' },
         ],
         example: 'jumlah_semprot = 3\nfor i in range(jumlah_semprot):\n    semprot()',
         lesson: 'isi_air menyimpan tiga unit air yang tersisa. Variabel jumlah_semprot menyimpan banyaknya iterasi. range(jumlah_semprot) membaca nilai 3, jadi semprot() dijalankan tiga kali.',
         hints: [
-            'Ikuti jalan ke kanan lalu turun ke penanda api kanan bawah.',
-            'Dari awal challenge: bawah(2), kanan(4), bawah(11). Tulis jumlah_semprot = 3, lalu for i in range(jumlah_semprot): dengan semprot() berindentasi.',
+            'Ikuti jalan ke kanan dan turun menuju pompa bawah. Isi 3 unit air, lalu kembali sedikit ke penanda api Challenge 3.',
+            'Dari awal challenge: bawah(2), kanan(4), bawah(14), lalu isi_air = 3. Setelah itu atas(3), tulis jumlah_semprot = 3, lalu gunakan for dengan semprot() berindentasi.',
         ],
         nextMessage: 'Tiga area latihan selesai. Lanjutkan ke area evaluasi dan selesaikan misi terakhir secara mandiri.',
     },
     4: {
         title: 'Evaluasi Akhir - Padamkan Api',
-        description: 'Di area terakhir, siapkan 3 unit air, padamkan api dengan 3 semprotan, lalu capai FINISH. Gunakan kembali konsep yang telah dipelajari.',
+        description: 'Di area terakhir, siapkan 5 unit air, padamkan api dengan 5 semprotan, lalu capai FINISH. Gunakan kembali konsep yang telah dipelajari.',
         texture: 'fireEval',
-        requiredWater: 3,
+        requiredWater: 5,
         targets: [
             { key: 'water', label: 'Siapkan pasokan air' },
             { key: 'location', label: 'Temukan petak semprot terakhir' },
-            { key: 'fire', label: 'Padamkan api evaluasi dengan 3 semprotan' },
+            { key: 'fire', label: 'Padamkan api pada Evaluasi dengan 5 semprotan' },
             { key: 'finish', label: 'Capai petak FINISH' },
         ],
         example: '',
@@ -77,7 +78,9 @@ const challenges = {
 };
 
 export function getLevel2WaterTarget(challengeNumber, definitions = challenges) {
-    return Number(challengeNumber) === 4 ? definitions[4].requiredWater : 6;
+    const number = Number(challengeNumber);
+    if (number === 1) return 6;
+    return definitions[number].requiredWater;
 }
 
 export function getLevel2WaterCapacity() {
@@ -103,19 +106,21 @@ export function getFirePresentation(number, challengeNumber, sprays, definitions
     if (completed) {
         return {
             completed: true,
-            label: fireNumber === 4 ? 'EVALUASI • PADAM' : `C${fireNumber} • PADAM`,
+            label: fireNumber === 4
+                ? 'EVALUASI AKHIR • PADAM'
+                : `CHALLENGE ${fireNumber} • PADAM`,
             markerState: 'completed',
         };
     }
 
     if (fireNumber === 4) {
-        return { completed: false, label: 'EVALUASI', markerState: 'visible' };
+        return { completed: false, label: 'EVALUASI AKHIR', markerState: 'visible' };
     }
 
     const remaining = isActive ? requiredSprays - sprays : requiredSprays;
     const label = isActive && sprays > 0
-        ? `C${fireNumber} • SISA ${remaining} SEMPROT`
-        : `C${fireNumber} • ${remaining}× SEMPROT`;
+        ? `CHALLENGE ${fireNumber} • SISA ${remaining} SEMPROT`
+        : `CHALLENGE ${fireNumber} • ${remaining}× SEMPROT`;
 
     return { completed: false, label, markerState: 'visible' };
 }

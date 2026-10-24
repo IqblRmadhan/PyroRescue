@@ -11,7 +11,7 @@ export const level1TutorialSteps = [
         eyebrow: '02 / STATUS',
         title: 'Pantau air dan HP',
         text: 'Angka di samping tetes air menunjukkan isi tangki. Bar HP dimulai dari 100 dan menentukan kualitas badge. Checklist di bawah judul challenge menunjukkan target yang harus diselesaikan.',
-        note: 'Kode salah mengurangi 5 HP, tabrakan mengurangi 10 HP, disertai efek merah dan getaran. Jika HP habis, level diulang dari Challenge 1 dengan HP penuh.',
+        note: 'Pada challenge latihan, kode salah tidak mengurangi HP dan tabrakan mengurangi 5 HP. Penalti penuh hanya berlaku saat evaluasi.',
     },
     {
         target: '#code-editor',
@@ -30,9 +30,9 @@ export const level1TutorialSteps = [
     {
         target: '.game-map-controls',
         eyebrow: '05 / KONTROL GAME',
-        title: 'Atur suara dan bantuan',
-        text: 'Buka Setelan untuk mengatur Musik, SFX, mengulangi challenge, atau keluar ke menu. Hint tetap terpisah agar mudah dipakai ketika kamu buntu.',
-        note: 'Ulangi Challenge juga mengembalikan posisi pemadam pada challenge aktif.',
+        title: 'Temukan tujuan dan bantuan',
+        text: 'Tekan tombol bidik untuk melihat tujuan aktif di peta. Hint memberi petunjuk saat kamu buntu, sedangkan Setelan berisi Musik, SFX, Ulangi Challenge, dan keluar ke menu.',
+        note: 'Kamera akan kembali sendiri ke pemadam setelah menunjukkan tujuan selama beberapa detik.',
     },
     {
         target: '#material-open',
@@ -63,7 +63,7 @@ export const level1TutorialSteps = [
         eyebrow: '09 / FINISH',
         title: 'Akhiri misi di FINISH',
         text: 'Selesaikan ketiga challenge dan evaluasi sebelum menuju FINISH. Semua misi yang tuntas membuka level berikutnya, berapa pun sisa HP. Persentase hanya menentukan kualitas badge yang muncul dari kanan layar.',
-        note: 'Kode salah dan tabrakan mengurangi nilai. Kamera kembali ke pemadam setelah Cara Bermain ditutup.',
+        note: 'Kesalahan saat latihan tidak langsung menghukum percobaan kode. Kamera kembali ke pemadam setelah Cara Bermain ditutup.',
     },
 ];
 

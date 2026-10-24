@@ -51,18 +51,44 @@ if (gamePrototype) {
 }
 
 if (isGamePage) {
+    let gameReady = false;
+    let resolveGameReady;
+    const gameReadyPromise = new Promise((resolve) => { resolveGameReady = resolve; });
+    const beginGameEntry = (gamePage) => {
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+            || document.documentElement.classList.contains('pref-reduced-motion');
+        document.body.classList.add('game-after-story-entering');
+        gamePage.classList.add('game-entering');
+        window.setTimeout(() => {
+            gamePage.classList.remove('game-entering');
+            document.body.classList.remove('game-after-story-entering');
+            window.dispatchEvent(new Event('pyro:story-transition-complete'));
+        }, reducedMotion ? 0 : 1600);
+    };
+
     window.addEventListener('pyro:game-ready', () => {
+        gameReady = true;
+        resolveGameReady();
         requestAnimationFrame(() => requestAnimationFrame(() => pageLoader.hide()));
     }, { once: true });
-    window.addEventListener('pyro:game-load-error', () => pageLoader.hide(), { once: true });
+    window.addEventListener('pyro:game-load-error', () => {
+        resolveGameReady();
+        pageLoader.hide();
+    }, { once: true });
     const startGame = (() => {
         let gameModule;
 
-        return () => {
+        return ({ showLoader = true } = {}) => {
             const levelNumber = document.getElementById('game-container').dataset.level;
-            pageLoader.show(`Menyiapkan peta Level ${levelNumber}...`, 'Memuat peta, karakter, dan animasi');
+            const gamePage = document.getElementById('prototype-page');
+            if (showLoader) {
+                pageLoader.show(`Menyiapkan peta Level ${levelNumber}...`, 'Memuat peta, karakter, dan animasi');
+            } else {
+                pageLoader.hide();
+            }
             gameModule ??= import('./game/main.js').catch(error => {
                 console.error('Game tidak dapat dimuat.', error);
+                resolveGameReady();
                 pageLoader.hide();
                 document.getElementById('game-container').textContent = 'Game gagal dimuat. Muat ulang halaman untuk mencoba lagi.';
             });
@@ -79,7 +105,13 @@ if (isGamePage) {
                 storyElement.classList.add('story-entering');
                 pageLoader.hide();
                 storyElement.removeAttribute('inert');
-                new StoryIntro(storyElement, { onComplete: startGame });
+                new StoryIntro(storyElement, {
+                    beforeComplete: () => {
+                        startGame({ showLoader: false });
+                        return gameReady ? undefined : gameReadyPromise;
+                    },
+                    onComplete: () => beginGameEntry(document.getElementById('prototype-page')),
+                });
             }).catch(error => {
                 console.error('Cerita pembuka tidak dapat dimuat.', error);
                 pageLoader.hide();

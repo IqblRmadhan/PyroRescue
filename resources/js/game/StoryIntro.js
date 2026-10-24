@@ -113,7 +113,7 @@ export function getStoryNextButtonPresentation({
 }
 
 export default class StoryIntro {
-    constructor(root, { onComplete = () => {} } = {}) {
+    constructor(root, { beforeComplete = () => {}, onComplete = () => {} } = {}) {
         this.root = root;
         this.slides = [...root.querySelectorAll('[data-story-slide]')];
         this.progressItems = [...root.querySelectorAll('.story-progress span')];
@@ -137,6 +137,7 @@ export default class StoryIntro {
             },
         });
         this.onComplete = onComplete;
+        this.beforeComplete = beforeComplete;
         this.currentIndex = 0;
         this.finished = false;
         this.audioReady = false;
@@ -261,6 +262,19 @@ export default class StoryIntro {
         document.body.classList.remove('story-is-open');
         this.root.classList.remove('story-is-typing');
         this.root.classList.remove('story-entering');
+        const preparation = this.beforeComplete();
+        if (preparation?.then) {
+            Promise.resolve(preparation).then(
+                () => this.completeTransition(),
+                () => this.completeTransition(),
+            );
+            return;
+        }
+
+        this.completeTransition();
+    }
+
+    completeTransition() {
         this.root.hidden = true;
         this.gamePage?.removeAttribute('inert');
         this.skipButton.blur();

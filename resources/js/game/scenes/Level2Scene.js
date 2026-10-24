@@ -19,7 +19,7 @@ import {
 } from '../Level2Map.js';
 import { enableMapCameraControls } from '../MapCameraControls.js';
 import { addFinishTile, getChallengeMarkerStyle, getMarkerTexture, showChallengeMarker } from '../MapMarkers.js';
-import { addFireLabel, addPumpLabel } from '../PumpLabel.js';
+import { addFireLabel, addPumpLabel, registerMissionLabel } from '../PumpLabel.js';
 import challenges, {
     getFirePresentation,
     getPumpAnimationCycleCount,
@@ -172,12 +172,16 @@ export default class Level2Scene extends Phaser.Scene {
                 y: fire.y - fire.size - 4,
                 placement: 'above',
             };
-            this.fireLabels[number] = addFireLabel(
+            this.fireLabels[number] = registerMissionLabel(
                 this,
-                label.x,
-                label.y,
-                '',
-                label.placement,
+                addFireLabel(
+                    this,
+                    label.x,
+                    label.y,
+                    '',
+                    label.placement,
+                ),
+                fire.action,
             );
 
             const marker = level2TileToWorld(fire.action.column, fire.action.row);
@@ -200,7 +204,7 @@ export default class Level2Scene extends Phaser.Scene {
         this.pump = this.add.sprite(x, y, 'waterPump', 'idle')
             .setOrigin(0.5, 0.9).setDisplaySize(52, 52)
             .setFlipX(direction === 'right').setDepth(7);
-        this.pumpLabel = addPumpLabel(this, x, y);
+        this.pumpLabel = registerMissionLabel(this, addPumpLabel(this, x, y), action);
         const marker = level2TileToWorld(action.column, action.row);
         const markerSize = getChallengeMarkerStyle(1, 1, 'pump').size;
         this.pumpMarker = this.add.sprite(marker.x, marker.y, getMarkerTexture('pump'), 'pulse1')
@@ -211,7 +215,7 @@ export default class Level2Scene extends Phaser.Scene {
         const { x, y, action } = this.map.evaluationPump;
         this.evaluationPump = this.add.sprite(x, y, 'waterPump', 'idle')
             .setOrigin(0.5, 0.9).setDisplaySize(52, 52).setDepth(7);
-        this.evaluationPumpLabel = addPumpLabel(this, x, y);
+        this.evaluationPumpLabel = registerMissionLabel(this, addPumpLabel(this, x, y), action);
         const marker = level2TileToWorld(action.column, action.row);
         const markerSize = getChallengeMarkerStyle(4, 1, 'pump').size;
         this.evaluationPumpMarker = this.add.sprite(marker.x, marker.y, getMarkerTexture('pump'), 'pulse1')
@@ -234,7 +238,7 @@ export default class Level2Scene extends Phaser.Scene {
         this.requiredWater = this.definitions[challengeNumber].requiredWater;
         this.sprays = 0;
         showChallengeMarker(this.pumpMarker, null, 1, challengeNumber, 'pump');
-        showChallengeMarker(this.evaluationPumpMarker, null, 4, challengeNumber, 'pump');
+        showChallengeMarker(this.evaluationPumpMarker, null, 3, challengeNumber, 'pump');
         this.updateFires();
         this.publishState();
     }
@@ -246,7 +250,6 @@ export default class Level2Scene extends Phaser.Scene {
             else sprite.play(`${this.definitions[number].texture}-burn`, true);
 
             const label = this.fireLabels[number].setText(presentation.label);
-            label.container.setVisible(true);
             const marker = this.fireMarkers[number];
             if (presentation.completed) {
                 label.setTheme('completed');
@@ -265,10 +268,16 @@ export default class Level2Scene extends Phaser.Scene {
         return this.playerColumn === target.column && this.playerRow === target.row;
     }
 
+    getActivePumpStation() {
+        return this.challengeNumber >= 3
+            ? { map: this.map.evaluationPump, sprite: this.evaluationPump }
+            : { map: this.map.pump, sprite: this.pump };
+    }
+
     publishState() {
         this.onStateChange({
             water: this.water,
-            atPump: this.isAt((this.challengeNumber === 4 ? this.map.evaluationPump : this.map.pump).action),
+            atPump: this.isAt(this.getActivePumpStation().map.action),
             sprays: this.sprays,
             requiredWater: this.requiredWater,
             atFire: this.isAt(this.map.fires[this.challengeNumber].action),
@@ -311,11 +320,11 @@ export default class Level2Scene extends Phaser.Scene {
                 }
                 continue;
             } else if (command.type === 'setWater') {
-                const pump = this.challengeNumber === 4 ? this.map.evaluationPump : this.map.pump;
-                if (!this.isAt(pump.action)) {
+                const pump = this.getActivePumpStation();
+                if (!this.isAt(pump.map.action)) {
                     return { status: 'error', missionSuccess: false, message: 'Berdirilah tepat di petak bertanda biru di samping pompa.' };
                 }
-                await this.fillWater(command.amount, this.challengeNumber === 4 ? this.evaluationPump : this.pump);
+                await this.fillWater(command.amount, pump.sprite);
             } else if (command.type === 'spray') {
                 if (!this.isAt(this.map.fires[this.challengeNumber].action)) {
                     return { status: 'error', missionSuccess: false, message: 'Berdirilah di penanda merah dekat api sebelum menjalankan semprot().' };
@@ -435,7 +444,7 @@ export default class Level2Scene extends Phaser.Scene {
         else if (challengeNumber > 1) checkpoint = this.map.fires[challengeNumber - 1].action;
         this.playerColumn = checkpoint.column;
         this.playerRow = checkpoint.row;
-        this.water = { 1: 0, 2: 4, 3: 3, 4: 0 }[challengeNumber] ?? 0;
+        this.water = { 1: 0, 2: 4, 3: 0, 4: 0 }[challengeNumber] ?? 0;
         this.pump.stop().setFrame('idle');
         this.evaluationPump.stop().setFrame('idle');
         const position = level2TileToWorld(checkpoint.column, checkpoint.row);

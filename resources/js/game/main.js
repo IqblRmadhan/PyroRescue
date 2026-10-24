@@ -16,6 +16,7 @@ import Level2Scene from './scenes/Level2Scene.js';
 import Level3Scene from './scenes/Level3Scene.js';
 import level3Challenges from './Level3Challenges.js';
 import { focusMissionTarget, getMissionCameraTarget } from './MissionCamera.js';
+import { renderFireStatus } from './FireStatusHud.js';
 import { gameAudio, initGameAudioControls } from './GameAudio.js';
 import { shouldPlayTargetCue, playCollisionFeedback } from './GameFeedback.js';
 import {
@@ -26,7 +27,7 @@ import {
     GuideDialogue,
 } from './MissionGuide.js';
 import { Level1Tutorial, level1SequenceStarterCode } from './Level1Tutorial.js';
-import { CODE_ERROR_PENALTY, COLLISION_PENALTY, deductScore, starsForFinish, badgeForScore, canFinishLevel, getLevelCompletionMessage } from './GameScore.js';
+import { deductScore, getMistakePenalty, starsForFinish, badgeForScore, canFinishLevel, getLevelCompletionMessage } from './GameScore.js';
 
 // 1. Ambil elemen halaman dan siapkan data challenge yang sedang dimainkan.
 const validator = new CodeValidator();
@@ -44,12 +45,12 @@ const resetButton = document.getElementById('reset');
 const clearButton = document.getElementById('clear-code');
 const hintButton = document.getElementById('hint');
 const hintButtonLabel = hintButton.querySelector('.hint-button__label');
+const missionFocusButton = document.getElementById('mission-focus');
 const materialButton = document.getElementById('material-open');
 const feedback = document.getElementById('feedback');
 const feedbackMessage = document.getElementById('feedback-message');
 const feedbackOkButton = document.getElementById('feedback-ok');
 const guideTitle = document.getElementById('guide-title');
-const guideProgress = document.getElementById('guide-progress');
 const guideNextLabel = document.getElementById('guide-next-label');
 const guideCopy = feedback.querySelector('.mission-guide__copy');
 const guideStage = feedback.querySelector('.mission-guide__stage');
@@ -60,6 +61,7 @@ const guideDialogue = new GuideDialogue();
 const hintText = document.getElementById('hint-text');
 const waterCount = document.getElementById('water-count');
 const requiredWater = document.getElementById('required-water');
+const fireStatus = document.getElementById('hud-fire-status');
 const scoreValue = document.getElementById('score-value');
 const healthBar = document.getElementById('health-bar');
 const healthFill = document.getElementById('health-fill');
@@ -95,6 +97,7 @@ let score = 100;
 let resultCanAdvance = false;
 let sceneReady = false;
 let operationInProgress = false;
+let cameraFocusInProgress = false;
 const progressStatus = document.getElementById('progress-sync-status');
 const progressRetry = document.getElementById('progress-sync-retry');
 const saveWarning = document.getElementById('game-sync-warning');
@@ -175,6 +178,15 @@ function showFeedback(message, state = 'info') {
     renderGuide(true);
 }
 
+function afterStoryTransition(callback) {
+    if (!document.body.classList.contains('game-after-story-entering')) {
+        callback();
+        return;
+    }
+
+    window.addEventListener('pyro:story-transition-complete', callback, { once: true });
+}
+
 function hideFeedback() {
     guideDialogue.reset();
     feedback.close();
@@ -211,8 +223,6 @@ function renderGuide(showInstruction = false) {
         entry?.analogy ?? presentation?.analogy ?? null,
     );
     guideNextLabel.textContent = entry ? 'Lanjut' : 'Mengerti, ayo mulai';
-    guideProgress.textContent = guideDialogue.messages.length > 1
-        ? `${guideDialogue.messages.length - 1} penjelasan berikutnya` : entry ? 'Berikutnya: arahan misi' : 'Siap melanjutkan misi?';
     guideCopy.scrollTop = 0;
     if (!wasOpen) {
         document.body.classList.add('guide-is-open');
@@ -262,7 +272,7 @@ async function nextGuideMessage() {
 
 // Tombol aksi dikunci selama animasi dan selama penjelasan masih dibaca.
 function areControlsLocked() {
-    return operationInProgress || levelCompleted || !sceneReady || feedback.open
+    return operationInProgress || cameraFocusInProgress || levelCompleted || !sceneReady || feedback.open
         || Boolean(guideDialogue.current) || Boolean(level1Tutorial?.opened);
 }
 
@@ -271,8 +281,29 @@ function updateControls() {
     runButton.disabled = locked;
     resetButton.disabled = locked;
     clearButton.disabled = locked;
+    missionFocusButton.disabled = locked;
     const tutorialButton = document.getElementById('tutorial-open');
     if (tutorialButton) tutorialButton.disabled = locked;
+}
+
+function showMissionTarget(target = getMissionCameraTarget(
+    levelNumber,
+    currentChallenge,
+    scene,
+    latestState,
+), holdDuration = 1400) {
+    if (!target) return;
+
+    cameraFocusInProgress = true;
+    updateControls();
+    const started = focusMissionTarget(scene, target, reducedMotion.matches, () => {
+        cameraFocusInProgress = false;
+        updateControls();
+    }, holdDuration);
+    if (!started) {
+        cameraFocusInProgress = false;
+        updateControls();
+    }
 }
 
 function reduceScore(penalty) {
@@ -437,6 +468,10 @@ function renderMissionState(state = {}) {
     }
     latestState = { ...latestState, ...persistentState };
 
+    if (hasEvaluation) {
+        renderFireStatus(fireStatus, latestState.sprays, latestState.requiredWater);
+    }
+
     if (isLevel2) {
         materialButton.hidden = currentChallenge === 4 || !latestState.atFire;
     }
@@ -498,6 +533,7 @@ function configureChallenge({ updateScene = true } = {}) {
     latestState = {};
     hintIndex = 0;
     missionTitle.textContent = definition.title;
+    if (hasEvaluation) renderFireStatus(fireStatus, 0, definition.requiredWater);
     guideDialogue.reset();
     requiredWater.textContent = isLevel3 ? 5 : hasEvaluation ? getLevel2WaterCapacity() : definition.requiredWater;
     if (levelNumber === 1) {
@@ -576,7 +612,7 @@ function advanceChallenge() {
     if (!hasEvaluation) gameAudio.play('challengeComplete');
     currentChallenge += 1;
     configureChallenge();
-    focusMissionTarget(scene, getMissionCameraTarget(levelNumber, currentChallenge, scene), reducedMotion.matches);
+    showMissionTarget();
 }
 
 // 3. Hubungkan panel HTML dengan scene Phaser dan bantuan penulisan kode.
@@ -624,24 +660,26 @@ const scene = new Scene({
         sceneReady = true;
         configureChallenge();
         window.dispatchEvent(new Event('pyro:game-ready'));
-        if (level1Tutorial && currentChallenge === 1) {
-            editor.value = level1SequenceStarterCode;
-            updateLineNumbers();
-            const placeholderStart = editor.value.indexOf('...');
-            editor.setSelectionRange(placeholderStart, placeholderStart + 3);
-            level1Tutorial.openSequence((reason) => {
-                updateControls();
-                if (reason === 'skipped') {
-                    renderGuide(true);
-                    return;
-                }
-                editor.focus({ preventScroll: true });
+        afterStoryTransition(() => {
+            if (level1Tutorial && currentChallenge === 1) {
+                editor.value = level1SequenceStarterCode;
+                updateLineNumbers();
+                const placeholderStart = editor.value.indexOf('...');
                 editor.setSelectionRange(placeholderStart, placeholderStart + 3);
-            });
-            updateControls();
-        } else {
-            renderGuide(true);
-        }
+                level1Tutorial.openSequence((reason) => {
+                    updateControls();
+                    if (reason === 'skipped') {
+                        renderGuide(true);
+                        return;
+                    }
+                    editor.focus({ preventScroll: true });
+                    editor.setSelectionRange(placeholderStart, placeholderStart + 3);
+                });
+                updateControls();
+            } else {
+                renderGuide(true);
+            }
+        });
     },
     onLoadError() {
         window.dispatchEvent(new Event('pyro:game-load-error'));
@@ -657,6 +695,12 @@ document.getElementById('tutorial-open')?.addEventListener('click', () => {
     gameAudio.play('uiClick');
     level1Tutorial.open(updateControls);
     updateControls();
+});
+missionFocusButton.addEventListener('click', () => {
+    if (areControlsLocked()) return;
+    gameAudio.play('uiClick');
+    hideHint();
+    showMissionTarget(undefined, 2000);
 });
 const autocomplete = new CodeAutocomplete(
     editor,
@@ -697,7 +741,8 @@ async function runCode() {
         try {
             gameAudio.play('commandError');
             showCodeError(result.message);
-            await applyDamage(CODE_ERROR_PENALTY);
+            const penalty = getMistakePenalty(levelNumber, currentChallenge, false);
+            if (penalty > 0) await applyDamage(penalty);
         } finally {
             operationInProgress = false;
             updateControls();
@@ -715,18 +760,19 @@ async function runCode() {
         const completedCommands = [];
         const outcome = await scene.runCommands(result.actions.commands, (command) => completedCommands.push(command));
         if (isLevel3 && latestState.step !== stepBeforeRun && !outcome.missionSuccess) {
-            focusMissionTarget(scene, scene.activeStep?.target, reducedMotion.matches);
+            showMissionTarget(scene.activeStep?.target);
         }
         if (isLevel2 && initialWater < definition.requiredWater
             && latestState.water >= definition.requiredWater && !outcome.missionSuccess) {
-            focusMissionTarget(scene, getMissionCameraTarget(levelNumber, currentChallenge, scene), reducedMotion.matches);
+            showMissionTarget();
         }
         if (outcome.status === 'error') {
             if (!outcome.collision) {
                 gameAudio.play('commandError');
                 showCodeError(outcome.message);
             }
-            await applyDamage(outcome.collision ? COLLISION_PENALTY : CODE_ERROR_PENALTY);
+            const penalty = getMistakePenalty(levelNumber, currentChallenge, outcome.collision);
+            if (penalty > 0) await applyDamage(penalty);
             return;
         }
         if (outcome.reachedFinish && !canFinishLevel(completedChallenges, currentChallenge, outcome, levelNumber)) {

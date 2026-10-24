@@ -4,7 +4,7 @@ import { level3Map, isLevel3Walkable, level3TileToWorld, level3WorldToTile } fro
 import challenges from '../Level3Challenges.js';
 import { Level3Mission } from '../Level3Mission.js';
 import { executeLevel3Program, validateLevel3Behavior, getLevel3Features } from '../Level3Validator.js';
-import { addFireLabel } from '../PumpLabel.js';
+import { addFireLabel, registerMissionLabel } from '../PumpLabel.js';
 
 // Tekstur pixel putih 3x3 dengan beberapa pixel transparan di sudut, mirip kabut pixel art.
 function createFogTexture(scene) {
@@ -119,7 +119,11 @@ export default class Level3Scene extends Level2Scene {
         this.routeMarker = this.add.sprite(crossing.x, crossing.y, 'actionMarker', 'pulse1')
             .setDisplaySize(24, 24).setDepth(7).play('level2-marker');
         this.createRouteFog();
-        this.postLabel = addFireLabel(this, 610, 420, 'POS EVAKUASI', 'above');
+        this.postLabel = registerMissionLabel(
+            this,
+            addFireLabel(this, 610, 420, 'POS EVAKUASI', 'above'),
+            this.map.post,
+        );
     }
 
     createRouteFog() {
@@ -304,8 +308,8 @@ export default class Level3Scene extends Level2Scene {
             this.fireLabels[number].setText(completed ? `API ${number === '4' ? 3 : number} • PADAM`
                 : `API ${number === '4' ? 3 : number} • ${challenges[number].requiredWater - m.sprays[number]}×`)
                 .setTheme(completed ? 'completed' : Number(number) === m.fireNumber ? 'fire' : 'fireInactive');
-            this.fireMarkers[number].setVisible(!completed)
-                .setAlpha(Number(number) === m.fireNumber ? 1 : 0.55);
+            // Sprite api tetap terlihat sebagai kondisi dunia; marker merah hanya memakai objectiveMarker aktif.
+            this.fireMarkers[number].setVisible(false);
         }
         for (const [number, sprite] of Object.entries(this.bekantanSprites ?? {})) {
             const following = this.mission.following !== null && Number(this.mission.following) === Number(number);

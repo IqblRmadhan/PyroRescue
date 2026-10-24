@@ -79,12 +79,12 @@ test('C2 is the upper-right fire and C3 is the lower-right fire', () => {
     assert.deepEqual(level2Map.fires[2].action, { column: 34, row: 4 });
     assert.deepEqual(
         { x: level2Map.fires[2].x, y: level2Map.fires[2].y },
-        { x: 1450, y: 245 },
+        { x: 1445, y: 240 },
     );
     assert.deepEqual(level2Map.fires[2].label, {
-        x: 1450,
-        y: 50,
-        placement: 'above',
+        x: 1445,
+        y: 240,
+        placement: 'below',
     });
     assert.deepEqual(level2Map.fires[3].action, { column: 38, row: 17 });
     assert.deepEqual(

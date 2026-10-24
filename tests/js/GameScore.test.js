@@ -1,11 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CODE_ERROR_PENALTY, COLLISION_PENALTY, deductScore, starsForScore, starsForFinish, badgeForScore, canFinishLevel, getLevelCompletionMessage } from '../../resources/js/game/GameScore.js';
+import { CODE_ERROR_PENALTY, COLLISION_PENALTY, deductScore, getMistakePenalty, starsForScore, starsForFinish, badgeForScore, canFinishLevel, getLevelCompletionMessage } from '../../resources/js/game/GameScore.js';
 
 test('wrong code and blocked movement reduce score without dropping below zero', () => {
     assert.equal(deductScore(100, CODE_ERROR_PENALTY), 95);
     assert.equal(deductScore(95, COLLISION_PENALTY), 85);
     assert.equal(deductScore(4, COLLISION_PENALTY), 0);
+});
+
+test('training challenges encourage experiments without full HP penalties', () => {
+    for (const levelNumber of [1, 2, 3]) {
+        assert.equal(getMistakePenalty(levelNumber, 1, false), 0);
+        assert.equal(getMistakePenalty(levelNumber, 3, true), 5);
+    }
+    assert.equal(getMistakePenalty(1, 4, false), CODE_ERROR_PENALTY);
+    assert.equal(getMistakePenalty(2, 4, false), CODE_ERROR_PENALTY);
+    assert.equal(getMistakePenalty(2, 4, true), COLLISION_PENALTY);
+    assert.equal(getMistakePenalty(3, 4, true), COLLISION_PENALTY);
 });
 
 test('every completed level earns a badge, with quality determined only by score', () => {

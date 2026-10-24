@@ -4,7 +4,7 @@ function appendAnalogy(root, analogy) {
     card.className = 'guide-analogy';
     const title = document.createElement('strong');
     title.className = 'guide-analogy__title';
-    title.textContent = `ANALOGI LAPANGAN · ${analogy.title ?? 'Cara berpikir'}`;
+    title.textContent = `CATATAN LAPANGAN · ${analogy.title ?? 'Cara berpikir'}`;
     const intro = document.createElement('p');
     intro.className = 'guide-analogy__intro';
     intro.textContent = analogy.intro;
@@ -79,13 +79,10 @@ export function renderGuideMessage(root, message, code = '', analogy = null) {
         missionLabel.textContent = 'MISI';
         const missionBody = document.createElement('div');
         missionBody.className = 'guide-message__mission-body';
-        const missionEyebrow = document.createElement('span');
-        missionEyebrow.className = 'guide-message__mission-eyebrow';
-        missionEyebrow.textContent = 'TUJUAN OPERASI';
         const missionText = document.createElement('p');
         missionText.className = 'guide-message__mission-text';
         appendTokenizedText(missionText, mission);
-        missionBody.append(missionEyebrow, missionText);
+        missionBody.append(missionText);
         missionCard.append(missionLabel, missionBody);
         root.append(missionCard);
     }

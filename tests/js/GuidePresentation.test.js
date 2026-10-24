@@ -52,8 +52,10 @@ test('Level 2 loop challenges explain repetition with boxed steps', () => {
 
     assert.match(guide.analogy.title, /Membedah for dan range/);
     assert.deepEqual(guide.analogy.rows.map(row => row.label), [
-        'for', 'i', 'range(1)', 'Tanda :', 'Indentasi',
+        'for', 'i', 'range(n)', 'Tanda :', 'Indentasi',
     ]);
+    assert.match(guide.analogy.rows[1].text, /variabel penghitung/);
+    assert.doesNotMatch(guide.analogy.rows[1].text, /inisialisasi/);
     assert.equal(guide.code, '');
 });
 

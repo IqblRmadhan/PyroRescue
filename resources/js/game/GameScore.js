@@ -1,6 +1,14 @@
 export const CODE_ERROR_PENALTY = 5;
 export const COLLISION_PENALTY = 10;
 
+export function getMistakePenalty(levelNumber, challengeNumber, collision = false) {
+    if ([1, 2, 3].includes(Number(levelNumber)) && Number(challengeNumber) < 4) {
+        return collision ? CODE_ERROR_PENALTY : 0;
+    }
+
+    return collision ? COLLISION_PENALTY : CODE_ERROR_PENALTY;
+}
+
 export function deductScore(score, penalty) {
     return Math.max(0, Math.min(100, score - penalty));
 }

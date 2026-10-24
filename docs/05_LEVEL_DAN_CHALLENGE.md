@@ -39,6 +39,10 @@ Baris pertama menyalin nilai 5 ke `air_pos`; nilai `isi_air` masih 5. Baris kedu
 
 Capai FINISH setelah tiga challenge selesai. Tidak ada kisi-kisi pada evaluasi.
 Checkpoint C2 membawa 3 unit dari pompa; checkpoint C3 membawa 5 unit dari Pos 1.
+Alur evaluasi Level 1 tetap berupa pemeriksaan seluruh challenge di FINISH.
+Selama Challenge 1–3, kesalahan kode tidak mengurangi HP dan tabrakan mengurangi
+5 HP. Marker merah hanya menampilkan tujuan challenge aktif; marker pompa tetap
+tersedia.
 
 # Level 2 — Hutan Gambut Berasap
 
@@ -53,7 +57,8 @@ Memadamkan beberapa titik api dengan jumlah penyemprotan sesuai kebutuhan.
 Dekat jalan setelah jembatan terdapat pompa air tanpa lapisan latar tambahan
 di atas gambar peta. Di penanda bawah pompa, pemain diminta mengisi tangki
 dengan enam unit air. Editor dibiarkan kosong agar pemain mengetik kodenya sendiri.
-Enam unit dipakai untuk dua semprotan di C1, satu di C2, dan tiga di C3.
+Enam unit awal dipakai untuk dua semprotan di C1 dan empat di C2. Setelah
+tangki kosong, pemain mengisi ulang tiga unit di pompa bawah sebelum C3.
 Setiap `semprot()` mengurangi `isi_air` satu unit menurut aturan game.
 Pompa menerima assignment sebagian sampai kapasitas enam unit. Contohnya,
 `isi_air = 3` menghasilkan `3/6`; menjalankan nilai yang sama lagi tetap `3/6`
@@ -80,12 +85,12 @@ bahwa satu `semprot()` memanggil satu aksi dan air berkurang otomatis.
 ### Challenge 2 — Mengulang Semprotan (kanan atas)
 
 ```python
-for i in range(1):
+for i in range(4):
     semprot()
 ```
 
-Api membutuhkan **1 semprotan**, dengan `for/range`. Materi yang muncul di C2
-membedah `for`, penghitung `i`, `range(1)`, tanda `:`, dan indentasi blok.
+Api membutuhkan **4 semprotan**, dengan `for/range`. Materi yang muncul di C2
+membedah `for`, penghitung `i`, `range(4)`, tanda `:`, dan indentasi blok.
 Pemain dapat menekan Tab untuk membuat indentasi pada baris setelah tanda `:`.
 Gunakan sprite `LEVEL2-C2.png`.
 
@@ -100,14 +105,16 @@ for i in range(jumlah_semprot):
 
 Materi yang muncul di C3 menjelaskan bahwa `jumlah_semprot` menyimpan angka
 yang kemudian dibaca oleh `range()` untuk menentukan banyaknya perulangan.
+Sebelum menuju api C3, pemain mengikuti jalan ke pompa bawah dan mengisi ulang
+tiga unit air. Pompa bawah ini digunakan kembali pada evaluasi.
 
 ### Evaluasi
 
-Api ketiga membutuhkan **3 semprotan** dan memakai sprite `LEVEL2-C3.png`.
+Api latihan ketiga membutuhkan **3 semprotan** dan memakai sprite `LEVEL2-C3.png`.
 Setelah tiga api latihan padam, pemain mengikuti jalan bawah ke area evaluasi.
 Di sana tersedia pompa kedua dan satu api terakhir dengan sprite
 `LEVEL2-EVAL.png`. Pompa kedua berada di rumput sebelah kiri jalan bawah dan
-tetap memakai kapasitas tangki enam unit. Pemain mengambil minimal 3 unit air,
+tetap memakai kapasitas tangki enam unit. Pemain mengambil minimal 5 unit air,
 memakai variabel `jumlah_semprot` bersama `for/range()` untuk memadamkannya,
 lalu menuju petak FINISH. Panel materi, kamus, dan tombol Hint disembunyikan
 selama evaluasi. Rekomendasi Ctrl+Space tetap tersedia, tetapi hanya berisi
@@ -115,8 +122,8 @@ urutan gerak `atas`, `bawah`, `kanan`, dan `kiri`. Nilai dan bintang dihitung
 setelah FINISH dicapai.
 
 Nomor file sprite mengikuti urutan challenge: C1 di tengah = 2 semprotan,
-C2 di kanan atas = 1 semprotan, C3 di kanan bawah = 3 semprotan, dan
-`LEVEL2-EVAL.png` untuk evaluasi = 3 semprotan.
+C2 di kanan atas = 4 semprotan, C3 di kanan bawah = 3 semprotan, dan
+`LEVEL2-EVAL.png` untuk evaluasi = 5 semprotan.
 
 Gerakan memakai `atas(n)`, `bawah(n)`, `kanan(n)`, dan `kiri(n)` seperti Level 1.
 Semprotan hanya bekerja pada penanda api aktif. Semprotan yang kurang tetap
@@ -125,9 +132,18 @@ semprotan yang melebihi sisa kebutuhan ditolak sebelum aksi berjalan. Reset
 mengembalikan posisi dan api challenge aktif ke checkpoint, sementara api
 challenge sebelumnya tetap padam. C2 harus memakai loop, sedangkan C3 harus
 memakai `jumlah_semprot` dalam `range()` pada setiap Run yang menyemprot.
-Checkpoint C2 mengembalikan empat unit air, checkpoint C3 tiga unit air,
+Kebutuhan api aktif ditampilkan pada HUD sebagai ikon api. Satu ikon meredup
+setelah setiap semprotan berhasil, termasuk pada evaluasi.
+Label peta memakai nama lengkap **CHALLENGE 1**, **CHALLENGE 2**,
+**CHALLENGE 3**, dan **EVALUASI AKHIR**. Label Challenge 2 muncul di bawah
+objek dengan panah mengarah ke atas agar tidak terpotong oleh tepi atas peta.
+Checkpoint C2 mengembalikan empat unit air, checkpoint C3 memulai dengan tangki kosong,
 dan checkpoint evaluasi memulai dengan tangki kosong di jalan sebelah pompa
 kedua.
+
+Pada tiga challenge latihan Level 2, kesalahan kode tidak mengurangi HP agar
+pemain bebas mencoba. Tabrakan mengurangi 5 HP. Evaluasi memakai aturan penuh:
+kesalahan kode mengurangi 5 HP dan tabrakan mengurangi 10 HP.
 
 ---
 
@@ -163,9 +179,16 @@ Akun menyimpan snapshot JSON melalui /progress/level3-checkpoint; tamu hanya
 menyimpan state sesi. Penyelesaian challenge tetap memakai endpoint progres
 lama. Nilai percobaan/hint ikut snapshot; HP habis mengulang Level 3 dari awal.
 
+Pada Challenge 1–3, kesalahan kode tidak mengurangi HP dan tabrakan mengurangi
+5 HP. Evaluasi mempertahankan seluruh skenario dan memakai penalti penuh 5/10.
+Objek api serta bekantan tetap terlihat, tetapi marker merah hanya menunjukkan
+tujuan submisi aktif.
+
 Story dan dialog Level 3 memakai komandan.png di kanan dan mission-guide.png
 sebagai karakter pemain di kiri. Bantuan evaluasi tidak memuat solusi lengkap.
 
-Pembaruan penanda: START Level 3 di (7,18), FINISH di (34,18), sesuai gambar pengguna. Penanda merah api yang belum padam tetap tampak; tujuan aktif lebih terang. Kamera semua level menyorot tujuan setelah challenge selesai, dan Level 3 setelah submisi selesai, lalu kembali mengikuti pemain setelah sekitar dua detik. Potret dialog ditampilkan setengah badan.
+Pembaruan penanda: START Level 3 di (7,18), FINISH di (34,18), sesuai gambar pengguna. Penanda merah api yang belum padam tetap tampak; tujuan aktif lebih terang. Kamera semua level menyorot tujuan setelah challenge selesai, dan Level 3 setelah submisi selesai, lalu kembali mengikuti pemain setelah sekitar 1,4 detik. Label target hanya tampil selama sorotan kamera tersebut agar tidak menutupi jalan ketika pemain menjelajah. Potret dialog ditampilkan setengah badan.
+
+Pemain dapat mengulang sorotan tersebut dengan tombol bidik **Lihat Tujuan**. Sorotan manual menunggu sekitar dua detik; kamera bergerak halus saat pergi dan kembali. Pada Level 2, tujuan yang ditampilkan adalah pompa selama air belum cukup, kemudian berpindah ke api aktif setelah tangki siap.
 
 Habitat terakhir: lahan cokelat di pulau kiri atas, titik coding (20,4), checkpoint (19,4).

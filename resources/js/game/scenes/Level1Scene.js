@@ -3,7 +3,7 @@ import { createLevel1Atmosphere } from '../Level1Atmosphere.js';
 import { enableDebugTeleport } from '../DebugTeleport.js';
 import { enableMapCameraControls } from '../MapCameraControls.js';
 import { addFinishTile, getChallengeMarkerStyle, getMarkerTexture, showChallengeMarker } from '../MapMarkers.js';
-import { addPostLabel, addPumpLabel } from '../PumpLabel.js';
+import { addPostLabel, addPumpLabel, registerMissionLabel } from '../PumpLabel.js';
 import {
     addLevel1MapShadow,
     firefighterAnimations,
@@ -278,7 +278,11 @@ export default class Level1Scene extends Phaser.Scene {
             .setDisplaySize(pumpDisplaySize, pumpDisplaySize)
             .setFlipX(level1Map.pumpDirection !== 'left')
             .setDepth(7);
-        this.pumpLabel = addPumpLabel(this, pumpPosition.x, pumpPosition.y);
+        this.pumpLabel = registerMissionLabel(
+            this,
+            addPumpLabel(this, pumpPosition.x, pumpPosition.y),
+            level1Map.waterAction,
+        );
         this.add.ellipse(post1NpcPosition.x, post1NpcPosition.y + 4, 28, 7, 0x172b1b, 0.22)
             .setDepth(8);
         this.npcPost1 = this.add.sprite(
@@ -315,17 +319,25 @@ export default class Level1Scene extends Phaser.Scene {
         this.player = this.add.sprite(playerPosition.x, playerPosition.y, 'firefighterIdle', 'idle-north-1')
             .setOrigin(0.5, 0.9).setScale(playerScale).setDepth(10);
 
-        this.post1Sign = addPostLabel(
+        this.post1Sign = registerMissionLabel(
             this,
-            level1Map.post1Sign.x,
-            level1Map.post1Sign.y + 28,
-            'POS 1',
+            addPostLabel(
+                this,
+                level1Map.post1Sign.x,
+                level1Map.post1Sign.y + 28,
+                'POS 1',
+            ),
+            level1Map.post1Action,
         );
-        this.post2Sign = addPostLabel(
+        this.post2Sign = registerMissionLabel(
             this,
-            level1Map.post2Sign.x,
-            level1Map.post2Sign.y + 28,
-            'POS 2',
+            addPostLabel(
+                this,
+                level1Map.post2Sign.x,
+                level1Map.post2Sign.y + 28,
+                'POS 2',
+            ),
+            level1Map.post2Action,
         );
         const finishPosition = tileToWorld(level1Map.finish.column, level1Map.finish.row);
         this.finishTile = addFinishTile(this, finishPosition.x, finishPosition.y).setAlpha(0.85);

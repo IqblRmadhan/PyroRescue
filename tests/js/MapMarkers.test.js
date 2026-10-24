@@ -4,19 +4,19 @@ import * as MapMarkers from '../../resources/js/game/MapMarkers.js';
 
 const { getChallengeMarkerStyle, getMarkerTexture } = MapMarkers;
 
-test('completed red markers disappear while current and upcoming markers remain visible', () => {
+test('only the active red marker is visible while pump markers remain available', () => {
     const active = getChallengeMarkerStyle(2, 2);
     const next = getChallengeMarkerStyle(3, 2);
     const completed = getChallengeMarkerStyle(1, 2);
 
     assert.equal(active.visible, true);
-    assert.equal(next.visible, true);
+    assert.equal(next.visible, false);
     assert.equal(completed.visible, false);
     assert.equal(getChallengeMarkerStyle(1, 2, 'pump').visible, true);
     assert.equal(active.outline, false);
     assert.equal(next.outline, false);
     assert.ok(active.alpha > next.alpha);
-    assert.ok(next.alpha > completed.alpha);
+    assert.equal(getChallengeMarkerStyle(3, 2, 'pump').visible, true);
 });
 
 test('only water pump locations use the blue action marker', () => {

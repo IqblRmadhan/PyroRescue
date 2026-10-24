@@ -52,7 +52,7 @@
                 'image' => 'assets/story/level2/4.png',
                 'alt' => 'Anggota PyroRescue memegang PyroPad sebelum memasuki area operasi',
                 'speaker' => 'TIM PEMADAM',
-                'text' => 'PyroPad siap, Komandan. Kami akan menyeberangi jembatan, mengisi tangki di pompa, lalu memadamkan tiga titik api satu per satu.',
+                'text' => 'PyroPad siap, Komandan. Kami akan menyeberangi jembatan, menyelesaikan tiga titik latihan, lalu menghadapi satu titik api terakhir.',
             ],
         ]
         : [
@@ -157,7 +157,10 @@
                         <span class="asset-icon asset-icon--water" aria-hidden="true"></span>
                         <strong><span id="water-count">0</span>/<span id="required-water">{{ $isLevel3 ? '5' : ($isLevel2 ? '6' : '3') }}</span></strong>
                     </div>
-                    <div class="hud-health" title="HP menentukan kualitas badge. Kode salah: -5 HP. Tabrakan: -10 HP.">
+                    @if($hasEvaluation)
+                    <div id="hud-fire-status" class="hud-fire-status" role="status" aria-live="polite" title="Kebutuhan semprotan api" hidden></div>
+                    @endif
+                    <div class="hud-health" title="Latihan: kode salah tidak mengurangi HP dan tabrakan mengurangi 5 HP. Evaluasi memakai penalti penuh.">
                         <span class="hud-health__badge" aria-hidden="true">
                             <span class="hud-health__icon">&#9829;</span>
                         </span>
@@ -187,6 +190,11 @@
                 <div id="damage-overlay" class="game-damage-overlay" aria-hidden="true"></div>
 
                 <div class="game-map-controls" aria-label="Pengaturan dan bantuan game">
+                    <button id="mission-focus" class="hint-button hint-button--objective" type="button"
+                            aria-label="Lihat tujuan misi di peta" title="Lihat tujuan" disabled>
+                        <span class="mission-focus-icon" aria-hidden="true"></span>
+                        <span class="hint-button__label">Lihat Tujuan</span>
+                    </button>
                     <div id="game-hint" class="game-hint">
                         <button id="hint" class="hint-button hint-button--help" type="button" aria-label="Buka hint" aria-expanded="false" aria-controls="hint-text">
                             <span class="hint-button__icon" aria-hidden="true">&#128161;</span>
@@ -234,7 +242,7 @@
                         <ul id="target-list" class="target-list" aria-label="Target challenge">
                             <li id="target-pump"><span class="target-check" aria-hidden="true"></span>{{ $isLevel3 ? 'Pergi ke pos penyelamatan' : ($isLevel2 ? 'Ambil 6 unit air di pompa' : 'Pergi ke pompa air') }}</li>
                             @if($isLevel2)
-                            <li><span class="target-check" aria-hidden="true"></span>Pergi ke penanda C1</li>
+                            <li><span class="target-check" aria-hidden="true"></span>Pergi ke penanda Challenge 1</li>
                             @endif
                             <li id="target-water"><span class="target-check" aria-hidden="true"></span>{{ $isLevel3 ? 'Ikuti penanda submisi aktif' : ($isLevel2 ? 'Padamkan api' : 'Ambil 3 unit air') }}</li>
                         </ul>
@@ -331,7 +339,6 @@
                     <div id="feedback-message"></div>
                 </div>
                 <div class="mission-guide__actions">
-                    <small id="guide-progress"></small>
                     <button id="feedback-ok" type="button" autofocus>
                         <span id="guide-next-label">Mengerti</span>
                         <span class="mission-guide__arrow" aria-hidden="true">&#10140;</span>

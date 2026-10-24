@@ -28,6 +28,10 @@ export function enableMapCameraControls(scene, map) {
     }
 
     function onWheel(event) {
+        if (scene.missionCameraActive) {
+            event.preventDefault();
+            return;
+        }
         event.preventDefault();
         const bounds = canvas.getBoundingClientRect();
         const scaleX = scene.scale.width / bounds.width;
@@ -55,6 +59,7 @@ export function enableMapCameraControls(scene, map) {
     }
 
     function onPointerDown(event) {
+        if (scene.missionCameraActive) return;
         if (event.button !== 0 || !event.isPrimary || event.ctrlKey || event.metaKey) return;
         drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
         canvas.setPointerCapture(event.pointerId);
@@ -62,6 +67,7 @@ export function enableMapCameraControls(scene, map) {
     }
 
     function onPointerMove(event) {
+        if (scene.missionCameraActive) return;
         if (!drag || drag.id !== event.pointerId) return;
         const bounds = canvas.getBoundingClientRect();
         pan(

@@ -40,6 +40,29 @@ export function getMapLabelTheme(name) {
     return labelThemes[name] ?? labelThemes.pump;
 }
 
+function targetsMatch(first, second) {
+    return first?.column === second?.column && first?.row === second?.row;
+}
+
+export function registerMissionLabel(scene, label, target) {
+    scene.missionLabels ??= [];
+    scene.missionLabels.push({ label, target });
+    label.container.setVisible(false);
+    return label;
+}
+
+export function showMissionLabelForTarget(scene, target) {
+    for (const entry of scene.missionLabels ?? []) {
+        entry.label.container.setVisible(targetsMatch(entry.target, target));
+    }
+}
+
+export function hideMissionLabels(scene) {
+    for (const entry of scene.missionLabels ?? []) {
+        entry.label.container.setVisible(false);
+    }
+}
+
 // Label membesar secukupnya saat zoom keluar agar tinggi teks di layar tidak terlalu kecil.
 export function getMapLabelScale(zoom) {
     if (!Number.isFinite(zoom) || zoom <= 0) return 1;

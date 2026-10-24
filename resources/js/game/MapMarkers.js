@@ -15,7 +15,7 @@ export function getChallengeMarkerStyle(markerChallenge, currentChallenge, marke
         return { visible: markerType === 'pump', alpha: 0.45, size: scaledSize(18), outline: false };
     }
 
-    return { visible: true, alpha: 0.68, size: scaledSize(20), outline: false };
+    return { visible: markerType === 'pump', alpha: 0.68, size: scaledSize(20), outline: false };
 }
 
 export function showChallengeMarker(marker, outline, markerChallenge, currentChallenge, markerType = 'action') {

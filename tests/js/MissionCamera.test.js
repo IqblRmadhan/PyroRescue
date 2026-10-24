@@ -7,38 +7,69 @@ import { level3Map } from '../../resources/js/game/Level3Map.js';
 test('camera selects the next objective across all levels', () => {
     assert.deepEqual(getMissionCameraTarget(1, 2, {}), level1Map.post1Action);
     assert.deepEqual(getMissionCameraTarget(2, 3, {map:level2Map}), level2Map.fires[3].action);
+    assert.deepEqual(getMissionCameraTarget(2, 1, {
+        map: level2Map,
+        definitions: { 1: { requiredWater: 2 } },
+    }, { water: 0 }), level2Map.pump.action);
+    assert.deepEqual(getMissionCameraTarget(2, 4, {
+        map: level2Map,
+        definitions: { 4: { requiredWater: 3 } },
+    }, { water: 0 }), level2Map.evaluationPump.action);
+    assert.deepEqual(getMissionCameraTarget(2, 3, {
+        map: level2Map,
+        definitions: { 3: { requiredWater: 3 } },
+    }, { water: 0 }), level2Map.evaluationPump.action);
     assert.deepEqual(getMissionCameraTarget(3, 1, {activeStep:{target:level3Map.post}}), level3Map.post);
 });
-test('camera highlights the target then returns to the player after two seconds', () => {
+test('camera supports a shorter automatic hold before returning to the player', () => {
     const calls=[];
-    let returnToPlayer;
+    const labelVisibility = [];
+    const delayedCallbacks = [];
+    let completed = false;
     const player = { x: 220, y: 460 };
     const scene = {
         player,
+        missionLabels: [
+            {
+                target: { column: 34, row: 18 },
+                label: { container: { setVisible(visible) { labelVisibility.push(['target', visible]); } } },
+            },
+            {
+                target: { column: 7, row: 18 },
+                label: { container: { setVisible(visible) { labelVisibility.push(['other', visible]); } } },
+            },
+        ],
         cameras: { main: {
             stopFollow() { calls.push('stop'); },
             pan(...args) { calls.push(args); },
             panEffect: { reset() { calls.push('reset'); } },
             startFollow(...args) { calls.push(['follow', ...args]); },
-            centerOn(...args) { calls.push(['center', ...args]); },
         } },
         time: { delayedCall(delay, callback) {
             calls.push(['delay', delay]);
-            returnToPlayer = callback;
+            delayedCallbacks.push(callback);
             return { remove() {} };
         } },
     };
 
-    focusMissionTarget(scene,{column:34,row:18});
+    focusMissionTarget(scene,{column:34,row:18},false,() => { completed = true; },1400);
     assert.equal(calls[0],'stop');
-    assert.deepEqual(calls[1],[1380,740,850,'Sine.easeInOut',true]);
-    assert.deepEqual(calls[2], ['delay', 2000]);
+    assert.equal(calls[1], 'reset');
+    assert.deepEqual(calls[2],[1380,740,850,'Sine.easeInOut',true]);
+    assert.deepEqual(calls[3], ['delay', 2250]);
+    assert.deepEqual(labelVisibility, [['target', true], ['other', false]]);
+    assert.equal(scene.missionCameraActive, true);
 
-    returnToPlayer();
-    assert.equal(calls[3], 'reset');
-    assert.deepEqual(calls[4], ['follow', player, true, 0.09, 0.09]);
-    assert.deepEqual(calls[5], ['center', 220, 460]);
+    delayedCallbacks.shift()();
+    assert.deepEqual(labelVisibility.slice(-2), [['target', false], ['other', false]]);
+    assert.equal(calls[4], 'reset');
+    assert.deepEqual(calls[5], [220, 460, 850, 'Sine.easeInOut', true]);
+    assert.deepEqual(calls[6], ['delay', 850]);
+    delayedCallbacks.shift()();
+    assert.deepEqual(calls[7], ['follow', player, true, 0.09, 0.09]);
+    assert.equal(scene.missionCameraActive, false);
+    assert.equal(completed, true);
 
     focusMissionTarget(scene,{column:7,row:18},true);
-    assert.equal(calls[7][2],0);
+    assert.equal(calls[10][2],0);
 });

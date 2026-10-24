@@ -126,17 +126,17 @@ export function getLevel3Guidance(challenge, state = {}) {
     if (filling) {
         const target = challenge === 1 ? 4 : 5;
         const water = state.water ?? 0;
-        message = `Kamu sudah di pompa. Tangki perlu diisi dari ${water} menjadi ${target} unit.`;
+        message = `Kamu sudah berada di pompa air. Tangki perlu diisi dari ${water} menjadi ${target} unit. Misi: simpan ${target} pada variabel isi_air.`;
         analogy = getFillingAnalogy(target, water);
     } else if (starter) {
         const instructions = {
-            route: 'Kamu sudah di penanda pemeriksaan jalur. Susun keputusan untuk memilih jalan.',
-            water: 'Kamu sudah di penanda api kedua. Susun keputusan berdasarkan kecukupan air.',
-            rescue: 'Kamu sudah dekat bekantan. Lakukan pemeriksaan keselamatan sebelum menyelamatkannya.',
-            nested: 'Kamu sudah dekat bekantan kedua. Lakukan pemeriksaan bertahap sebelum bertindak.',
-            habitat: 'Kamu sudah dekat bekantan ketiga. Lakukan tiga pemeriksaan keselamatan secara berurutan.',
+            route: 'Kamu sudah di penanda pemeriksaan jalur. Misi: gunakan if dan else untuk memilih jalan berdasarkan jalur_aman.',
+            water: 'Kamu sudah di penanda api kedua. Misi: bandingkan isi_air dengan kebutuhan_air sebelum menyemprot atau mundur.',
+            rescue: 'Kamu sudah dekat bekantan. Misi: periksa api_padam sebelum menyelamatkan atau mundur.',
+            nested: 'Kamu sudah dekat bekantan kedua. Misi: periksa hewan_terjebak, lalu periksa api_padam sebelum bertindak.',
+            habitat: 'Kamu sudah dekat bekantan ketiga. Misi: periksa kondisi satwa, api, dan jalur secara berurutan.',
         };
-        message = instructions[mission.behavior] ?? 'Kamu sudah di penanda api pertama. Susun perulangan untuk memadamkannya.';
+        message = instructions[mission.behavior] ?? 'Kamu sudah di penanda api pertama. Misi: gunakan perulangan untuk melakukan 2 kali semprotan.';
         analogy = decisionAnalogies[mission.behavior] ?? decisionAnalogies.loop;
     }
     return { message, code: starter?.code ?? '', analogy };

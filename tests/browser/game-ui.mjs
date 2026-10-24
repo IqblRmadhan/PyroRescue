@@ -138,7 +138,7 @@ try {
             const titles = level === 1 ? ['1. Membuat variabel', '2. Menambah dan mengubah nilai', '3. Menggunakan nilai variabel']
                 : ['Challenge 1 - Mengenal Semprotan', 'Challenge 2 - Mengulang Semprotan', 'Challenge 3 - Variabel dalam Perulangan'];
             const codes = level === 1 ? ['isi_air = 3', 'isi_air = isi_air + 2', 'air_pos = isi_air\nisi_air = 0']
-                : ['semprot()\nsemprot()', 'for i in range(1):\n    semprot()', 'jumlah_semprot = 3\nfor i in range(jumlah_semprot):\n    semprot()'];
+                : ['semprot()\nsemprot()', 'for i in range(4):\n    semprot()', 'jumlah_semprot = 3\nfor i in range(jumlah_semprot):\n    semprot()'];
             if (challenge < 4) {
                 if (level === 1) await checkMaterial(titles[challenge - 1], codes[challenge - 1]);
                 else assert.equal(await page.locator('#material-open').isVisible(), false);
@@ -153,12 +153,12 @@ try {
                 await goTo([null, map.waterAction, map.post1Action, map.post2Action, map.finish][challenge], walkable);
                 if (challenge < 4) await run(['', 'isi_air = 3', 'isi_air = isi_air + 2', 'air_pos = isi_air\nisi_air = 0'][challenge]);
             } else {
-                if (challenge === 1 || challenge === 4) {
+                if (challenge === 1 || challenge === 4 || (level === 2 && challenge === 3)) {
                     await goTo((challenge === 1 ? map.pump : map.evaluationPump).action, walkable);
                     if (level === 2 && challenge === 1) {
                         assert.equal(await page.locator('#code-editor').inputValue(), '');
                     }
-                    await run(`isi_air = ${level === 2 ? challenge === 1 ? 6 : 3 : challenge === 1 ? 3 : 4}`);
+                    await run(`isi_air = ${level === 2 ? challenge === 1 ? 6 : challenge === 3 ? 3 : 5 : challenge === 1 ? 3 : 4}`);
                 }
                 if (level === 3 && (challenge === 2 || challenge === 3)) {
                     await goTo(map.habitat, walkable);
@@ -171,8 +171,8 @@ try {
                         await checkMaterial(titles[challenge - 1], codes[challenge - 1]);
                     }
                     let code = level === 2 && challenge === 1 ? 'semprot()\nsemprot()'
-                        : level === 2 && challenge === 2 ? 'for i in range(1):\n    semprot()'
-                            : `jumlah_semprot = ${level === 3 && challenge === 4 ? 4 : 3}\nfor i in range(jumlah_semprot):\n    semprot()`;
+                        : level === 2 && challenge === 2 ? 'for i in range(4):\n    semprot()'
+                            : `jumlah_semprot = ${level === 2 && challenge === 4 ? 5 : level === 3 && challenge === 4 ? 4 : 3}\nfor i in range(jumlah_semprot):\n    semprot()`;
                     if (level === 3 && challenge === 4) code += '\nif api_padam:\n    status_bekantan = "selamat"\nelse:\n    status_bekantan = "tunggu"';
                     await run(code);
                 }

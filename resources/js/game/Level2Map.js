@@ -30,8 +30,8 @@ export const level2Map = {
     fires: {
         1: { x: 900, y: 475, size: 180, action: { column: 19, row: 8 }, direction: 'east' },
         2: {
-            x: 1450, y: 245, size: 190, action: { column: 34, row: 4 },
-            direction: 'north', label: { x: 1450, y: 50, placement: 'above' },
+            x: 1445, y: 240, size: 190, action: { column: 34, row: 4 },
+            direction: 'north', label: { x: 1445, y: 240, placement: 'below' },
         },
         3: { x: 1470, y: 780, size: 225, action: { column: 38, row: 17 }, direction: 'west' },
         4: {

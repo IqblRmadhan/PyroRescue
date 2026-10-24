@@ -8,17 +8,10 @@ import {
 } from '../../resources/js/game/MissionGuide.js';
 
 test('challenge conversations connect the previous technique to the next concept', () => {
-    const loopBridge = getChallengeBridge(2, 1);
-    assert.match(loopBridge.message, /100/);
-    assert.match(loopBridge.message, /semprot\(\).*100 kali/s);
-    assert.match(loopBridge.message, /for.*range\(\)/s);
-    assert.deepEqual(loopBridge.analogy.rows.map(row => row.label), [
-        'Baru dilakukan', 'Masalah', 'Solusi berikutnya',
-    ]);
-
     for (const levelNumber of [1, 2, 3]) {
         for (const challengeNumber of [1, 2, 3]) {
-            assert.ok(getChallengeBridge(levelNumber, challengeNumber));
+            if (levelNumber === 2) assert.equal(getChallengeBridge(levelNumber, challengeNumber), null);
+            else assert.ok(getChallengeBridge(levelNumber, challengeNumber));
         }
         assert.equal(getChallengeBridge(levelNumber, 4), null);
     }
@@ -28,11 +21,14 @@ test('Level 1 guidance follows the current location and delivered water', () => 
     const instruction = (challengeNumber, state) => getGuideInstruction({ levelNumber: 1, challengeNumber, state });
     assert.match(instruction(1, {}), /Pergi ke pompa/);
     assert.match(instruction(1, { atPump: true }), /isi_air = 3/);
+    assert.match(instruction(1, { atPump: true }), /Misi:/);
     assert.match(instruction(2, { water: 3 }), /Pergi ke Pos 1/);
     assert.match(instruction(2, { water: 3, atPost1: true }), /isi_air = isi_air \+ 2/);
+    assert.match(instruction(2, { water: 3, atPost1: true }), /Misi:/);
     assert.match(instruction(2, { water: 5, atPost1: true }), /Penjumlahan selesai/);
     assert.match(instruction(3, { water: 5 }), /Pergi ke Pos 2/);
     assert.match(instruction(3, { water: 5, atPost2: true }), /air_pos = isi_air/);
+    assert.match(instruction(3, { water: 5, atPost2: true }), /Misi:/);
     assert.match(instruction(3, { water: 0, postWater: 5, hasDeliveredWater: true }), /FINISH/);
     // Visiting a marker earlier must not imply the player is still there.
     assert.match(instruction(2, { water: 3, atPost1: false }), /Pergi ke Pos 1/);
@@ -45,16 +41,17 @@ test('Level 2 guides pumping, approaching fires, and the remaining sprays', () =
     assert.doesNotMatch(instruction(1, { water: 0, atPump: true }), /isi_air/);
     assert.match(instruction(1, { water: 6 }), /titik kebakaran/);
     assert.match(instruction(1, { water: 5, sprays: 1, atFire: true }), /satu semprotan/);
-    assert.match(instruction(2, { water: 4, atFire: true }), /for/);
+    assert.match(instruction(2, { water: 4, atFire: true }), /4 kali/);
     assert.match(instruction(3, { water: 3, atFire: true }), /jumlah_semprot/);
     assert.match(instruction(3, { water: 0 }), /pompa/);
+    assert.match(instruction(3, { water: 0, atPump: true }), /3 unit air/);
     for (const challengeNumber of [1, 2, 3]) {
         assert.match(instruction(challengeNumber, { water: 6, atFire: true }), /Misi:/);
     }
 });
 
 test('evaluation dialogue gives objectives without code answers or teaching feedback', () => {
-    for (const state of [{}, { atPump: true }, { water: 3 }, { water: 3, atFire: true }, { fireOut: true }]) {
+    for (const state of [{}, { atPump: true }, { water: 5 }, { water: 5, atFire: true }, { fireOut: true }]) {
         const message = getGuideInstruction({ levelNumber: 2, challengeNumber: 4, state });
         assert.doesNotMatch(message, /isi_air|jumlah_semprot|range\(|semprot\(/);
     }
@@ -129,7 +126,7 @@ test('arriving at a target requests the updated instruction popup', () => {
 
     const shouldOpen = dialogue.start([], () => {}, {
         instructionBefore: 'Pergi ke pompa air.',
-        instructionAfter: 'Kamu sudah di pompa! Tulis isi_air = 3.',
+        instructionAfter: 'Kamu sudah berada di pompa air! Tulis isi_air = 3.',
     });
 
     assert.equal(shouldOpen, true);
