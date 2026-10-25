@@ -2,8 +2,8 @@
 const LIMIT = 120;
 const WORLD = ['isi_air', 'kebutuhan_air', 'api_padam', 'hewan_terjebak', 'jalur_aman'];
 const BOOLEANS = WORLD.slice(2);
-const RESERVED = new Set('False True None and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield range semprot selamatkan_hewan lanjut_patroli maju mundur atas bawah kanan kiri'.split(' '));
-const DIRECTIONS = { maju: 'north', atas: 'north', mundur: 'south', bawah: 'south', kanan: 'east', kiri: 'west' };
+const RESERVED = new Set('False True None and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield range semprot selamatkan_bekantan lanjut_patroli maju atas bawah kanan kiri'.split(' '));
+const DIRECTIONS = { maju: 'north', atas: 'north', bawah: 'south', kanan: 'east', kiri: 'west' };
 const fail = (message) => { throw new Error(message); };
 const integer = (value, maximum = LIMIT) => {
     if (!Number.isSafeInteger(value) || value < 0 || value > maximum) fail(`Gunakan bilangan bulat 0 sampai ${maximum}.`);
@@ -71,8 +71,12 @@ export function validateLevel3(code, requiredCount, challengeNumber = 1) {
                     localName(match[1]);
                     const count = value(match[2]);
                     const maximum = bound(count);
+                    if (maximum < 1) fail(`Baris ${entry.line}: jumlah perulangan minimal 1.`);
                     bounds.set(match[1], Math.max(0, maximum - 1));
                     const body = child();
+                    if (body.nodes.length !== 1 || body.nodes[0].type !== 'spray') {
+                        fail(`Baris ${entry.line}: isi perulangan harus tepat satu aksi semprot().`);
+                    }
                     node = { type: 'for', variable: match[1], count, body: body.nodes };
                     nodeCost = maximum * Math.max(1, body.cost);
                 } else if ((match = entry.text.match(/^([A-Za-z_]\w*)\s*=\s*(\w+)$/))) {
@@ -81,13 +85,13 @@ export function validateLevel3(code, requiredCount, challengeNumber = 1) {
                     if (match[1] === 'isi_air') integer(bound(amount), 5);
                     else bounds.set(match[1], Math.max(bounds.get(match[1]) ?? 0, bound(amount)));
                     node = { type: 'assign', variable: match[1], value: amount };
-                } else if ((match = entry.text.match(/^(maju|mundur|atas|bawah|kanan|kiri)\s*\(\s*(\w+)\s*\)$/))) {
+                } else if ((match = entry.text.match(/^(maju|atas|bawah|kanan|kiri)\s*\(\s*(\w+)\s*\)$/))) {
                     const count = value(match[2]);
                     if (bound(count) < 1) fail('Gerakan membutuhkan minimal satu petak.');
                     node = { type: 'move', direction: DIRECTIONS[match[1]], count };
                     nodeCost = bound(count);
-                } else if ((match = entry.text.match(/^(semprot|selamatkan_hewan|lanjut_patroli)\s*\(\s*\)$/))) {
-                    node = { type: { semprot: 'spray', selamatkan_hewan: 'rescue', lanjut_patroli: 'patrol' }[match[1]] };
+                } else if ((match = entry.text.match(/^(semprot|selamatkan_bekantan|lanjut_patroli)\s*\(\s*\)$/))) {
+                    node = { type: { semprot: 'spray', selamatkan_bekantan: 'rescue', lanjut_patroli: 'patrol' }[match[1]] };
                 } else fail(`Baris ${entry.line}: perintah tidak dikenal; periksa sintaks dan tanda titik dua.`);
                 nodes.push({ ...node, line: entry.line });
                 cost += nodeCost;
@@ -133,17 +137,19 @@ function* program(commands, state) {
     };
     const number = (token) => integer(read(token));
     const compare = (condition) => {
-        const left = read(condition.left);
-        const right = read(condition.right);
+        const leftValue = read(condition.left);
+        const rightValue = condition.right === undefined ? undefined : read(condition.right);
+        let result;
         switch (condition.operator) {
-            case '>=': return left >= right;
-            case '<=': return left <= right;
-            case '>': return left > right;
-            case '<': return left < right;
-            case '==': return left === right;
-            case '!=': return left !== right;
-            default: return left === true;
+            case '>=': result = leftValue >= rightValue; break;
+            case '<=': result = leftValue <= rightValue; break;
+            case '>': result = leftValue > rightValue; break;
+            case '<': result = leftValue < rightValue; break;
+            case '==': result = leftValue === rightValue; break;
+            case '!=': result = leftValue !== rightValue; break;
+            default: result = leftValue === true;
         }
+        return { result, leftValue, rightValue, operator: condition.operator };
     };
     function* emit(action) {
         if (++actions > LIMIT) fail('Maksimal 120 aksi per Run.');
@@ -154,8 +160,12 @@ function* program(commands, state) {
         for (const node of nodes) {
             if (++instructions > 1000) fail('Program terlalu banyak perulangan.');
             if (node.type === 'if') {
-                const result = compare(node.condition);
-                yield { type: 'branch', line: result ? node.line : (node.elseLine ?? node.line), condition: node.conditionText, result };
+                const comparison = compare(node.condition);
+                const { result } = comparison;
+                yield {
+                    type: 'branch', line: result ? node.line : (node.elseLine ?? node.line),
+                    condition: node.conditionText, ...comparison,
+                };
                 yield* visit(result ? node.body : node.otherwise, depth + 1);
             } else if (node.type === 'for') {
                 const count = number(node.count);
@@ -199,6 +209,25 @@ export async function executeLevel3Program(commands, state, onAction) {
     return state;
 }
 
+function describeActions(actions) {
+    const directions = { north: 'atas', south: 'bawah', east: 'kanan', west: 'kiri' };
+    const descriptions = [];
+    for (let index = 0; index < actions.length;) {
+        const action = actions[index];
+        if (action.startsWith('move:')) {
+            const direction = action.slice(5);
+            let count = 1;
+            while (actions[index + count] === action) count += 1;
+            descriptions.push(`${directions[direction]}(${count})`);
+            index += count;
+            continue;
+        }
+        descriptions.push({ spray: 'semprot()', rescue: 'selamatkan_bekantan()', patrol: 'lanjut_patroli()' }[action] ?? action);
+        index += 1;
+    }
+    return descriptions.join(', ');
+}
+
 export function validateLevel3Behavior(commands, kind) {
     const features = getLevel3Features(commands);
     if (!features.hasIf || !features.hasElse) return { valid: false, message: 'Gunakan if dan else untuk memeriksa kedua keadaan.' };
@@ -213,6 +242,7 @@ export function validateLevel3Behavior(commands, kind) {
             let label = '';
             switch (kind) {
                 case 'route': expected = jalur_aman ? move('north', 3) : move('east', 2); break;
+                case 'routeHorizontal': expected = jalur_aman ? move('east', 2) : move('west', 2); break;
                 case 'water':
                     state.api_padam = false;
                     state.kebutuhan_air = 3;
@@ -220,10 +250,10 @@ export function validateLevel3Behavior(commands, kind) {
                     expected = state.isi_air >= 3 ? Array(3).fill('spray') : move('south', 1); break;
                 case 'rescue': expected = api_padam ? ['rescue'] : move('south', 1); break;
                 case 'nested': expected = !hewan_terjebak ? ['patrol'] : api_padam ? ['rescue'] : move('south', 1); break;
-                case 'habitat': expected = !hewan_terjebak ? ['patrol'] : !api_padam ? move('south', 1) : jalur_aman ? ['rescue'] : move('west', 2); break;
+                case 'habitat': expected = !hewan_terjebak ? ['patrol'] : !jalur_aman || !api_padam ? move('west', 1) : ['rescue']; break;
                 case 'evaluation':
                     label = !jalur_aman ? 'A' : !hewan_terjebak ? 'B' : api_padam ? 'E' : isi_air < 4 ? 'C' : 'D';
-                    expected = !jalur_aman ? move('east', 2) : !hewan_terjebak ? ['patrol'] : api_padam ? ['rescue'] : isi_air < 4 ? move('south', 1) : [...Array(4).fill('spray'), 'rescue']; break;
+                    expected = !jalur_aman ? move('west', 1) : !hewan_terjebak ? ['patrol'] : api_padam ? ['rescue'] : isi_air < 4 ? move('west', 1) : [...Array(4).fill('spray'), 'rescue']; break;
                 default: return { valid: false, message: 'Jenis pengujian tidak dikenal.' };
             }
             scenarios.push({ state, expected, label });
@@ -238,7 +268,7 @@ export function validateLevel3Behavior(commands, kind) {
                 actual.push(action.type === 'move' ? `move:${action.direction}` : action.type);
                 simulateAction(action, state);
             }
-            if (actual.join(',') !== expected.join(',')) fail(`Tindakan belum tepat. Harapan: ${expected.join(', ')}.`);
+            if (actual.join(',') !== expected.join(',')) fail(`Tindakan belum tepat. Harapan: ${describeActions(expected)}.`);
         } catch (error) {
             return { valid: false, message: `Kasus ${label || kind} gagal (${description}): ${error.message}` };
         }

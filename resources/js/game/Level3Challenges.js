@@ -1,63 +1,78 @@
 ﻿import { level3Map as map } from './Level3Map.js';
 
 // Submisi berurutan; jarak gerak disesuaikan dengan grid map.
-const step = (label, instruction, target, behavior = null, hud = []) => ({ label, instruction, target, behavior, hud });
+const step = (label, instruction, target, behavior = null, hud = [], hints = []) => ({
+    label, instruction, target, behavior, hud, hints,
+});
+
+export function getLevel3WaterTarget(challenge, stepIndex) {
+    return {
+        '1:1': 4,
+        '2:2': 5,
+        '3:4': 5,
+    }[`${challenge}:${stepIndex}`] ?? null;
+}
+
+export function shouldShowLevel3RouteMarker(challenge, stepIndex) {
+    return Number(challenge) === 1 && Number(stepIndex) === 2;
+}
+
 const challenges = {
     1: {
         title: 'Challenge 1 - Patroli dan Penyelamatan Pertama', texture: 'fireC1', requiredWater: 2,
-        description: 'Isi air, periksa jalur, padamkan api, lalu antar bekantan pertama ke pos.',
+        description: 'Siapkan air, gunakan jalur_aman untuk memilih jalan, periksa api_padam, lalu evakuasi bekantan pertama.',
         steps: [
-            step('Menuju pos penyelamatan', 'Ikuti jembatan dari hutan kiri ke pondok tengah-kiri. Capai penanda POS.', map.post),
-            step('Mengambil 4 unit air', 'Datangi titik biru di pompa persimpangan tengah. Simpan 4 unit dalam isi_air. Kapasitas tangki 5 unit.', map.pump.action, null, ['water']),
-            step('Memilih jembatan aman', 'Datangi persimpangan bawah. Periksa jalur_aman: jika benar, maju 3 petak; jika salah, kanan 2 petak. Kode harus benar pada kedua keadaan.', map.crossing, 'route', ['route']),
-            step('Memadamkan api pertama', 'Datangi penanda api di pulau kanan. Gunakan for untuk 2 kali semprot().', map.fires[1].action, null, ['water', 'fire']),
-            step('Memeriksa bekantan pertama', 'Di penanda habitat, periksa api_padam. Jika padam, selamatkan_hewan(); jika belum, mundur(1).', map.fires[1].action, 'rescue', ['fire', 'animal']),
-            step('Mengantar bekantan pertama', 'Bekantan mengikuti kamu. Bawa kembali ke penanda POS di pondok tengah-kiri.', map.post, null, ['animal']),
+            step('Menuju Pos Evakuasi', 'Ikuti jembatan dari hutan kiri ke pondok tengah-kiri. Capai penanda Pos Evakuasi.', map.post, null, [], ['Ikuti jalan dan jembatan sampai penanda Pos Evakuasi.']),
+            step('Mengambil 4 unit air', 'Datangi titik biru di pompa persimpangan tengah. Setelah tiba, isi tangki dengan 4 unit air melalui PyroPad.', map.pump.action, null, ['water'], ['PyroPad dibiarkan kosong. Ketik sendiri kode untuk mengisi tangki dengan 4 unit air.']),
+            step('Memilih jalur dengan jalur_aman', 'Datangi persimpangan berkabut. Variabel jalur_aman menyimpan kondisi jalan. Jika True, gunakan atas(3); jika False, gunakan kanan(2) melalui jalur alternatif.', map.crossing, 'route', ['route'], ['Gunakan if jalur_aman: untuk memilih arah.', 'Blok if memakai atas(3). Blok else memakai kanan(2).']),
+            step('Memadamkan api dengan perulangan i', 'Datangi api pertama. Gunakan variabel perulangan i dan range(2) agar semprot() dijalankan tepat 2 kali.', map.fires[1].action, null, ['water', 'fire'], ['Gunakan range(2) agar semprot() dijalankan dua kali.', 'Isi blok for hanya dengan satu aksi semprot().']),
+            step('Memeriksa variabel api_padam', 'Di dekat bekantan, periksa variabel api_padam. True berarti api sudah padam dan bekantan boleh diselamatkan; False berarti gunakan bawah(1) untuk menjauh.', map.fires[1].action, 'rescue', ['fire', 'animal'], ['Variabel api_padam bernilai True ketika api sudah padam.', 'Selamatkan hanya ketika api_padam bernilai True.']),
+            step('Mengantar bekantan pertama', 'Bekantan mengikuti kamu. Bawa kembali ke Pos Evakuasi di pondok tengah-kiri.', map.post, null, ['animal'], ['Ikuti jembatan kembali menuju Pos Evakuasi.']),
         ],
-        example: 'if api_padam:\n    selamatkan_hewan()\nelse:\n    mundur(1)',
-        lesson: 'if memilih tindakan ketika kondisi True. else memilih alternatif ketika False. Indentasi menandai isi blok. Kondisi api_padam berasal dari game. maju bergerak ke atas peta, mundur ke bawah; atas/bawah juga dapat dipakai.',
+        example: 'if api_padam:\n    selamatkan_bekantan()\nelse:\n    bawah(1)',
+        lesson: 'if memilih tindakan ketika kondisi True. else memilih alternatif ketika False. Indentasi menandai isi blok. Kondisi api_padam berasal dari game. Gunakan atas, bawah, kanan, dan kiri sesuai arah pada peta.',
         effect: 'Setelah api padam, bekantan mengikuti pemain. Hitungan selamat bertambah ketika tiba di pos.',
         hints: ['Perhatikan penanda merah dan tujuan submisi. Kondisi pada HUD berasal dari dunia game.', 'Bandingkan keadaan aman dan berbahaya. Gunakan if serta else agar keduanya tertangani.', 'Susun if kondisi: lalu tindakan berindentasi; sejajarkan else: dengan if. Gunakan kamus untuk memilih tindakan.'],
     },
     2: {
         title: 'Challenge 2 - Krisis Air dan Evakuasi Kedua', texture: 'fireC3', requiredWater: 3,
-        description: 'Bandingkan persediaan air dan periksa keselamatan satwa dengan if bersarang.',
+        description: 'Bandingkan isi_air dengan kebutuhan_air, lalu periksa hewan_terjebak dan api_padam secara bertingkat.',
         steps: [
-            step('Menuju menara pengamatan', 'Ikuti jalan ke menara di pulau tengah-bawah. Cari bekantan kedua di pulau bawah.', map.tower),
-            step('Memeriksa kecukupan air', 'Datangi api kedua. Jika isi_air >= kebutuhan_air, ulangi semprot() sesuai kebutuhan; jika kurang, mundur(1) ke petak aman. Uji juga jumlah yang tepat sama.', map.fires[2].action, 'water', ['water', 'fire']),
-            step('Mengisi ulang tangki', 'Kembali ke pompa persimpangan tengah dan isi tangki menjadi 5 unit.', map.evaluationPump.action, null, ['water']),
-            step('Memadamkan api kedua', 'Kembali ke api kedua. Jalankan percabangan pemeriksaan air dengan perulangan. Api membutuhkan 3 semprotan.', map.fires[2].action, 'water', ['water', 'fire']),
-            step('Memeriksa satwa kedua', 'Jika hewan_terjebak, periksa api_padam sebelum selamatkan_hewan(). Jika api aktif, mundur(1). Jika tidak terjebak, lanjut_patroli().', map.fires[2].action, 'nested', ['fire', 'animal']),
-            step('Mengantar bekantan kedua', 'Antar bekantan kedua ke penanda POS. Dua bekantan harus tercatat selamat sebelum operasi utara.', map.post, null, ['animal']),
+            step('Menuju menara pengamatan', 'Ikuti jalan ke menara di pulau tengah-bawah. Cari bekantan kedua di pulau bawah.', map.tower, null, [], ['Ikuti jalan menuju menara di pulau bagian bawah.']),
+            step('Membandingkan isi_air dan kebutuhan_air', 'Datangi api kedua. isi_air menyimpan air di tangki, sedangkan kebutuhan_air menyimpan jumlah semprotan yang diperlukan. Gunakan >= untuk memeriksa apakah persediaan cukup.', map.fires[2].action, 'water', ['water', 'fire'], ['Tanda >= berarti lebih besar atau sama dengan.', 'Gunakan range(kebutuhan_air) di dalam blok if.']),
+            step('Mengisi ulang tangki', 'Kembali ke pompa persimpangan tengah. Setelah tiba, isi ulang tangki hingga 5 unit melalui PyroPad.', map.evaluationPump.action, null, ['water'], ['PyroPad dibiarkan kosong. Ketik sendiri kode untuk mengisi tangki hingga 5 unit air.']),
+            step('Memadamkan dengan variabel kebutuhan_air', 'Kembali ke api kedua. Bandingkan isi_air >= kebutuhan_air, lalu gunakan kebutuhan_air sebagai jumlah perulangan semprot(). Api membutuhkan 3 semprotan.', map.fires[2].action, 'water', ['water', 'fire'], ['Periksa air terlebih dahulu, lalu jalankan satu semprot() di dalam for.', 'Jumlah perulangan dibaca dari kebutuhan_air.']),
+            step('Memeriksa hewan_terjebak dan api_padam', 'Periksa hewan_terjebak terlebih dahulu. Jika True, periksa api_padam di dalamnya. Selamatkan hanya ketika keduanya True; gunakan lanjut_patroli() jika satwa tidak terjebak.', map.fires[2].action, 'nested', ['fire', 'animal'], ['Mulai dengan if hewan_terjebak:, lalu periksa api_padam di dalamnya.', 'Gunakan lanjut_patroli() ketika hewan_terjebak bernilai False.']),
+            step('Mengantar bekantan kedua', 'Antar bekantan kedua ke Pos Evakuasi. Dua bekantan harus tercatat selamat sebelum operasi utara.', map.post, null, ['animal'], ['Bawa bekantan yang mengikuti pemain kembali ke Pos Evakuasi.']),
         ],
-        example: 'if isi_air >= kebutuhan_air:\n    for i in range(kebutuhan_air):\n        semprot()\nelse:\n    mundur(1)',
+        example: 'if isi_air >= kebutuhan_air:\n    for i in range(kebutuhan_air):\n        semprot()\nelse:\n    bawah(1)',
         lesson: '>= berarti lebih besar atau sama dengan. Air yang tepat sama dengan kebutuhan juga cukup. if dapat berada di dalam if lain: periksa hewan terlebih dahulu, lalu keadaan api. Nilai hewan_terjebak, api_padam, dan kebutuhan_air disediakan game.',
-        effect: 'Air kurang membuat pemain mundur. Air cukup dapat memadamkan api; penyelamatan menunggu kondisi aman.',
+        effect: 'Air kurang membuat pemain turun ke petak aman. Air cukup dapat memadamkan api; penyelamatan menunggu kondisi aman.',
         hints: ['Periksa isi_air dan kebutuhan_air sebelum memutuskan tindakan.', 'Air yang sama banyak dengan kebutuhan harus diterima. Pisahkan pemeriksaan hewan dari pemeriksaan api.', 'Gunakan if isi_air >= kebutuhan_air: dengan for di dalamnya. Untuk satwa, tempatkan if api_padam: di dalam if hewan_terjebak:.'],
     },
     3: {
         title: 'Challenge 3 - Habitat Terisolasi', requiredWater: 4,
-        description: 'Periksa jalur utara dan kondisi satwa, kemudian siapkan operasi terakhir.',
+        description: 'Gunakan jalur_aman, hewan_terjebak, dan api_padam untuk memeriksa habitat secara berurutan.',
         steps: [
-            step('Menuju pengamatan utara', 'Capai persimpangan jembatan tengah untuk mengamati jalur utara.', map.northWatch, null, ['route']),
-            step('Memeriksa jembatan', 'Jalur utara sedang berasap. Periksa jalur_aman: maju(3) jika aman, kanan(2) jika berbahaya. Karakter berhenti sebelum memasuki bahaya.', map.northWatch, 'route', ['route']),
-            step('Mencapai jalur alternatif', 'Capai penanda alternatif di kanan persimpangan. Setelah pemeriksaan, akses utara dapat dilalui.', map.alternative, null, ['route']),
-            step('Memeriksa bekantan ketiga', 'Datangi habitat di pulau kiri atas. Jika terjebak, periksa api lalu jalur: selamatkan jika aman; kiri(2) jika jalur tidak aman; mundur(1) jika api aktif. Jika tidak terjebak, lanjut patroli.', map.fires[4].action, 'habitat', ['fire', 'animal', 'route']),
-            step('Menyiapkan air operasi akhir', 'Bekantan ketiga belum dievakuasi. Kembali ke pompa dan isi 5 unit untuk api terakhir yang membutuhkan 4 semprotan.', map.evaluationPump.action, null, ['water']),
-            step('Mencapai checkpoint evaluasi', 'Kembali ke penanda aman di sebelah habitat pulau kiri atas. Bawa tangki penuh untuk evaluasi.', map.evaluationStart, null, ['water']),
+            step('Menuju titik pemeriksaan', 'Capai persimpangan jembatan tengah untuk memeriksa jalan di sisi kanan.', map.northWatch, null, ['route'], ['Ikuti jalan menuju persimpangan jembatan bagian tengah.']),
+            step('Memeriksa variabel jalur_aman', 'Periksa variabel jalur_aman di jalan mendatar. True berarti bergerak kanan(2) menuju penanda; False berarti kembali kiri(2) ke tempat aman.', map.northWatch, 'routeHorizontal', ['route'], ['Gunakan kanan(2) pada blok if dan kiri(2) pada blok else.']),
+            step('Mencapai titik pemeriksaan kanan', 'Capai penanda di kanan persimpangan. Setelah diperiksa, kembali ikuti jalan menuju habitat.', map.alternative, null, ['route'], ['Penanda berada dua petak di kanan pada jalan yang sama.']),
+            step('Memeriksa 3 variabel keselamatan', 'Periksa hewan_terjebak, jalur_aman, lalu api_padam secara berurutan. Selamatkan hanya jika semuanya True; jika jalur atau api False, gunakan kiri(1) menuju checkpoint.', map.fires[4].action, 'habitat', ['fire', 'animal', 'route'], ['Periksa hewan_terjebak, lalu jalur_aman dan api_padam secara berurutan.', 'Kedua kondisi berbahaya kembali ke checkpoint dengan kiri(1).']),
+            step('Menyiapkan air operasi akhir', 'Bekantan ketiga belum dievakuasi. Kembali ke pompa, lalu isi tangki hingga 5 unit melalui PyroPad untuk menyiapkan operasi terakhir.', map.evaluationPump.action, null, ['water'], ['PyroPad dibiarkan kosong. Ketik sendiri kode untuk mengisi tangki hingga 5 unit air.']),
+            step('Mencapai checkpoint evaluasi', 'Kembali ke penanda aman di sebelah habitat pulau kiri atas. Bawa tangki penuh untuk evaluasi.', map.evaluationStart, null, ['water'], ['Checkpoint aman berada satu petak di sebelah kiri habitat.']),
         ],
-        example: 'if hewan_terjebak:\n    if api_padam:\n        if jalur_aman:\n            selamatkan_hewan()\n        else:\n            kiri(2)\n    else:\n        mundur(1)\nelse:\n    lanjut_patroli()',
-        lesson: 'Percabangan bersarang memeriksa syarat berurutan. Hewan terjebak belum tentu aman ditolong. Periksa api dan akses terlebih dahulu. jalur_aman hanya menggambarkan jalur yang sedang diperiksa.',
+        example: 'if hewan_terjebak:\n    if jalur_aman:\n        if api_padam:\n            selamatkan_bekantan()\n        else:\n            kiri(1)\n    else:\n        kiri(1)\nelse:\n    lanjut_patroli()',
+        lesson: 'Percabangan bersarang memeriksa syarat berurutan. Periksa satwa, akses, lalu api sebelum menyelamatkan. Kondisi berbahaya mengembalikan pemain ke checkpoint aman.',
         effect: 'Pemeriksaan menghentikan penyelamatan berbahaya. Bekantan ketiga diselamatkan pada evaluasi.',
-        hints: ['Mulai dari kondisi hewan, lalu periksa bahaya api dan akses.', 'Ada empat hasil: patroli, mundur, jalur alternatif, atau penyelamatan.', 'Gunakan tiga tingkat if: hewan_terjebak, api_padam, lalu jalur_aman. Sejajarkan setiap else dengan if pasangannya.'],
+        hints: ['Mulai dari hewan_terjebak, lalu periksa jalur_aman dan api_padam.', 'Jika jalur atau api belum aman, gunakan kiri(1) menuju checkpoint yang sama.', 'Gunakan tiga tingkat if sesuai urutan variabel. Sejajarkan setiap else dengan if pasangannya.'],
     },
     4: {
         title: 'Evaluasi - Operasi Penyelamatan Terakhir', texture: 'fireEval', requiredWater: 4,
-        description: 'Gunakan semua konsep untuk memadamkan api terakhir dan mengantar bekantan ke pos.',
+        description: 'Gabungkan lima variabel kondisi, percabangan bersarang, dan perulangan untuk operasi terakhir.',
         steps: [
             step('Menuju habitat terakhir', 'Dekati penanda habitat di pulau kiri atas dari checkpoint aman.', map.fires[4].action, null, ['water', 'fire', 'animal', 'route']),
-            step('Operasi penyelamatan terakhir', 'Susun program yang menangani jalur berbahaya, satwa bebas, api padam, serta air kurang dan cukup. Padamkan api dengan perulangan dan periksa kembali sebelum menolong.', map.fires[4].action, 'evaluation', ['water', 'fire', 'animal', 'route']),
-            step('Menyerahkan bekantan ketiga', 'Antar bekantan yang mengikuti kamu ke pos penyelamatan tengah-kiri.', map.post, null, ['animal']),
+            step('Memeriksa seluruh variabel operasi', 'Gunakan jalur_aman, hewan_terjebak, api_padam, isi_air, dan kebutuhan_air. Tangani setiap kemungkinan, padamkan api dengan perulangan, lalu selamatkan bekantan ketika seluruh kondisi aman.', map.fires[4].action, 'evaluation', ['water', 'fire', 'animal', 'route']),
+            step('Menyerahkan bekantan ketiga', 'Antar bekantan yang mengikuti kamu ke Pos Evakuasi di bagian tengah-kiri.', map.post, null, ['animal']),
             step('Mencapai gerbang akhir', 'Ketiga api padam dan ketiga bekantan di pos. Capai FINISH di ujung jembatan kanan, dekat pulau timur.', map.finish),
         ],
         example: '', lesson: '', effect: '', hints: [],
@@ -65,5 +80,8 @@ const challenges = {
 };
 for (const definition of Object.values(challenges)) {
     definition.targets = definition.steps.map((mission, index) => ({ key: `step-${index}`, label: mission.label }));
+}
+export function getLevel3Hints(challengeNumber, stepIndex) {
+    return challenges[challengeNumber]?.steps[stepIndex]?.hints ?? [];
 }
 export default challenges;

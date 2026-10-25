@@ -19,7 +19,7 @@
 
 ## Review Focus
 
-- Keempat gambar Level 3 harus tampil berurutan dari `1.png` sampai `4.png`.
+- Keempat gambar Level 3 harus tampil berurutan dari `1.webp` sampai `4.webp`.
 - Keempat narasi yang disetujui harus muncul tanpa teks briefing lama.
 - Story Level 3 tidak boleh lagi merender `story-portrait` atau `data-speaker`.
 - Potret dan metadata dialog pemandu gameplay Level 3 harus tetap tersedia.
@@ -35,7 +35,7 @@
 
 **Interfaces:**
 - Consumes: `$isLevel3`, `$storyScenes`, dan komponen navigasi story yang sudah ada.
-- Produces: HTML story Level 3 berisi empat gambar `assets/story/level3/{1..4}.png` dan empat narasi yang disetujui tanpa markup potret story.
+- Produces: HTML story Level 3 berisi empat gambar `assets/story/level3/{1..4}.webp` dan empat narasi yang disetujui tanpa markup potret story.
 
 - [ ] **Step 1: Ubah pengujian story Level 3 agar menggambarkan hasil yang diinginkan**
 
@@ -49,7 +49,7 @@
 
 - [ ] **Step 3: Perbarui data empat adegan Level 3**
 
-  Di `resources/views/game/prototype.blade.php`, gunakan `assets/story/level3/1.png` sampai `4.png`, narasi persis dari spec, dan teks alternatif yang menggambarkan Komandan di pos, anggota tiba di jalur hutan, bekantan terkepung api, serta Komandan memulai operasi.
+  Di `resources/views/game/prototype.blade.php`, gunakan `assets/story/level3/1.webp` sampai `4.webp`, narasi persis dari spec, dan teks alternatif yang menggambarkan Komandan di pos, anggota tiba di jalur hutan, bekantan terkepung api, serta Komandan memulai operasi.
 
 - [ ] **Step 4: Hapus presentasi speaker khusus dari story Level 3**
 

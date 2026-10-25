@@ -7,27 +7,27 @@
     $storyScenes = $isLevel3
         ? [
             [
-                'image' => 'assets/story/level3/1.png',
+                'image' => 'assets/story/level3/1.webp',
                 'alt' => 'Komandan PyroRescue menerima laporan kebakaran dari pos operasi',
                 'speaker' => 'KOMANDAN',
-                'text' => 'Petugas, kebakaran hutan semakin meluas dan mulai mengancam habitat bekantan. Kita harus segera bertindak.',
+                'text' => 'Petugas, angin mendorong api semakin dekat ke Suaka Bekantan! Beberapa jalur terputus dan satwa masih terjebak di dalam hutan.',
             ],
             [
-                'image' => 'assets/story/level3/2.png',
+                'image' => 'assets/story/level3/2.webp',
                 'alt' => 'Anggota PyroRescue tiba di jalur hutan dan melihat kebakaran dari kejauhan',
                 'speaker' => 'TIM PEMADAM',
-                'text' => 'Kami sudah tiba di lokasi, Komandan. Api menyebar di antara pepohonan dan menutup beberapa jalur.',
+                'text' => 'Tim PyroRescue sudah tiba, Komandan. Asap menutupi jembatan, tetapi beberapa titik api masih terlihat dari jalur utama.',
             ],
             [
-                'image' => 'assets/story/level3/3.png',
+                'image' => 'assets/story/level3/3.webp',
                 'alt' => 'Sekelompok bekantan terjebak di tengah kebakaran hutan',
-                'text' => 'Sejumlah bekantan terjebak di tengah kepungan api. Mereka harus segera diselamatkan sebelum keadaan semakin berbahaya.',
+                'text' => 'Dari balik pepohonan terdengar suara bekantan. Mereka terpisah di beberapa pulau dan tidak dapat mencapai Pos Evakuasi sendiri.',
             ],
             [
-                'image' => 'assets/story/level3/4.png',
+                'image' => 'assets/story/level3/4.webp',
                 'alt' => 'Komandan PyroRescue memberi perintah untuk memulai operasi penyelamatan',
                 'speaker' => 'KOMANDAN',
-                'text' => 'Padamkan seluruh titik api, selamatkan para bekantan, lalu antar mereka ke Pos Evakuasi dengan aman. Operasi penyelamatan dimulai!',
+                'text' => 'Gunakan PyroPad untuk membaca kondisi lapangan, pilih jalur aman, padamkan semua api, lalu antar setiap bekantan ke Pos Evakuasi. Mulai operasi!',
             ],
         ]
         : ($isLevel2
@@ -195,6 +195,13 @@
                         <span class="mission-focus-icon" aria-hidden="true"></span>
                         <span class="hint-button__label">Lihat Tujuan</span>
                     </button>
+                    @if($isLevel2 || $isLevel3)
+                    <button id="mission-check" class="hint-button hint-button--mission-check" type="button"
+                            aria-label="Buka penjelasan misi saat ini" title="Cek misi" hidden disabled>
+                        <span class="hint-button__icon" aria-hidden="true">&#128203;</span>
+                        <span class="hint-button__label">Cek Misi</span>
+                    </button>
+                    @endif
                     <div id="game-hint" class="game-hint">
                         <button id="hint" class="hint-button hint-button--help" type="button" aria-label="Buka hint" aria-expanded="false" aria-controls="hint-text">
                             <span class="hint-button__icon" aria-hidden="true">&#128161;</span>
@@ -240,7 +247,7 @@
                     <div class="mission-card__content">
                         <h2 id="mission-title">{{ $isLevel3 ? 'Challenge 1 - Patroli dan Penyelamatan Pertama' : ($isLevel2 ? 'Challenge 1 - Mengenal Semprotan' : 'Challenge 1 - Mengambil Air') }}</h2>
                         <ul id="target-list" class="target-list" aria-label="Target challenge">
-                            <li id="target-pump"><span class="target-check" aria-hidden="true"></span>{{ $isLevel3 ? 'Pergi ke pos penyelamatan' : ($isLevel2 ? 'Ambil 6 unit air di pompa' : 'Pergi ke pompa air') }}</li>
+                            <li id="target-pump"><span class="target-check" aria-hidden="true"></span>{{ $isLevel3 ? 'Pergi ke Pos Evakuasi' : ($isLevel2 ? 'Ambil 6 unit air di pompa' : 'Pergi ke pompa air') }}</li>
                             @if($isLevel2)
                             <li><span class="target-check" aria-hidden="true"></span>Pergi ke penanda Challenge 1</li>
                             @endif
@@ -267,7 +274,7 @@
                     </div>
                     <p id="editor-help" class="sr-only">
                         Mulai ketik <code>atas(angka)</code>, <code>bawah(angka)</code>, <code>kanan(angka)</code>, <code>kiri(angka)</code>,
-                        @if($isLevel3) <code>isi_air</code>, <code>jumlah_semprot</code>, <code>for</code>, <code>if jalur_aman:</code>, <code>else:</code>, <code>maju(angka)</code>, <code>mundur(angka)</code>, atau <code>selamatkan_hewan()</code>.
+                        @if($isLevel3) kondisi, perulangan, dan aksi penyelamatan ditulis sendiri. Shortcut hanya menyediakan empat arah gerak pada peta.
                         @elseif($isLevel2) <code>isi_air = 6</code>, <code>semprot()</code>, <code>for</code>, atau <code>jumlah_semprot</code>.
                         @else <code>isi_air</code>, atau <code>air_pos</code>. @endif
                         Pilih dengan tombol panah dan Enter. Tekan Ctrl dan Space untuk melihat semua pilihan.
@@ -381,7 +388,7 @@
                     <code id="lesson-code" class="lesson-code"></code>
                     <p id="lesson-explanation"></p>
                     <p id="lesson-effect" class="lesson-effect"></p>
-                    <p class="learning-note">@if($isLevel3) <code>True</code> dan <code>False</code> ditulis tanpa tanda petik. Header <code>if</code> dan <code>else</code> diakhiri <code>:</code>; bloknya menjorok dengan indentasi konsisten. Bandingkan <code>isi_air &gt;= kebutuhan_air</code> untuk memeriksa kecukupan air. Gunakan percabangan bersarang untuk memeriksa satwa, api, dan jalur sebelum <code>selamatkan_hewan()</code>. Kondisi <code>api_padam</code>, <code>jalur_aman</code>, <code>hewan_terjebak</code>, dan <code>kebutuhan_air</code> disediakan game; kamu tidak dapat mengubahnya lewat assignment. @elseif($isLevel2) Tanda <code>=</code> menyimpan nilai air; berkurangnya air saat <code>semprot()</code> adalah aturan game. Akhiri header <code>for</code> dengan <code>:</code> dan beri empat spasi sebelum <code>semprot()</code>. @else Tanda <code>=</code> menyimpan nilai. Operator bilangan Python: <code>+</code> tambah, <code>-</code> kurang, <code>*</code> kali, <code>/</code> bagi, <code>//</code> bagi bulat, <code>%</code> sisa bagi. PyroPad Level 1 menerima <code>+</code> sesuai misi Pos 1; operator lain adalah bekal materi. @endif</p>
+                    <p class="learning-note">@if($isLevel3) <code>True</code> dan <code>False</code> ditulis tanpa tanda petik. Header <code>if</code> dan <code>else</code> diakhiri <code>:</code>; bloknya menjorok dengan indentasi konsisten. Bandingkan <code>isi_air &gt;= kebutuhan_air</code> untuk memeriksa kecukupan air. Gunakan percabangan bersarang untuk memeriksa satwa, api, dan jalur sebelum <code>selamatkan_bekantan()</code>. Kondisi <code>api_padam</code>, <code>jalur_aman</code>, <code>hewan_terjebak</code>, dan <code>kebutuhan_air</code> disediakan game; kamu tidak dapat mengubahnya lewat assignment. @elseif($isLevel2) Tanda <code>=</code> menyimpan nilai air; berkurangnya air saat <code>semprot()</code> adalah aturan game. Akhiri header <code>for</code> dengan <code>:</code> dan beri empat spasi sebelum <code>semprot()</code>. @else Tanda <code>=</code> menyimpan nilai. Operator bilangan Python: <code>+</code> tambah, <code>-</code> kurang, <code>*</code> kali, <code>/</code> bagi, <code>//</code> bagi bulat, <code>%</code> sisa bagi. PyroPad Level 1 menerima <code>+</code> sesuai misi Pos 1; operator lain adalah bekal materi. @endif</p>
                 </section>
 
                 <section class="command-reference learning-card" aria-labelledby="command-reference-title">

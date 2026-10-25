@@ -169,18 +169,27 @@ Dokumen ini menggantikan alur lama satu habitat dan assignment status_bekantan.
 - C1: pos, pompa, keputusan jalur, pemadaman, keputusan penyelamatan, antar ke pos.
 - C2: menara, pemeriksaan air kurang/cukup/sama, isi ulang, pemadaman dengan
   percabangan dan for, if bersarang untuk satwa, antar ke pos.
-- C3: pengamatan utara, keputusan jembatan, jalur alternatif, pemeriksaan
-  hewan/api/jalur bersarang, isi ulang, checkpoint evaluasi. Bekantan ketiga belum dievakuasi.
+- C3: titik pemeriksaan, keputusan jalan mendatar, pemeriksaan habitat dengan
+  kondisi bersarang, isi ulang, checkpoint evaluasi. Ketika api habitat
+  masih aktif, pemain memakai `kiri(1)` menuju checkpoint aman di (19,4).
+  Pada keputusan jalan, `jalur_aman` True memakai `kanan(2)` menuju penanda
+  di jalan yang sama; False memakai `kiri(2)` untuk kembali. Di habitat,
+  `hewan_terjebak`, `jalur_aman`, lalu `api_padam` diperiksa berurutan. Kondisi
+  berbahaya memakai `kiri(1)` menuju checkpoint yang sama. Bekantan ketiga belum
+  dievakuasi.
 - Evaluasi: uji jalur berbahaya, satwa bebas, air kurang, air cukup, dan api
   sudah padam. Seluruh kasus wajib lolos sebelum kode mengubah map.
 - Bekantan mengikuti pemain, tetapi baru dihitung selamat saat tiba di pos.
+  Setelah diserahkan, posisi tampilan bekantan 1 adalah (630,473), bekantan 2
+  (735,468), dan bekantan terakhir (640,546); ketiganya memakai ukuran 22 px.
   FINISH hanya menyelesaikan level ketika tiga api padam, tiga satwa di pos,
   dan evaluasi lulus.
 
-Gerakan maju/atas berarti utara peta; mundur/bawah berarti selatan. Contoh
-mundur(2) pada pemeriksaan air di dokumen sumber disesuaikan menjadi mundur(1)
-karena hanya satu petak aman tersedia di selatan api kedua. Konsep keputusan
-serta pengujian batas air sama dengan kebutuhan tetap dipertahankan.
+Gerakan Level 3 memakai arah peta yang jelas: `atas(n)`, `bawah(n)`,
+`kanan(n)`, dan `kiri(n)`. Perintah `mundur()` tidak didukung. Pada pemeriksaan
+air, cabang air kurang memakai `bawah(1)` karena hanya satu petak aman tersedia
+di selatan api kedua. `>=` dijelaskan sebagai "lebih besar atau sama dengan",
+sehingga air yang tepat sama dengan kebutuhan tetap masuk ke blok `if`.
 
 Checkpoint disimpan ketika submisi berganti. Reset memulihkan posisi, air,
 api, dan satwa dari checkpoint submisi, termasuk satwa yang sudah diantar.
@@ -193,8 +202,23 @@ Pada Challenge 1–3, kesalahan kode tidak mengurangi HP dan tabrakan mengurangi
 Objek api serta bekantan tetap terlihat, tetapi marker merah hanya menunjukkan
 tujuan submisi aktif.
 
+  Aktivasi titik Level 3 mengikuti Level 2: hanya satu marker merah untuk submisi
+  aktif yang tampil. Api dan bekantan lain tetap terlihat sebagai bagian dunia,
+  tetapi belum dapat diproses. Marker biru pompa tetap tersedia ketika pengisian
+  air dibutuhkan.
+
 Story dan dialog Level 3 memakai komandan.png di kanan dan mission-guide.png
-sebagai karakter pemain di kiri. Bantuan evaluasi tidak memuat solusi lengkap.
+sebagai karakter pemain di kiri. Dialog menyebut variabel yang harus diperiksa
+dan menjelaskan arti hasil True/False. Kisi-kisi tetap muncul di editor pada
+lokasi latihan, tetapi tidak diulang di dialog. Shortcut editor Level 3 hanya
+menyediakan empat arah gerak. Bantuan evaluasi tidak memuat solusi lengkap.
+
+Setiap misi coding menyebut variabel yang dipakai sebelum pemain menulis kode:
+`isi_air`, `kebutuhan_air`, `jalur_aman`, `api_padam`, dan `hewan_terjebak`
+sesuai konteks. Dialog menjelaskan apa yang disimpan variabel, arti True/False,
+serta aksi pada blok if dan else tanpa memberikan jawaban evaluasi lengkap.
+Story pembuka membangun keadaan darurat, jalur terputus, bekantan yang terpisah,
+dan perintah operasi melalui PyroPad.
 
 Pembaruan penanda: START Level 3 di (7,18), FINISH di (34,18), sesuai gambar pengguna. Penanda merah api yang belum padam tetap tampak; tujuan aktif lebih terang. Kamera semua level menyorot tujuan setelah challenge selesai, dan Level 3 setelah submisi selesai, lalu kembali mengikuti pemain setelah sekitar 1,4 detik. Label target hanya tampil selama sorotan kamera tersebut agar tidak menutupi jalan ketika pemain menjelajah. Potret dialog ditampilkan setengah badan.
 

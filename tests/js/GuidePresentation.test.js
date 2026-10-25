@@ -70,11 +70,11 @@ test('Level 2 travel instructions do not show lesson details before the fire mar
     assert.equal(guide.code, '');
 });
 
-test('evaluations provide an analogy without revealing a code scaffold', () => {
+test('Level 2 and 3 evaluations stay concise without revealing a code scaffold', () => {
     for (const levelNumber of [1, 2, 3]) {
         const guide = getGuidePresentation({ levelNumber, challengeNumber: 4, state: {} });
-        if (levelNumber === 2) assert.equal(guide.analogy, null);
-        else assert.ok(guide.analogy, `Level ${levelNumber} needs an evaluation analogy`);
+        if (levelNumber >= 2) assert.equal(guide.analogy, null);
+        else assert.ok(guide.analogy, 'Level 1 keeps its evaluation analogy');
         assert.equal(guide.code, '');
     }
 });

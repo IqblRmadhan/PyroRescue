@@ -49,7 +49,10 @@ export function getLevel2FinishVisual(map) {
     return { tile: map.finish };
 }
 
-export function getMapGridStyle() {
+export function getMapGridStyle(sceneKey = 'Level2Scene') {
+    if (sceneKey === 'Level3Scene') {
+        return { width: 2, color: 0x17382d, alpha: 0.4 };
+    }
     return { width: 1, color: 0x17382d, alpha: 0.22 };
 }
 

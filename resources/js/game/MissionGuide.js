@@ -123,32 +123,10 @@ const challengeBridges = {
             'Capai FINISH untuk menjalankan evaluasi akhir.',
         ),
     },
-    3: {
-        1: bridge(
-            'Dari Satu Keputusan ke Beberapa Syarat',
-            'Kita sudah memakai if dan else untuk memilih tindakan berdasarkan satu keadaan. Krisis berikutnya membutuhkan pemeriksaan air sekaligus keselamatan satwa, jadi keputusan harus disusun lebih bertahap.',
-            'Memilih satu dari dua tindakan dengan if dan else.',
-            'Satu pemeriksaan belum cukup untuk menjamin penyelamatan aman.',
-            'Bandingkan air dan susun pemeriksaan keselamatan bertingkat.',
-        ),
-        2: bridge(
-            'Pemeriksaan Bertingkat',
-            'Dua kondisi sudah berhasil diperiksa secara berurutan. Di habitat berikutnya ada tambahan kondisi jalur, sehingga setiap gerbang keselamatan harus diperiksa sebelum penyelamatan dilakukan.',
-            'Memeriksa kondisi satwa lalu keadaan api.',
-            'Jalur yang berbahaya masih dapat menggagalkan penyelamatan.',
-            'Tambahkan pemeriksaan jalur di dalam keputusan yang sudah ada.',
-        ),
-        3: bridge(
-            'Operasi Mandiri Terakhir',
-            'Kamu sudah berlatih memeriksa air, api, satwa, dan jalur. Evaluasi terakhir meminta semua cara berpikir itu dipakai bersama tanpa kisi-kisi kode.',
-            'Menyusun tiga tingkat pemeriksaan keselamatan.',
-            'Semua kondisi dapat berubah dalam satu operasi terakhir.',
-            'Susun keputusan lengkap, padamkan api, lalu selamatkan bekantan.',
-        ),
-    },
 };
 
 export function getChallengeBridge(levelNumber, completedChallenge) {
+    if (levelNumber >= 2) return null;
     return challengeBridges[levelNumber]?.[completedChallenge] ?? null;
 }
 
@@ -231,6 +209,12 @@ export function getGuidePresentation({ levelNumber, challengeNumber, state = {} 
     };
 }
 
+export function shouldShowMissionCheckButton(levelNumber, state = {}) {
+    if (levelNumber === 3) return Boolean(state.atObjective);
+    if (levelNumber === 2) return Boolean(state.atPump || state.atFire || state.atFinish);
+    return false;
+}
+
 // commands hanya memuat aksi yang dilaporkan selesai oleh scene.
 // Kode asli disimpan sebelum editor bisa berubah saat mencapai penanda.
 export function explainExecutedCommands({ levelNumber, challengeNumber, commands, code = '', initialWater = 0 }) {
@@ -250,7 +234,20 @@ export function explainExecutedCommands({ levelNumber, challengeNumber, commands
             }
             water = command.amount;
         } else if (command.type === 'branch') {
-            messages.push('Saya memeriksa ' + command.condition + ': hasilnya ' + (command.result ? 'True, cabang if dijalankan.' : 'False, cabang else dijalankan.'));
+            const selectedBlock = command.result ? 'if' : 'else';
+            if (command.operator) {
+                const [leftName, rightName] = command.condition.split(command.operator).map(part => part.trim());
+                const operatorMeaning = command.operator === '>=' ? 'lebih besar atau sama dengan' : command.operator;
+                messages.push(`${leftName} = ${command.leftValue}, ${rightName} = ${command.rightValue}. ${command.operator} berarti ${operatorMeaning}. Hasil ${command.result ? 'True' : 'False'} → blok ${selectedBlock}.`);
+            } else {
+                const meanings = {
+                    jalur_aman: command.result ? 'jalur yang diperiksa aman' : 'jalur yang diperiksa belum aman',
+                    api_padam: command.result ? 'api sudah padam' : 'api masih menyala',
+                    hewan_terjebak: command.result ? 'bekantan perlu diselamatkan' : 'bekantan tidak terjebak',
+                };
+                const meaning = meanings[command.condition] ?? `kondisi bernilai ${command.result ? 'benar' : 'salah'}`;
+                messages.push(`${command.condition} = ${command.result ? 'True' : 'False'} (${meaning}) → blok ${selectedBlock}.`);
+            }
         } else if (command.type === 'rescue') {
             messages.push('Kondisi aman. Bekantan mengikuti saya; saya harus mengantarnya ke pos sebelum dihitung selamat.');
         } else if (command.type === 'patrol') {
@@ -285,7 +282,7 @@ export function explainExecutedCommands({ levelNumber, challengeNumber, commands
             water -= count;
         }
     }
-    return messages;
+    return levelNumber === 3 && messages.length > 1 ? [messages.join(' ')] : messages;
 }
 
 // Tahan perpindahan challenge/layar hasil sampai semua penjelasan dibaca.

@@ -63,4 +63,5 @@ export const bekantanPlayerFacing = {
 };
 
 export const level3MapImage = 'maps/level3-map.webp';
+export const level3MapForegroundImage = 'maps/level3-maps.webp';
 export const level3MapShadowImage = 'maps/shadow_level3.webp';

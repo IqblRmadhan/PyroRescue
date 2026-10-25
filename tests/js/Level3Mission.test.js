@@ -1,6 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Level3Mission } from '../../resources/js/game/Level3Mission.js';
+import {
+    Level3Mission,
+    canRescueLevel3Bekantan,
+} from '../../resources/js/game/Level3Mission.js';
+
+test('first bekantan can be rescued after taking the alternate route', () => {
+    assert.equal(canRescueLevel3Bekantan('rescue', { api_padam: true, jalur_aman: false }), true);
+    assert.equal(canRescueLevel3Bekantan('rescue', { api_padam: false, jalur_aman: false }), false);
+    assert.equal(canRescueLevel3Bekantan('habitat', { api_padam: true, jalur_aman: false }), false);
+});
 
 test('checkpoint reset preserves previous rescues and current sub-mission resources', () => {
     const mission = new Level3Mission(2);
@@ -38,4 +47,12 @@ test('Challenge 3 never starts with the last animal rescued or final fire exting
     assert.equal(mission.water, 2);
     assert.deepEqual(mission.rescued, [1, 2]);
     assert.equal(mission.world.api_padam, false);
+    assert.equal(mission.world.jalur_aman, true);
+});
+
+test('live route decisions demonstrate False in Challenge 1 and True in Challenge 3', () => {
+    assert.equal(new Level3Mission(1).world.jalur_aman, false);
+    assert.equal(new Level3Mission(3).world.jalur_aman, true);
+    assert.equal(new Level3Mission(1, { routeSafe: true }).world.jalur_aman, false);
+    assert.equal(new Level3Mission(3, { routeSafe: false }).world.jalur_aman, true);
 });

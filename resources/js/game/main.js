@@ -14,7 +14,8 @@ import level2Challenges, {
 } from './Level2Challenges.js';
 import Level2Scene from './scenes/Level2Scene.js';
 import Level3Scene from './scenes/Level3Scene.js';
-import level3Challenges from './Level3Challenges.js';
+import { shouldRevealLevel3ObservedFire } from './Level3ObservationSmoke.js';
+import level3Challenges, { getLevel3Hints, getLevel3WaterTarget } from './Level3Challenges.js';
 import {
     focusMissionTarget,
     getMissionCameraTarget,
@@ -27,6 +28,7 @@ import {
     getChallengeBridge,
     getGuideInstruction,
     getGuidePresentation,
+    shouldShowMissionCheckButton,
     explainExecutedCommands,
     GuideDialogue,
 } from './MissionGuide.js';
@@ -50,6 +52,7 @@ const clearButton = document.getElementById('clear-code');
 const hintButton = document.getElementById('hint');
 const hintButtonLabel = hintButton.querySelector('.hint-button__label');
 const missionFocusButton = document.getElementById('mission-focus');
+const missionCheckButton = document.getElementById('mission-check');
 const materialButton = document.getElementById('material-open');
 const feedback = document.getElementById('feedback');
 const feedbackMessage = document.getElementById('feedback-message');
@@ -286,6 +289,10 @@ function updateControls() {
     resetButton.disabled = locked;
     clearButton.disabled = locked;
     missionFocusButton.disabled = locked;
+    if (missionCheckButton) {
+        missionCheckButton.disabled = locked;
+        missionCheckButton.hidden = !shouldShowMissionCheckButton(levelNumber, latestState);
+    }
     const tutorialButton = document.getElementById('tutorial-open');
     if (tutorialButton) tutorialButton.disabled = locked;
 }
@@ -449,6 +456,21 @@ function showMarkerStarterCode() {
         return;
     }
 
+    const level3WaterTarget = isLevel3
+        ? getLevel3WaterTarget(currentChallenge, latestState.step)
+        : null;
+    if (level3WaterTarget !== null && latestState.atPump) {
+        const emptyPumpKey = `3:${currentChallenge}:${latestState.step}:pump-empty`;
+        if (!shownStarterCodes.has(emptyPumpKey)) {
+            shownStarterCodes.add(emptyPumpKey);
+            editor.value = '';
+            editor.dispatchEvent(new Event('input', { bubbles: true }));
+            autocomplete.hide();
+            document.getElementById('editor-action-status').textContent = `PyroPad dikosongkan. Ketik sendiri kode untuk mengisi tangki hingga ${level3WaterTarget} unit air.`;
+        }
+        return;
+    }
+
     const starter = getChallengeStarterCode(levelNumber, currentChallenge, {
         ...latestState, atLocation: isTargetComplete('location', latestState),
     });
@@ -467,10 +489,15 @@ function showMarkerStarterCode() {
 
 function renderMissionState(state = {}) {
     const { suppressTargetAudio = false, ...persistentState } = state;
+    const previousStep = latestState.step;
     if (typeof persistentState.fireNearby === 'boolean') {
         gameAudio.setFireNearby(persistentState.fireNearby);
     }
     latestState = { ...latestState, ...persistentState };
+    if (isLevel3 && previousStep !== undefined && latestState.step !== previousStep) {
+        hintIndex = 0;
+        hideHint();
+    }
 
     if (hasEvaluation) {
         renderFireStatus(fireStatus, latestState.sprays, latestState.requiredWater);
@@ -512,7 +539,7 @@ function renderMissionState(state = {}) {
     for (const item of targetList.querySelectorAll('[data-target-key]')) {
         item.classList.toggle('is-complete', completedTargets.has(item.dataset.targetKey));
     }
-
+    updateControls();
 }
 
 function renderTargets() {
@@ -706,6 +733,12 @@ missionFocusButton.addEventListener('click', () => {
     hideHint();
     showMissionTarget(undefined, 2000);
 });
+missionCheckButton?.addEventListener('click', () => {
+    if (areControlsLocked() || !shouldShowMissionCheckButton(levelNumber, latestState)) return;
+    gameAudio.play('uiClick');
+    hideHint();
+    renderGuide(true);
+});
 const autocomplete = new CodeAutocomplete(
     editor,
     document.getElementById('code-suggestions'),
@@ -764,6 +797,9 @@ async function runCode() {
         const completedCommands = [];
         const outcome = await scene.runCommands(result.actions.commands, (command) => completedCommands.push(command));
         if (isLevel3 && latestState.step !== stepBeforeRun && !outcome.missionSuccess) {
+            if (shouldRevealLevel3ObservedFire(currentChallenge, stepBeforeRun, latestState.step)) {
+                scene.revealObservedFire(reducedMotion.matches);
+            }
             showMissionTarget(scene.activeStep?.target);
         }
         if (isLevel2 && shouldFocusLevel2ObjectiveAfterWaterChange(
@@ -860,13 +896,17 @@ function toggleHint() {
         void saveLevel3Checkpoint(scene.mission.checkpoint);
     }
 
-    const hints = challengeDefinitions[currentChallenge].hints;
-    hintText.textContent = hints[hintIndex];
+    const hints = isLevel3
+        ? getLevel3Hints(currentChallenge, latestState.step)
+        : challengeDefinitions[currentChallenge].hints;
+    if (!hints.length) return;
+    const currentHint = Math.min(hintIndex, hints.length - 1);
+    hintText.textContent = hints[currentHint];
     hintText.hidden = false;
     hintButton.setAttribute('aria-expanded', 'true');
     hintButton.setAttribute('aria-label', 'Tutup hint');
     hintButtonLabel.textContent = 'Tutup';
-    hintIndex = Math.min(hintIndex + 1, hints.length - 1);
+    hintIndex = Math.min(currentHint + 1, hints.length - 1);
 }
 
 async function resetChallenge() {

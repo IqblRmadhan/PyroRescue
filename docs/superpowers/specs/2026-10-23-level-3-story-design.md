@@ -6,12 +6,12 @@ Menyamakan pembuka Level 3 dengan pola visual Level 1 dan Level 2: empat ilustra
 
 ## Ruang Lingkup
 
-- Gunakan `public/assets/story/level3/1.png` sampai `4.png` secara berurutan.
-- Ganti dialog bergantian Komandan/Pemain dengan narasi berikut:
-  1. "Komandan menerima laporan bahwa kebakaran hutan semakin meluas dan mulai mengancam habitat bekantan."
-  2. "Anggota PyroRescue segera menuju lokasi. Dari kejauhan, api terlihat menyebar di antara pepohonan dan menutup beberapa jalur."
-  3. "Sejumlah bekantan terjebak di tengah kepungan api. Mereka harus segera diselamatkan sebelum keadaan semakin berbahaya."
-  4. "Padamkan seluruh titik api, selamatkan para bekantan, lalu antar mereka ke Pos Evakuasi dengan aman. Operasi penyelamatan dimulai!"
+- Gunakan `public/assets/story/level3/1.webp` sampai `4.webp` secara berurutan.
+- Gunakan empat adegan dengan dialog dan narasi berikut:
+  1. "Petugas, angin mendorong api semakin dekat ke Suaka Bekantan! Beberapa jalur terputus dan satwa masih terjebak di dalam hutan."
+  2. "Tim PyroRescue sudah tiba, Komandan. Asap menutupi jembatan, tetapi beberapa titik api masih terlihat dari jalur utama."
+  3. "Dari balik pepohonan terdengar suara bekantan. Mereka terpisah di beberapa pulau dan tidak dapat mencapai Pos Evakuasi sendiri."
+  4. "Gunakan PyroPad untuk membaca kondisi lapangan, pilih jalur aman, padamkan semua api, lalu antar setiap bekantan ke Pos Evakuasi. Mulai operasi!"
 - Tulis teks alternatif yang menggambarkan isi setiap ilustrasi.
 - Hapus atribut speaker dan potret tambahan hanya dari story Level 3.
 - Pertahankan dialog pemandu selama gameplay Level 3 dan seluruh story Level 1/2 tanpa perubahan.

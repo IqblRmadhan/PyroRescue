@@ -10,3 +10,6 @@ tepi tanah berada pada `shadow_level1.webp`, `shadow_level2.webp`, dan
 
 Level 2 memakai `level2-map.webp` sebagai map dasar dan `level2-maps.webp`
 sebagai foreground transparan di atas sprite api serta frame padam.
+
+Level 3 memakai `level3-map.webp` sebagai map dasar dan `level3-maps.webp`
+sebagai foreground transparan dengan susunan layer yang sama.

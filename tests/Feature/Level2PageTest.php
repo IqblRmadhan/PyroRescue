@@ -31,6 +31,8 @@ class Level2PageTest extends TestCase
             ->assertSee('id="prototype-page" class="prototype-page" inert', false)
             ->assertSee('data-level="2"', false)
             ->assertSee('id="code-editor"', false)
+            ->assertSee('id="mission-check"', false)
+            ->assertSee('Cek Misi')
             ->assertSee('semprot()')
             ->assertSee('isi_air = 6')
             ->assertSee('for')

@@ -96,28 +96,30 @@ validateLoop(code, requiredCount) {
 
 ## Validator conditional Level 3
 
-`CodeValidator.validateConditional()` memakai parser terbatas dalam
-`Level3Validator.js`, sesuai BAB III modul. Parser menerima gerakan, assignment
-`isi_air` / `jumlah_semprot`, `for ... in range(...)` berisi `semprot()`, dan:
+Level 3 memakai parser terbatas dalam `Level3Validator.js`. Parser menerima
+assignment `isi_air` dan variabel bilangan lokal, `for ... in range(...)`,
+aksi `semprot()`, `selamatkan_bekantan()`, `lanjut_patroli()`, empat arah peta,
+serta percabangan berdasarkan kondisi dunia game. Contoh:
 
 ```python
 if api_padam:
-    status_bekantan = "selamat"
+    selamatkan_bekantan()
 else:
-    status_bekantan = "tunggu"
+    bawah(1)
 ```
 
-C2 menerima if tanpa else dengan status `aman`. C3 dan evaluasi membutuhkan dua
-cabang dengan `selamat` dan `tunggu`. Header dan indentasi diperiksa pada seluruh
-program, termasuk cabang yang tidak dijalankan. Assignment `api_padam`, fungsi
-bebas, import, nested block, dan ekspresi di luar subset ditolak. Maksimal 120
-baris dan 120 aksi per Run; ekspansi loop diperiksa sebelum alokasi aksi.
+Kondisi yang disediakan game ialah `api_padam`, `hewan_terjebak`,
+`jalur_aman`, `isi_air`, dan `kebutuhan_air`. Perbandingan `>=` menerima jumlah
+yang lebih besar maupun tepat sama. Header dan indentasi diperiksa pada seluruh
+program, termasuk cabang yang tidak dijalankan. Assignment terhadap kondisi
+dunia, `mundur()`, fungsi bebas, import, dan ekspresi di luar subset ditolak.
+Maksimal 120 baris dan 120 aksi per Run; ekspansi loop diperiksa sebelum aksi.
 
-Parser mengembalikan data aksi `conditional` dengan dua alternatif status.
-Scene memeriksa kondisi api pada urutan eksekusinya, setelah animasi semprotan
-sebelumnya selesai. Keberhasilan misi ditentukan dari keadaan scene, bukan hanya
-hasil parser. Evaluasi memerlukan loop variabel lalu percabangan dalam satu Run;
-kurang dari empat semprotan tetap memperlihatkan hasil cabang False.
+Interpreter mengembalikan aksi `branch` yang memuat kondisi, hasil True/False,
+operator, dan nilai kiri/kanan. Data ini dipakai dialog untuk menjelaskan alasan
+blok `if` atau `else` dijalankan. Scene mengevaluasi kondisi lagi setelah aksi
+sebelumnya selesai. Keberhasilan misi ditentukan dari keadaan scene serta uji
+semua cabang, bukan hanya hasil pada kondisi dunia yang sedang aktif.
 
 ## Keterbatasan
 

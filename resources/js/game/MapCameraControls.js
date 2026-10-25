@@ -3,6 +3,11 @@ export function getMinimumMapZoom(viewWidth, viewHeight, mapWidth, mapHeight) {
     return Math.max(0.82, viewWidth / mapWidth, viewHeight / mapHeight);
 }
 
+export function isMapPanGesture(event = {}) {
+    return event.button === 0 && event.isPrimary
+        && !event.ctrlKey && !event.metaKey;
+}
+
 // Gesture hanya ditangani di canvas agar scroll pada editor tetap normal.
 export function enableMapCameraControls(scene, map) {
     const camera = scene.cameras.main;
@@ -60,7 +65,7 @@ export function enableMapCameraControls(scene, map) {
 
     function onPointerDown(event) {
         if (scene.missionCameraActive) return;
-        if (event.button !== 0 || !event.isPrimary || event.ctrlKey || event.metaKey) return;
+        if (!isMapPanGesture(event)) return;
         drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
         canvas.setPointerCapture(event.pointerId);
         canvas.style.cursor = 'grabbing';

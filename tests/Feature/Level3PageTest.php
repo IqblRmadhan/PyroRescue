@@ -23,12 +23,12 @@ class Level3PageTest extends TestCase
         $this->get('/main-menu')->assertOk()->assertSee(route('game.level3'), false);
         $response = $this->get('/game/3')->assertOk()->assertSee('Suaka Bekantan')
             ->assertSee('data-level="3"', false)->assertSee('data-progress-url=""', false)
-            ->assertSee('assets/story/level3/1.png')->assertSee('assets/story/level3/2.png')
-            ->assertSee('assets/story/level3/3.png')->assertSee('assets/story/level3/4.png')
-            ->assertSee('Petugas, kebakaran hutan semakin meluas dan mulai mengancam habitat bekantan. Kita harus segera bertindak.')
-            ->assertSee('Kami sudah tiba di lokasi, Komandan. Api menyebar di antara pepohonan dan menutup beberapa jalur.')
-            ->assertSee('Sejumlah bekantan terjebak di tengah kepungan api. Mereka harus segera diselamatkan sebelum keadaan semakin berbahaya.')
-            ->assertSee('Padamkan seluruh titik api, selamatkan para bekantan, lalu antar mereka ke Pos Evakuasi dengan aman. Operasi penyelamatan dimulai!')
+            ->assertSee('assets/story/level3/1.webp')->assertSee('assets/story/level3/2.webp')
+            ->assertSee('assets/story/level3/3.webp')->assertSee('assets/story/level3/4.webp')
+            ->assertSee('Petugas, angin mendorong api semakin dekat ke Suaka Bekantan! Beberapa jalur terputus dan satwa masih terjebak di dalam hutan.')
+            ->assertSee('Tim PyroRescue sudah tiba, Komandan. Asap menutupi jembatan, tetapi beberapa titik api masih terlihat dari jalur utama.')
+            ->assertSee('Dari balik pepohonan terdengar suara bekantan. Mereka terpisah di beberapa pulau dan tidak dapat mencapai Pos Evakuasi sendiri.')
+            ->assertSee('Gunakan PyroPad untuk membaca kondisi lapangan, pilih jalur aman, padamkan semua api, lalu antar setiap bekantan ke Pos Evakuasi. Mulai operasi!')
             ->assertDontSee('assets/maps/level3-map.webp')->assertDontSee('assets/story/level2/')
             ->assertDontSee('Beberapa bekantan masih terjebak. Sebagian jalur tertutup asap.')
             ->assertSee('assets/characters/komandan.png')->assertSee('assets/characters/mission-guide.png')
@@ -72,5 +72,19 @@ class Level3PageTest extends TestCase
             ->assertJsonPath('achievements.8.earned', true)->assertJsonPath('achievements.8.tier', 'Emas');
         $this->postJson('/progress/challenge', ['level' => 3, 'challenge' => 4, 'score' => 100])->assertOk()->assertJsonPath('totalStars', 9);
         $this->get('/game/3')->assertSee('data-resume-challenge="1"', false);
+    }
+
+    public function test_level_three_has_no_positioning_panel_or_walkable_overlay_ui(): void
+    {
+        $this->post(route('login.guest'));
+
+        $this->get('/game/3')->assertOk()
+            ->assertDontSee('data-debug-positioning', false)
+            ->assertDontSee('id="debug-object-position"', false)
+            ->assertDontSee('Petak merah bisa dilewati')
+            ->assertSee('id="mission-focus"', false)
+            ->assertSee('Lihat Tujuan')
+            ->assertSee('id="mission-check"', false)
+            ->assertSee('Cek Misi');
     }
 }

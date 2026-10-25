@@ -101,11 +101,10 @@ test('Level 2 shortcut recommendations only contain movement sequences, includin
     }
 });
 
-test('limiting Level 2 shortcuts does not remove Level 3 learning commands', () => {
+test('Level 3 shortcuts only contain the four map directions like Level 2', () => {
     const values = createLevel3Suggestions(3, 3).map(({ value }) => value);
 
-    assert.equal(values.includes('semprot()'), true);
-    assert.equal(values.includes('for i in range(jumlah_semprot):\n    semprot()'), true);
+    assert.deepEqual(values, ['atas(1)', 'bawah(1)', 'kanan(1)', 'kiri(1)']);
 });
 
 test('completion preserves neighbouring lines and indentation in the middle of code', () => {

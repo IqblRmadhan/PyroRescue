@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import * as Level2Map from '../../resources/js/game/Level2Map.js';
 import { isLevel2Walkable, level2Map } from '../../resources/js/game/Level2Map.js';
 
-test('Level 3 and Level 2 use the same subtle map grid', () => {
+test('Level 3 uses a slightly larger grid while Level 2 stays subtle', () => {
     assert.equal(typeof Level2Map.getMapGridStyle, 'function');
     if (!Level2Map.getMapGridStyle) return;
 
     assert.deepEqual(Level2Map.getMapGridStyle('Level3Scene'), {
-        width: 1,
+        width: 2,
         color: 0x17382d,
-        alpha: 0.22,
+        alpha: 0.4,
     });
     assert.deepEqual(Level2Map.getMapGridStyle('Level2Scene'), {
         width: 1,

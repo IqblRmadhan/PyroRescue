@@ -1,4 +1,4 @@
-﻿import assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import { level3Map as map, isLevel3Walkable } from '../../resources/js/game/Level3Map.js';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const browser = await chromium.launch({ headless: true });
@@ -62,11 +62,12 @@ async function debugTeleport(target) {
         'debug teleport keeps the travel guidance visible');
     await dismiss();
 }
-const routeCode = 'if jalur_aman:\n    maju(3)\nelse:\n    kanan(2)';
-const waterCode = 'if isi_air >= kebutuhan_air:\n    for i in range(kebutuhan_air):\n        semprot()\nelse:\n    mundur(1)';
-const nestedCode = 'if hewan_terjebak:\n    if api_padam:\n        selamatkan_hewan()\n    else:\n        mundur(1)\nelse:\n    lanjut_patroli()';
-const habitatCode = 'if hewan_terjebak:\n    if api_padam:\n        if jalur_aman:\n            selamatkan_hewan()\n        else:\n            kiri(2)\n    else:\n        mundur(1)\nelse:\n    lanjut_patroli()';
-const evaluationCode = 'if jalur_aman:\n    if hewan_terjebak:\n        if api_padam:\n            selamatkan_hewan()\n        else:\n            if isi_air >= kebutuhan_air:\n                for i in range(kebutuhan_air):\n                    semprot()\n                if api_padam:\n                    selamatkan_hewan()\n                else:\n                    mundur(1)\n            else:\n                mundur(1)\n    else:\n        lanjut_patroli()\nelse:\n    kanan(2)';
+const routeCode = 'if jalur_aman:\n    atas(3)\nelse:\n    kanan(2)';
+const horizontalRouteCode = 'if jalur_aman:\n    kanan(2)\nelse:\n    kiri(2)';
+const waterCode = 'if isi_air >= kebutuhan_air:\n    for i in range(kebutuhan_air):\n        semprot()\nelse:\n    bawah(1)';
+const nestedCode = 'if hewan_terjebak:\n    if api_padam:\n        selamatkan_bekantan()\n    else:\n        bawah(1)\nelse:\n    lanjut_patroli()';
+const habitatCode = 'if hewan_terjebak:\n    if jalur_aman:\n        if api_padam:\n            selamatkan_bekantan()\n        else:\n            kiri(1)\n    else:\n        kiri(1)\nelse:\n    lanjut_patroli()';
+const evaluationCode = 'if jalur_aman:\n    if hewan_terjebak:\n        if api_padam:\n            selamatkan_bekantan()\n        else:\n            if isi_air >= kebutuhan_air:\n                for i in range(kebutuhan_air):\n                    semprot()\n                if api_padam:\n                    selamatkan_bekantan()\n                else:\n                    kiri(1)\n            else:\n                kiri(1)\n    else:\n        lanjut_patroli()\nelse:\n    kiri(1)';
 try {
     await page.goto(`${origin}/login`);
     await page.getByRole('button', { name: 'Main sebagai Tamu' }).click();
@@ -101,7 +102,7 @@ try {
     await go(map.crossing); await run(routeCode);
     assert.equal(await page.evaluate(() => window.pyroGame.scene.getScene('Level3Scene').routeFog.visible), false);
     await go(map.fires[1].action); await run('for i in range(2):\n    semprot()');
-    await run('if api_padam:\n    selamatkan_hewan()\nelse:\n    mundur(1)');
+    await run('if api_padam:\n    selamatkan_bekantan()\nelse:\n    bawah(1)');
     assert.equal((await state()).rescued.length, 0);
     await go(map.post); assert.equal((await state()).challenge, 2);
     await go(map.tower); await go(map.fires[2].action);
@@ -113,14 +114,14 @@ try {
     assert.equal((await state()).water, 5); assert.deepEqual((await state()).rescued, [1]);
     await go(map.fires[2].action); await run(waterCode); await run(nestedCode);
     await go(map.post); assert.equal((await state()).challenge, 3);
-    await go(map.northWatch); await run(routeCode);
+    await go(map.northWatch); await run(horizontalRouteCode);
     assert.equal((await state()).step, 3);
     await go(map.fires[4].action); await run(habitatCode);
     await go(map.evaluationPump.action); await run('isi_air = 5');
     await go(map.evaluationStart); assert.equal((await state()).challenge, 4);
     assert.deepEqual((await state()).rescued, [1,2]);
     await go(map.fires[4].action);
-    await run('for i in range(4):\n    semprot()\nselamatkan_hewan()', true);
+    await run('for i in range(4):\n    semprot()\nselamatkan_bekantan()', true);
     assert.equal((await state()).sprays[4], 0, 'Reject before mutating live state');
     await run(evaluationCode); await go(map.post); await go(map.finish);
     assert.equal(await page.locator('#level-result').isVisible(), true);

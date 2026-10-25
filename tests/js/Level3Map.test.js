@@ -2,7 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { level3Map, isLevel3Walkable, level3WorldToTile } from '../../resources/js/game/Level3Map.js';
-import { level3Assets, level3MapImage, level3MapShadowImage } from '../../resources/js/game/Level3Assets.js';
+import {
+    level3Assets,
+    level3MapForegroundImage,
+    level3MapImage,
+    level3MapShadowImage,
+} from '../../resources/js/game/Level3Assets.js';
 
 function readWebpDimensions(image) {
     assert.equal(image.toString('ascii', 0, 4), 'RIFF');
@@ -40,6 +45,28 @@ test('every Level 3 interaction and checkpoint is reachable from the start', () 
     }
 });
 
+test('Level 3 walkable tiles follow the replacement routes marked on the map', () => {
+    const replacementTiles = [
+        [3, 18], [6, 18],
+        [14, 24], [18, 24], [23, 24],
+        [17, 5], [19, 5], [20, 4], [26, 4],
+    ];
+    const removedTiles = [
+        [3, 17], [6, 17],
+        [14, 25], [18, 25], [23, 25],
+        [17, 4], [19, 4], [18, 6], [29, 6],
+        [28, 3], [29, 2], [31, 1],
+        [35, 18], [37, 18],
+    ];
+
+    for (const [column, row] of replacementTiles) {
+        assert.equal(isLevel3Walkable(column, row), true, `replacement tile ${column},${row} is walkable`);
+    }
+    for (const [column, row] of removedTiles) {
+        assert.equal(isLevel3Walkable(column, row), false, `removed tile ${column},${row} stays blocked`);
+    }
+});
+
 test('Level 3 uses only the central pump and converts debug clicks to grid tiles', () => {
     assert.deepEqual(level3Map.pump, level3Map.evaluationPump);
     assert.deepEqual(level3Map.pump.action, { column: 22, row: 18 });
@@ -52,24 +79,49 @@ test('final rescue encounter is grouped on the upper-left brown clearing', () =>
     const fire = level3Map.fires[4];
     const bekantan = level3Map.bekantan[4];
 
-    assert.deepEqual({ x: fire.x, y: fire.y }, { x: 780, y: 245 });
+    assert.deepEqual({ x: fire.x, y: fire.y }, { x: 755, y: 244 });
     assert.equal(fire.size, 220);
     assert.equal(fire.flipX, true);
-    assert.deepEqual(fire.action, { column: 20, row: 4 });
+    assert.deepEqual(fire.action, { column: 20, row: 5 });
     assert.deepEqual(level3Map.habitat, fire.action);
-    assert.deepEqual(level3Map.evaluationStart, { column: 19, row: 4, direction: 'east' });
+    assert.deepEqual(level3Map.evaluationStart, { column: 19, row: 5, direction: 'east' });
     assert.equal(
         Math.abs(level3Map.evaluationStart.column - fire.action.column)
             + Math.abs(level3Map.evaluationStart.row - fire.action.row),
         1,
         'evaluation checkpoint is adjacent to the fire interaction tile',
     );
-    assert.ok(Math.abs(bekantan.x - fire.x) <= 80, 'bekantan stays near the fire');
-    assert.ok(Math.abs(bekantan.y - fire.y) <= 80, 'bekantan stays near the fire');
+    assert.deepEqual({ x: bekantan.x, y: bekantan.y }, { x: 785, y: 199 });
+    assert.equal(isLevel3Walkable(19, 5), true, 'west fallback reaches the safe checkpoint');
+    assert.equal(isLevel3Walkable(20, 6), false, 'south of the habitat is not a road');
 });
 
-test('map and shadow align and all asset frames stay within their source images', () => {
-    for (const file of [level3MapImage, level3MapShadowImage]) {
+test('first rescue encounter uses the marked clearing without moving its interaction tile', () => {
+    const fire = level3Map.fires[1];
+    const bekantan = level3Map.bekantan[1];
+
+    assert.deepEqual({ x: fire.x, y: fire.y }, { x: 1315, y: 529 });
+    assert.deepEqual({ x: bekantan.x, y: bekantan.y }, { x: 1279, y: 481 });
+    assert.deepEqual(fire.action, { column: 32, row: 12 });
+});
+
+test('second fire sits to the right of the road without moving its interaction tile', () => {
+    const fire = level3Map.fires[2];
+
+    assert.deepEqual({ x: fire.x, y: fire.y }, { x: 984, y: 1086 });
+    assert.deepEqual(fire.action, { column: 22, row: 24 });
+});
+
+test('the low-water fallback below the second fire is a walkable safe tile', () => {
+    const fire = level3Map.fires[2].action;
+    assert.equal(isLevel3Walkable(fire.column, fire.row), true);
+    assert.equal(isLevel3Walkable(fire.column, fire.row + 1), true);
+    assert.equal(fire.column, 22);
+    assert.equal(fire.row, 24);
+});
+
+test('updated map, foreground and shadow align and all asset frames stay within their source images', () => {
+    for (const file of [level3MapImage, level3MapForegroundImage, level3MapShadowImage]) {
         const webp = readFileSync(`public/assets/${file}`);
         assert.deepEqual(readWebpDimensions(webp), [1600, 1200]);
     }

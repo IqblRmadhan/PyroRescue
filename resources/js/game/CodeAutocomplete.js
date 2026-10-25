@@ -117,26 +117,7 @@ export function createLevel2Suggestions() {
 
 export function createLevel3Suggestions(requiredCount, challengeNumber) {
     if (challengeNumber === 4) return [];
-    const basics = createLoopLearningSuggestions(requiredCount, 3).map(item => ({ ...item }));
-    basics[4] = { label: 'isi_air = angka', value: 'isi_air = 5', selectionStart: 10, selectionLength: 1,
-        kind: 'Assignment', description: 'Mengganti isi tangki hanya di pompa. Kapasitas 5 unit.',
-        example: 'isi_air = 5', parameter: '0?5', parameterDescription: 'Ikuti jumlah yang diminta submisi.' };
-    const commands = [
-        ['maju(1)', 'Gerak ke atas peta. Alias atas().'],
-        ['mundur(1)', 'Gerak ke bawah peta. Alias bawah().'],
-        ['if api_padam:', 'Periksa apakah api telah padam. Isi blok di baris berikutnya dengan indentasi.'],
-        ['if jalur_aman:', 'Periksa keamanan jalur yang sedang diamati.'],
-        ['if hewan_terjebak:', 'Periksa apakah satwa membutuhkan pertolongan.'],
-        ['if isi_air >= kebutuhan_air:', 'Air sama banyak dengan kebutuhan juga mencukupi.'],
-        ['else:', 'Alternatif jika kondisi if salah. Sejajarkan dengan if pasangannya.'],
-        ['selamatkan_hewan()', 'Hanya bekerja di dekat satwa ketika api padam dan akses aman.'],
-        ['lanjut_patroli()', 'Lanjutkan perjalanan ketika hewan tidak terjebak.'],
-    ];
-    return [...basics, ...commands.map(([value, description]) => ({
-        label: value, value, description, kind: 'Keputusan dan aksi', example: value,
-        selectionStart: value.length, selectionLength: 0,
-        parameter: 'Kondisi dari game', parameterDescription: 'Kondisi dunia dibaca dari HUD dan tidak dapat ditimpa pemain.',
-    }))];
+    return createLevel1Suggestions().slice(0, 4);
 }
 
 // Ambil baris tempat kursor berada, tanpa menghapus spasi di awal baris.

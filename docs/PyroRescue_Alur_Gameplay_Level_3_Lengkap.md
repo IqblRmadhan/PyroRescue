@@ -45,7 +45,7 @@ Satu pemanggilan `semprot()` menggunakan satu unit air dan memberikan satu unit 
 | Area pada peta | Fungsi gameplay |
 |---|---|
 | Hutan besar sebelah kiri | Titik awal pemain |
-| Pulau dengan pondok di bagian tengah-kiri | Pos penyelamatan, checkpoint, serta area pompa air (aset gameplay tambahan) |
+| Pulau dengan pondok di bagian tengah-kiri | Pos Evakuasi, checkpoint, serta area pompa air (aset gameplay tambahan) |
 | Persimpangan jembatan bagian tengah | Area pengambilan keputusan tentang jalur aman |
 | Pulau berhutan sebelah kanan | Titik api pertama dan bekantan pertama |
 | Pulau bawah dekat menara pengamatan | Titik api kedua dan bekantan kedua |
@@ -126,7 +126,7 @@ Setelah contoh singkat, pemain masuk Challenge 1.
 **Konsep:** `if/else` dasar, dengan pengulangan variabel dan `for`.  
 **Jumlah submisi:** 6.
 
-## Misi 1/6 — Menuju pos penyelamatan
+## Misi 1/6 — Menuju Pos Evakuasi
 
 **Tujuan:** Mencapai pondok tengah-kiri.
 
@@ -222,24 +222,24 @@ api_padam = True
 
 Instruksi:
 
-> Jika api sudah padam, selamatkan bekantan. Jika belum padam, mundur dari titik bahaya.
+> Jika `api_padam` True, selamatkan bekantan. Jika False, turun satu petak dari titik bahaya.
 
 ```python
 if api_padam:
-    selamatkan_hewan()
+    selamatkan_bekantan()
 else:
-    mundur(1)
+    bawah(1)
 ```
 
 **Respons game:**
 
 - Jika `api_padam = True` dan karakter berada dalam jangkauan satwa, bekantan turun dari pohon dan mulai mengikuti pemain.
-- Jika `api_padam = False`, karakter mundur dan satwa tetap di lokasi.
+- Jika `api_padam = False`, karakter turun satu petak dan satwa tetap di lokasi.
 - Jika pemain mencoba menyelamatkan hewan ketika api masih menyala, game menampilkan kesalahan logika.
 
 ## Misi 6/6 — Mengantar bekantan ke pos
 
-**Tujuan:** Membawa bekantan pertama ke pos penyelamatan tengah-kiri.
+**Tujuan:** Membawa bekantan pertama ke Pos Evakuasi di bagian tengah-kiri.
 
 - Pemain kembali melalui jalur jembatan yang sudah aman.
 - Bekantan mengikuti pemain menggunakan animasi berjalan atau melompat.
@@ -266,6 +266,16 @@ Checkpoint 1         : tersimpan
 
 Pemain menuju menara di bagian tengah-bawah map. Di sana, pemain menemukan asap dari titik api kedua pada pulau bawah.
 
+Setelah pemain mencapai menara, kamera bergerak halus menuju pulau bawah. Asap
+tipis yang menutupi kebakaran kedua memudar dan memperlihatkan api serta bekantan,
+kemudian kamera kembali mengikuti pemain. Asap ini hanya menjadi pengungkapan
+lokasi: tidak menutup jalan, tidak mengurangi HP, dan tidak menambah variabel baru.
+Label target ditampilkan selama sorotan kamera seperti pada Level 2.
+
+Dialog pengamatan:
+
+> “Dari menara terlihat asap tebal di pulau bawah. Sepertinya ada kebakaran dan bekantan yang terjebak!”
+
 **Syarat selesai:** Karakter mencapai marker menara pengamatan.
 
 ## Misi 2/6 — Memeriksa kecukupan air
@@ -279,14 +289,14 @@ kebutuhan_air = 3
 
 Instruksi:
 
-> Jika air cukup, lakukan penyemprotan. Jika air kurang, mundur menuju arah pompa.
+> Bandingkan `isi_air >= kebutuhan_air`. Jika True, lakukan penyemprotan. Jika False, turun satu petak menuju arah pompa.
 
 ```python
 if isi_air >= kebutuhan_air:
     for i in range(kebutuhan_air):
         semprot()
 else:
-    mundur(2)
+    bawah(1)
 ```
 
 Pada kondisi awal, `2 >= 3` adalah `False`, sehingga karakter harus mundur.
@@ -298,7 +308,7 @@ if isi_air <= kebutuhan_air:
     for i in range(kebutuhan_air):
         semprot()
 else:
-    mundur(2)
+    bawah(1)
 ```
 
 **Feedback:**
@@ -309,7 +319,7 @@ else:
 
 | Persediaan air | Kebutuhan | Cabang yang benar |
 |---:|---:|---|
-| 2 | 3 | `else` (mundur) |
+| 2 | 3 | `else` (`bawah(1)`) |
 | 3 | 3 | `if` (semprot) |
 | 5 | 3 | `if` (semprot) |
 
@@ -351,14 +361,14 @@ Di area ini terdapat bekantan terancam dan satwa lain yang berada pada tempat am
 
 Instruksi:
 
-> Jika hewan terjebak dan api sudah padam, selamatkan. Jika api belum padam, mundur. Jika hewan tidak terjebak, lanjutkan patroli.
+> Jika `hewan_terjebak` True, periksa `api_padam`. Selamatkan ketika True atau gunakan `bawah(1)` ketika False. Jika `hewan_terjebak` False, lanjutkan patroli.
 
 ```python
 if hewan_terjebak:
     if api_padam:
-        selamatkan_hewan()
+        selamatkan_bekantan()
     else:
-        mundur(1)
+        bawah(1)
 else:
     lanjut_patroli()
 ```
@@ -368,14 +378,14 @@ else:
 | `hewan_terjebak` | `api_padam` | Tindakan |
 |---|---|---|
 | `True` | `True` | Selamatkan hewan |
-| `True` | `False` | Mundur |
+| `True` | `False` | Turun 1 petak |
 | `False` | Apa pun | Lanjut patroli |
 
 **Contoh kesalahan:**
 
 ```python
 if hewan_terjebak:
-    selamatkan_hewan()
+    selamatkan_bekantan()
 else:
     lanjut_patroli()
 ```
@@ -405,26 +415,29 @@ Checkpoint 2         : tersimpan
 **Konsep:** Percabangan bersarang dengan pemeriksaan keselamatan hewan, api, dan akses.  
 **Jumlah submisi:** 6.
 
-## Misi 1/6 — Menuju pengamatan utara
+## Misi 1/6 — Menuju titik pemeriksaan
 
-Pemain berangkat dari pos menuju jaringan jembatan di kawasan atas. Marker menunjukkan titik pengamatan yang dapat digunakan untuk melihat kawasan habitat terakhir.
+Pemain berangkat dari pos menuju persimpangan tengah. Marker menunjukkan titik
+pemeriksaan jalan mendatar sebelum perjalanan dilanjutkan ke habitat.
 
-## Misi 2/6 — Memeriksa keamanan jembatan
+## Misi 2/6 — Memeriksa jalan mendatar
 
-Pemain harus menentukan apakah jembatan yang akan dilewati aman.
+Pemain memeriksa `jalur_aman` pada jalan mendatar. Penanda berikutnya berada
+dua petak di kanan pada jalan yang sama.
 
 ```python
 if jalur_aman:
-    maju(3)
-else:
     kanan(2)
+else:
+    kiri(2)
 ```
 
 **Catatan state:** `jalur_aman` menggambarkan jalur yang sedang diperiksa, bukan status seluruh map. Ketika pemain mencapai jalur berikutnya, game dapat memberikan kondisi baru.
 
-## Misi 3/6 — Mengambil jalur alternatif
+## Misi 3/6 — Mencapai titik pemeriksaan kanan
 
-Jika jalur utama dinyatakan berbahaya, karakter harus berbelok dan mencapai marker jalur alternatif. Kesalahan pilihan tidak langsung membuat pemain *game over*; karakter berhenti sebelum memasuki wilayah berbahaya.
+Ketika `jalur_aman` True, karakter bergerak ke kanan menuju penanda berikutnya.
+Ketika False, karakter kembali dua petak ke kiri dan berhenti di posisi aman.
 
 ## Misi 4/6 — Memeriksa kondisi bekantan ketiga
 
@@ -434,23 +447,25 @@ Contoh keadaan:
 
 ```text
 hewan_terjebak = True
+jalur_aman     = True
 api_padam      = False
-jalur_aman     = False
 ```
 
 Instruksi:
 
-> Jika hewan terjebak, periksa apakah api sudah padam. Jika api padam, periksa apakah jalur aman sebelum menolong. Jika tidak aman, gunakan jalur alternatif. Jika api masih menyala, mundur.
+> Jika `hewan_terjebak` True, periksa `jalur_aman`, lalu `api_padam`. Jika jalur
+> atau api belum aman, gunakan `kiri(1)` menuju checkpoint yang sama. Jika semua
+> kondisi True, selamatkan bekantan.
 
 ```python
 if hewan_terjebak:
-    if api_padam:
-        if jalur_aman:
-            selamatkan_hewan()
+    if jalur_aman:
+        if api_padam:
+            selamatkan_bekantan()
         else:
-            kiri(2)
+            kiri(1)
     else:
-        mundur(1)
+        kiri(1)
 else:
     lanjut_patroli()
 ```
@@ -459,19 +474,19 @@ else:
 
 ```python
 if hewan_terjebak:
-    selamatkan_hewan()
+    selamatkan_bekantan()
 ```
 
 **Feedback:**
 
-> Bekantan memang terjebak, tetapi api masih menyala. Pemeriksaan kondisi hewan saja belum cukup. Periksa api sebelum memulai penyelamatan.
+> Bekantan memang terjebak, tetapi jalur dan api belum diperiksa. Periksa seluruh kondisi sebelum memulai penyelamatan.
 
 **Kondisi yang harus dipahami:**
 
 1. Hewan tidak terjebak → lanjut patroli.
-2. Hewan terjebak, api menyala → mundur.
-3. Hewan terjebak, api padam, jalur tidak aman → pilih jalur alternatif.
-4. Hewan terjebak, api padam, jalur aman → selamatkan.
+2. Hewan terjebak, jalur tidak aman → `kiri(1)` menuju checkpoint aman.
+3. Hewan terjebak, jalur aman, api menyala → `kiri(1)` menuju checkpoint aman.
+4. Hewan terjebak, jalur aman, api padam → selamatkan.
 
 ## Misi 5/6 — Menyiapkan air untuk operasi akhir
 
@@ -505,7 +520,7 @@ Evaluasi             : terbuka
 
 # 8. EVALUASI LEVEL 3 — OPERASI PENYELAMATAN TERAKHIR
 
-**Lokasi:** Habitat pulau kiri atas → jalur jembatan → pos penyelamatan tengah-kiri.
+**Lokasi:** Habitat pulau kiri atas → jalur jembatan → Pos Evakuasi di bagian tengah-kiri.
 **Konsep:** Variabel + `for` + operator perbandingan + `if/else` bersarang.
 
 ## 8.1 Kondisi awal evaluasi
@@ -533,7 +548,7 @@ Instruksi komandan:
 5. Melakukan pemadaman dengan perulangan `for` bila kondisi memungkinkan.
 6. Memeriksa kembali status api setelah penyemprotan.
 7. Menyelamatkan bekantan hanya apabila kondisi aman.
-8. Mengantar bekantan ketiga ke pos penyelamatan.
+8. Mengantar bekantan ketiga ke Pos Evakuasi.
 
 ## 8.3 Contoh solusi referensi pengembang
 
@@ -543,22 +558,22 @@ Instruksi komandan:
 if jalur_aman:
     if hewan_terjebak:
         if api_padam:
-            selamatkan_hewan()
+            selamatkan_bekantan()
         else:
             if isi_air >= kebutuhan_air:
                 for i in range(kebutuhan_air):
                     semprot()
 
                 if api_padam:
-                    selamatkan_hewan()
+                    selamatkan_bekantan()
                 else:
-                    mundur(1)
+                    kiri(1)
             else:
-                mundur(1)
+                kiri(1)
     else:
         lanjut_patroli()
 else:
-    kanan(2)
+    kiri(1)
 ```
 
 Kode tersebut menggambarkan penggunaan `if/else` bersarang, variabel, operator `>=`, dan `for`. Saat `semprot()` dijalankan, sistem langsung memperbarui jumlah air, kekuatan api, dan nilai `api_padam` agar pemeriksaan sesudah perulangan menggunakan kondisi terbaru.
@@ -569,9 +584,9 @@ Game tidak langsung meluluskan pemain ketika kode hanya berhasil pada satu situa
 
 | Kasus | Kondisi | Hasil benar |
 |---|---|---|
-| A | Jalur tidak aman | Ambil jalur alternatif |
+| A | Jalur tidak aman | Gunakan `kiri(1)` menuju checkpoint aman |
 | B | Tidak ada hewan terjebak | Lanjut patroli |
-| C | Api menyala, air kurang | Mundur menuju posisi aman / pompa |
+| C | Api menyala, air kurang | Gunakan `kiri(1)` menuju checkpoint aman |
 | D | Api menyala, air cukup | Semprot hingga padam, lalu selamatkan |
 | E | Api sudah padam, hewan terjebak | Selamatkan hewan |
 
@@ -653,14 +668,14 @@ Sebagai contoh, pemain tidak boleh menulis `api_padam = True` untuk langsung men
 | Command | Fungsi |
 |---|---|
 | `maju(n)` | Bergerak maju sebanyak `n` petak |
-| `mundur(n)` | Bergerak mundur sebanyak `n` petak |
+| `bawah(n)` | Bergerak ke bawah peta sebanyak `n` petak |
 | `kanan(n)` | Bergerak ke kanan sebanyak `n` petak |
 | `kiri(n)` | Bergerak ke kiri sebanyak `n` petak |
 | `semprot()` | Menggunakan satu unit air dan memberikan satu kali efek pemadaman |
-| `selamatkan_hewan()` | Melakukan penyelamatan jika karakter berada dekat hewan dan kondisi aman |
+| `selamatkan_bekantan()` | Melakukan penyelamatan jika karakter berada dekat hewan dan kondisi aman |
 | `lanjut_patroli()` | Menandai bahwa hewan tidak memerlukan evakuasi dan melanjutkan misi |
 
-Perintah `selamatkan_hewan()` dan `lanjut_patroli()` merupakan command khusus PyroRescue yang harus disediakan oleh validator dan game engine, bukan fungsi bawaan Python.
+Perintah `selamatkan_bekantan()` dan `lanjut_patroli()` merupakan command khusus PyroRescue yang harus disediakan oleh validator dan game engine, bukan fungsi bawaan Python.
 
 ### 10.4 Validasi berbasis perilaku
 
@@ -796,11 +811,11 @@ LEVEL 3
 │   └── Mengantar bekantan kedua ke pos
 │
 ├── CHALLENGE 3 — HABITAT TERISOLASI
-│   ├── Menuju jembatan utara
-│   ├── Memeriksa keamanan jembatan
-│   ├── Menentukan jalur alternatif
+│   ├── Menuju titik pemeriksaan
+│   ├── Memeriksa jalan mendatar
+│   ├── Mencapai titik pemeriksaan kanan
 │   ├── Menemukan bekantan ketiga
-│   ├── Memeriksa kondisi satwa, api, dan jalur
+│   ├── Memeriksa kondisi satwa, jalur, dan api
 │   ├── Mengisi ulang air untuk operasi akhir
 │   └── Mencapai checkpoint evaluasi
 │

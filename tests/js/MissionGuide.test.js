@@ -3,14 +3,25 @@ import assert from 'node:assert/strict';
 import {
     getChallengeBridge,
     getGuideInstruction,
+    shouldShowMissionCheckButton,
     explainExecutedCommands,
     GuideDialogue,
 } from '../../resources/js/game/MissionGuide.js';
 
+test('mission check appears only at interaction points on Levels 2 and 3', () => {
+    assert.equal(shouldShowMissionCheckButton(3, { atObjective: false }), false);
+    assert.equal(shouldShowMissionCheckButton(3, { atObjective: true }), true);
+    assert.equal(shouldShowMissionCheckButton(2, {}), false);
+    assert.equal(shouldShowMissionCheckButton(2, { atPump: true }), true);
+    assert.equal(shouldShowMissionCheckButton(2, { atFire: true }), true);
+    assert.equal(shouldShowMissionCheckButton(2, { atFinish: true }), true);
+    assert.equal(shouldShowMissionCheckButton(1, { atPump: true }), false);
+});
+
 test('challenge conversations connect the previous technique to the next concept', () => {
     for (const levelNumber of [1, 2, 3]) {
         for (const challengeNumber of [1, 2, 3]) {
-            if (levelNumber === 2) assert.equal(getChallengeBridge(levelNumber, challengeNumber), null);
+            if (levelNumber >= 2) assert.equal(getChallengeBridge(levelNumber, challengeNumber), null);
             else assert.ok(getChallengeBridge(levelNumber, challengeNumber));
         }
         assert.equal(getChallengeBridge(levelNumber, 4), null);
@@ -100,6 +111,35 @@ test('loop feedback uses the submitted code and actual executed spray count', ()
     assert.match(messages[0], /jumlah_semprot/);
     assert.match(messages[0], /2 semprotan berhasil/);
     assert.match(messages[0], /3 menjadi 1/);
+});
+
+test('branch feedback explains boolean meaning and the selected block', () => {
+    const messages = explainExecutedCommands({
+        levelNumber: 3, challengeNumber: 3,
+        commands: [
+            { type: 'branch', condition: 'jalur_aman', result: true, leftValue: true },
+            { type: 'branch', condition: 'api_padam', result: false, leftValue: false },
+        ],
+    });
+    assert.equal(messages.length, 1);
+    assert.match(messages[0], /jalur_aman.*True.*jalur.*aman.*blok if/i);
+    assert.match(messages[0], /api_padam.*False.*api masih menyala.*blok else/i);
+    assert.ok(messages[0].length < 240);
+});
+
+test('comparison feedback explains both values and >= in plain language', () => {
+    const [message] = explainExecutedCommands({
+        levelNumber: 3, challengeNumber: 2,
+        commands: [{
+            type: 'branch', condition: 'isi_air >= kebutuhan_air', result: false,
+            leftValue: 2, rightValue: 3, operator: '>=',
+        }],
+    });
+    assert.match(message, /isi_air = 2/);
+    assert.match(message, /kebutuhan_air = 3/);
+    assert.match(message, /lebih besar atau sama dengan/i);
+    assert.match(message, /False.*blok else/i);
+    assert.ok(message.length < 200);
 });
 
 test('dialogue waits for every explanation before advancing the challenge', () => {

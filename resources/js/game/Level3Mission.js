@@ -1,5 +1,11 @@
 import { level3Map } from './Level3Map.js';
 
+export function canRescueLevel3Bekantan(behavior, world = {}) {
+    if (!world.api_padam) return false;
+    const mustCheckRoute = behavior === 'habitat' || behavior === 'evaluation';
+    return !mustCheckRoute || Boolean(world.jalur_aman);
+}
+
 // Keadaan misi berupa data biasa agar Reset, penyimpanan, dan tes memakai aturan yang sama.
 export class Level3Mission {
     constructor(challenge = 1, saved = null) {
@@ -10,9 +16,12 @@ export class Level3Mission {
             water: { 1: 0, 2: 2, 3: 2, 4: 5 }[challenge],
             sprays: { 1: challenge > 1 ? 2 : 0, 2: challenge > 2 ? 3 : 0, 4: 0 },
             rescued: challenge > 2 ? [1, 2] : challenge === 2 ? [1] : [],
-            following: null, routeSafe: challenge !== 3, evaluationPassed: false,
+            following: null, routeSafe: challenge !== 1, evaluationPassed: false,
             attempts: 0, hintsUsed: 0,
         }, saved ?? {});
+        // Kondisi jalur adalah skenario level, bukan progres yang dapat berubah.
+        // Normalisasi juga menjaga checkpoint versi lama mengikuti alur terbaru.
+        this.routeSafe = challenge !== 1;
         this.saveCheckpoint();
     }
 

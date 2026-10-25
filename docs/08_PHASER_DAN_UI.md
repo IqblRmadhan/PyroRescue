@@ -134,7 +134,8 @@ kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuk
   evaluasi berada dekat FINISH di bagian bawah peta.
 - `level2-maps.webp` menjadi foreground transparan pada depth 6. Layer ini
   selalu berada di atas sprite api dan frame padam, tetapi tetap di bawah
-  marker, pompa, karakter, dan label. Level 3 tidak memuat foreground ini.
+  marker, pompa, karakter, dan label. Level 3 tidak memakai foreground Level 2;
+  Level 3 memuat foreground miliknya sendiri dari `level3-maps.webp`.
 - Pompa Phaser ditempatkan di dekat jalan setelah jembatan tanpa bidang rumput
   atau lapisan latar tambahan. Sprite pompa Level 1 digunakan ulang;
   pompa berada di `(740,240)`, menghadap kanan, dengan penanda biru `(17,5)`.
@@ -216,8 +217,11 @@ kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuk
   evaluasi. Level3Mission menyimpan state checkpoint yang dapat diuji tanpa Phaser.
 - Level3Scene memakai rendering dan animasi Level2Scene, dengan tiga api,
   tiga bekantan, penanda tujuan aktif, pos evakuasi, dan gerbang FINISH.
+  Map, bayangan, dan foreground Level 3 memakai tiga WebP 1600 × 1200;
+  foreground berada di atas api tetapi tetap di bawah marker dan pemain.
 - Level3Validator membaca subset Python menjadi AST terbatas, tanpa eval,
   shell, maupun eksekusi Python server. Maksimal 120 aksi dan delapan tingkat blok.
+  `range(0)` ditolak dan blok `for` pemadaman wajib berisi tepat satu `semprot()`.
 - Kondisi dunia diperbarui sesudah animasi aksi, sehingga if setelah for
   membaca api_padam terbaru. Baris cabang aktif ditandai pada PyroPad.
 - Komandan tampil di kanan memakai komandan.png; karakter pemain di kiri
@@ -239,8 +243,11 @@ kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuk
   Pos 1 Level 1 hanya menyelesaikan Challenge 2 setelah kode pertambahan yang benar dijalankan.
 - Kabut menutup jembatan utara dari persimpangan selama keputusan jalur C1
   belum diselesaikan. Gerakan biasa tertahan; program keputusan yang benar
-  dapat melewatinya dan menghilangkan kabut secara otomatis. Kabut digambar
-  sebagai kumpulan petak pixel dengan animasi bertahap agar sesuai gaya 2D.
+  dapat melewatinya dan menghilangkan kabut secara otomatis. Kabut memakai
+  delapan gumpalan pixel-art yang rendah dan memanjang dalam lapisan belakang,
+  depan, serta sulur tipis. Siluetnya terinspirasi atmosfer Level 1, tetapi
+  memakai warna asap biru-abu, celah pixel, dan gerakan Sine lambat agar tetap
+  terbaca sebagai penghalang jalan, bukan awan langit.
 - Endpoint checkpoint menyimpan snapshot submisi untuk akun; tamu tidak menulis
   database. Migration 2026_10_18_000001 menambahkan kolom level3_checkpoint.
 - Uji browser lengkap: node tests/browser/level3-gameplay.mjs dengan server
@@ -536,8 +543,32 @@ Pembaruan penanda: START Level 3 di (7,18), FINISH di (34,18), sesuai gambar pen
 
 Tombol bidik **Lihat Tujuan** tersedia di kanan atas peta. Tombol memilih tujuan aktif, termasuk pompa Level 2 ketika air belum cukup, menggeser kamera secara halus ke tujuan, menampilkan label selama sorotan, menunggu sekitar dua detik, lalu kembali secara halus ke pemain. Sorotan otomatis menunggu sekitar 1,4 detik. Kontrol aksi dan gesture peta dikunci selama sorotan agar transisi tidak terputus.
 
+Pada Level 3, tombol **Lihat Tujuan** tetap tersedia dengan perilaku kamera yang
+sama seperti Level 2. Tombol **Cek Misi** dipisahkan dari kontrol kamera dan hanya
+muncul ketika pemain berdiri di titik interaksi aktif.
+
+Level 2 juga menyediakan tombol **Cek Misi** dengan aturan yang sama. Tombol
+muncul ketika pemain berada di pompa, api aktif, atau FINISH evaluasi, lalu
+membuka kembali arahan misi tanpa menggerakkan kamera.
+
+Ketika menara pengamatan Challenge 2 dicapai, kamera menyorot kebakaran kedua.
+Asap pengamatan memudar setelah kamera tiba, label api tampil selama sorotan,
+kemudian kamera kembali mengikuti pemain. Asap ini bersifat visual dan tidak
+menjadi collision. Label lokasi Level 3 mengikuti pola Level 2: hanya terlihat
+saat kamera menyorot target agar tidak menutupi jalur permainan.
+
 Kisi-kisi PyroPad: ChallengeStarterCode.js menyediakan kerangka dengan ... untuk challenge latihan Level 1–3. Kerangka muncul sekali per titik pengerjaan/submisi sesudah Run selesai; kode yang sedang diedit tidak ditimpa. Reset mengaktifkan kerangka kembali. Seluruh evaluasi tidak mendapat kerangka kode.
 
 Penyempurnaan arahan: checklist submisi diberi nomor, papan MISI dihapus (marker merah tetap ada), grid Level 3 memakai garis 1,5 px beropasitas 0,48. Arahan perjalanan hanya menjelaskan lokasi dan tujuan; instruksi serta kerangka kode muncul setelah tiba pada penanda pengerjaan. Potongan kode dialog memakai blok pre/code dengan textContent. Pengisian pompa hanya menganimasikan tambahan air, bukan seluruh isi akhir. Habitat terakhir berada di lahan cokelat pulau kiri atas: penanda (20,4), checkpoint (19,4).
 
 Level 1 terbaru: isi 3 unit di pompa. Di Pos 1 tambahkan 2 dengan `isi_air = isi_air + 2`. Di Pos 2 salin 5 unit melalui `air_pos = isi_air`, lalu ubah `isi_air = 0` dalam satu Run. Nilai akhir hanya mengatur kualitas lencana; seluruh challenge dan evaluasi yang selesai membuka level berikutnya.
+
+## Alat Bantu Posisi Objek Level 3
+
+Saat `APP_DEBUG=true`, Level 3 menampilkan alat bantu posisi objek. Tahan Shift
+dan seret api atau bekantan dengan tombol kiri mouse untuk melihat koordinat dunia
+Phaser yang sudah dibulatkan. Tombol **Salin koordinat** menyalin nilai `x` dan `y`
+untuk dipindahkan secara manual ke `Level3Map.js`.
+
+Perubahan posisi pada layar hanya sementara dan hilang setelah halaman dimuat
+ulang. Alat ini tidak dirender pada level lain atau ketika mode debug dimatikan.
