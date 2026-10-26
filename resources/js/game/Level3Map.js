@@ -1,9 +1,9 @@
+import { addWalkableRectangle, isTileInSet, STANDARD_MAP_SIZE } from './MapGrid.js';
+
 // Grid 40 px mengikuti daratan dan jembatan map Level 3 (1600 x 1200).
 const walkableTiles = new Set();
 function road(column, row, endColumn, endRow) {
-    for (let x = column; x <= endColumn; x += 1) {
-        for (let y = row; y <= endRow; y += 1) walkableTiles.add(`${x},${y}`);
-    }
+    addWalkableRectangle(walkableTiles, column, row, endColumn, endRow);
 }
 
 // Jalur masuk mengikuti jalan tanah bawah, bukan pagar di atasnya.
@@ -28,7 +28,7 @@ road(23, 18, 23, 24);
 walkableTiles.add('22,25');
 
 export const level3Map = {
-    width: 1600, height: 1200, tileSize: 40, columns: 40, rows: 30,
+    ...STANDARD_MAP_SIZE,
     start: { column: 7, row: 18, direction: 'east' },
     evaluationStart: { column: 19, row: 5, direction: 'east' },
     // Level 3 memakai satu pompa di persimpangan tengah. Pompa dekat pos evakuasi dihapus.
@@ -57,13 +57,10 @@ export const level3Map = {
 };
 
 export function isLevel3Walkable(column, row) {
-    return walkableTiles.has(`${column},${row}`);
+    return isTileInSet(walkableTiles, column, row);
 }
 
-export function level3TileToWorld(column, row) {
-    return { x: column * 40 + 20, y: row * 40 + 20 };
-}
-
-export function level3WorldToTile(x, y) {
-    return { column: Math.floor(x / level3Map.tileSize), row: Math.floor(y / level3Map.tileSize) };
-}
+export {
+    tileToWorld as level3TileToWorld,
+    worldToTile as level3WorldToTile,
+} from './MapGrid.js';

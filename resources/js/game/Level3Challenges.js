@@ -32,7 +32,7 @@ const challenges = {
         example: 'if api_padam:\n    selamatkan_bekantan()\nelse:\n    bawah(1)',
         lesson: 'Jika kondisi benar (True), kode di dalam if dijalankan. Jika kondisi salah (False), kode di dalam else dijalankan. Indentasi menandai isi blok. Kondisi api_padam berasal dari game. Gunakan atas, bawah, kanan, dan kiri sesuai arah pada peta.',
         effect: 'Setelah api padam, bekantan mengikuti pemain. Hitungan selamat bertambah ketika tiba di pos.',
-        hints: ['Perhatikan penanda merah dan tujuan submisi. Kondisi pada HUD berasal dari dunia game.', 'Bandingkan keadaan aman dan berbahaya. Gunakan if serta else agar keduanya tertangani.', 'Susun if kondisi: lalu tindakan berindentasi; sejajarkan else: dengan if. Gunakan kamus untuk memilih tindakan.'],
+        hints: ['Perhatikan penanda merah dan tujuan submisi. Kondisi pada HUD berasal dari dunia game.', 'Bandingkan keadaan aman dan berbahaya. Gunakan if serta else agar keduanya tertangani.', 'Susun if kondisi: lalu tindakan berindentasi. Sejajarkan else: dengan if. Gunakan kamus untuk memilih tindakan.'],
     },
     2: {
         title: 'Challenge 2 - Krisis Air dan Evakuasi Kedua', texture: 'fireC3', requiredWater: 3,
@@ -42,12 +42,12 @@ const challenges = {
             step('Membandingkan isi_air dan kebutuhan_air', 'Datangi api kedua. isi_air menyimpan air di tangki, sedangkan kebutuhan_air menyimpan jumlah semprotan yang diperlukan. Gunakan >= untuk memeriksa apakah persediaan cukup.', map.fires[2].action, 'water', ['water', 'fire'], ['Tanda >= berarti lebih besar atau sama dengan.', 'Gunakan range(kebutuhan_air) di dalam blok if.']),
             step('Mengisi ulang tangki', 'Kembali ke pompa persimpangan tengah. Setelah tiba, isi ulang tangki hingga 5 unit melalui PyroPad.', map.evaluationPump.action, null, ['water'], ['PyroPad dibiarkan kosong. Ketik sendiri kode untuk mengisi tangki hingga 5 unit air.']),
             step('Memadamkan dengan variabel kebutuhan_air', 'Kembali ke api kedua. Bandingkan isi_air >= kebutuhan_air, lalu gunakan kebutuhan_air sebagai jumlah perulangan semprot(). Api membutuhkan 3 semprotan.', map.fires[2].action, 'water', ['water', 'fire'], ['Periksa air terlebih dahulu, lalu jalankan satu semprot() di dalam for.', 'Jumlah perulangan dibaca dari kebutuhan_air.']),
-            step('Memeriksa hewan_terjebak dan api_padam', 'Periksa hewan_terjebak terlebih dahulu. Jika benar, kode di dalam if memeriksa api_padam. Selamatkan hanya ketika kedua pemeriksaan benar; jika hewan_terjebak salah, kode lanjut_patroli() di dalam else dijalankan.', map.fires[2].action, 'nested', ['fire', 'animal'], ['Mulai dengan if hewan_terjebak:, lalu periksa api_padam di dalamnya.', 'Gunakan lanjut_patroli() ketika pemeriksaan hewan_terjebak salah.']),
+            step('Memeriksa hewan_terjebak dan api_padam', 'Periksa hewan_terjebak terlebih dahulu. Jika benar, kode di dalam if memeriksa api_padam. Selamatkan hanya ketika kedua pemeriksaan benar. Jika hewan_terjebak salah, kode lanjut_patroli() di dalam else dijalankan.', map.fires[2].action, 'nested', ['fire', 'animal'], ['Mulai dengan if hewan_terjebak:, lalu periksa api_padam di dalamnya.', 'Gunakan lanjut_patroli() ketika pemeriksaan hewan_terjebak salah.']),
             step('Mengantar bekantan kedua', 'Antar bekantan kedua ke Pos Evakuasi. Dua bekantan harus tercatat selamat sebelum operasi utara.', map.post, null, ['animal'], ['Bawa bekantan yang mengikuti pemain kembali ke Pos Evakuasi.']),
         ],
         example: 'if isi_air >= kebutuhan_air:\n    for i in range(kebutuhan_air):\n        semprot()\nelse:\n    bawah(1)',
         lesson: '>= berarti lebih besar atau sama dengan. Air yang tepat sama dengan kebutuhan juga cukup. if dapat berada di dalam if lain: periksa hewan terlebih dahulu, lalu keadaan api. Nilai hewan_terjebak, api_padam, dan kebutuhan_air disediakan game.',
-        effect: 'Air kurang membuat pemain turun ke petak aman. Air cukup dapat memadamkan api; penyelamatan menunggu kondisi aman.',
+        effect: 'Air kurang membuat pemain turun ke petak aman. Air cukup dapat memadamkan api. Penyelamatan menunggu kondisi aman.',
         hints: ['Periksa isi_air dan kebutuhan_air sebelum memutuskan tindakan.', 'Air yang sama banyak dengan kebutuhan harus diterima. Pisahkan pemeriksaan hewan dari pemeriksaan api.', 'Gunakan if isi_air >= kebutuhan_air: dengan for di dalamnya. Untuk satwa, tempatkan if api_padam: di dalam if hewan_terjebak:.'],
     },
     3: {

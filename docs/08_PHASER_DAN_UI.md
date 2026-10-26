@@ -111,6 +111,15 @@ kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuk
   mengaktifkan kembali kamera mengikuti pemain, dengan zoom pilihan pengguna.
 - Awan bergerak di atas map dengan bayangan yang tampak di tanah. Awan digambar
   di belakang karakter serta penanda misi agar tidak menutupinya.
+- Level 1–3 memakai `MapGrid.js` untuk membentuk petak jalan dan mengubah
+  koordinat grid/dunia. Layer gambar peta yang memiliki pola Phaser sama dibuat
+  melalui `MapImageLayer.js`, lalu setiap level tetap menentukan tekstur dan depth-nya.
+- `GameSceneBase.js` menangani registrasi frame, animasi pemadam, gerakan satu
+  petak, posisi dan bayangan pemain, teleport debug, serta konfigurasi kamera
+  yang sama untuk ketiga level. `MapCameraControls.js` menjadi sumber nilai zoom
+  dan follow kamera. Scene level hanya menyimpan aturan misi yang berbeda.
+- Kabut jalur dan asap observasi Level 3 memakai pembuat sprite bergerak bersama
+  di `DriftingEffect.js`; masing-masing efek tetap memiliki layout dan teksturnya sendiri.
 - Map Level 1 memakai `level1-map.webp` berukuran 1600 × 1200 di browser.
   Grid mengikuti jalan baru; FINISH berada 15 petak ke kanan dari Pos 2.
 - Pompa Level 1 berada di `(7,24)`, menghadap kanan di samping penanda biru `(6,24)`.
@@ -234,6 +243,8 @@ kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuk
 - Dialog percabangan menjelaskan akibat terlebih dahulu dengan pola **jika benar,
   kode di dalam if dijalankan** dan **jika salah, kode di dalam else dijalankan**.
   Istilah Python `True` dan `False` tetap ditampilkan dalam tanda kurung.
+- Teks dialog, tutorial, feedback, dan bantuan pemain pada Level 1–3 tidak memakai
+  tanda titik koma. Kalimat dipisahkan dengan titik atau koma agar lebih mudah dibaca.
 - Checklist submisi ditampilkan satu kolom sesuai urutan pengerjaan.
 - Checklist target pada seluruh level ditampilkan satu kolom dari atas ke bawah
   agar urutan misi berikutnya terbaca berurutan, bukan menyamping ke kanan.

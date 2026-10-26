@@ -1,9 +1,9 @@
+import { addWalkableRectangle, isTileInSet, STANDARD_MAP_SIZE } from './MapGrid.js';
+
 // Petak 40 piksel mengikuti pusat jalan pada level2-map.webp (1600 x 1200).
 const walkableTiles = new Set();
 function road(column, row, endColumn, endRow) {
-    for (let x = column; x <= endColumn; x += 1) {
-        for (let y = row; y <= endRow; y += 1) walkableTiles.add(`${x},${y}`);
-    }
+    addWalkableRectangle(walkableTiles, column, row, endColumn, endRow);
 }
 
 road(0, 5, 17, 5);
@@ -21,7 +21,7 @@ road(24, 25, 26, 25);
 road(24, 25, 24, 29);
 
 export const level2Map = {
-    width: 1600, height: 1200, tileSize: 40, columns: 40, rows: 30,
+    ...STANDARD_MAP_SIZE,
     start: { column: 0, row: 5, direction: 'east' },
     evaluationStart: { column: 38, row: 20, direction: 'south' },
     pump: { x: 740, y: 240, action: { column: 17, row: 5 }, direction: 'right', capacity: 6 },
@@ -57,13 +57,10 @@ export function getMapGridStyle(sceneKey = 'Level2Scene') {
 }
 
 export function isLevel2Walkable(column, row) {
-    return walkableTiles.has(`${column},${row}`);
+    return isTileInSet(walkableTiles, column, row);
 }
 
-export function level2TileToWorld(column, row) {
-    return { x: column * 40 + 20, y: row * 40 + 20 };
-}
-
-export function level2WorldToTile(x, y) {
-    return { column: Math.floor(x / 40), row: Math.floor(y / 40) };
-}
+export {
+    tileToWorld as level2TileToWorld,
+    worldToTile as level2WorldToTile,
+} from './MapGrid.js';

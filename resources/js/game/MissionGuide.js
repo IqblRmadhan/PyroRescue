@@ -103,14 +103,14 @@ const challengeBridges = {
     1: {
         1: bridge(
             'Tambahkan Persediaan',
-            'Tangki menyimpan 3 unit dalam isi_air. Di Pos 1, tulis isi_air += 2. Python membaca 3, menghitung 3 + 2 = 5, lalu menyimpan 5 kembali. Ini setara dengan isi_air = isi_air + 2; variabel harus berisi nilai sebelum memakai +=.',
+            'Tangki menyimpan 3 unit dalam isi_air. Di Pos 1, tulis isi_air += 2. Python membaca 3, menghitung 3 + 2 = 5, lalu menyimpan 5 kembali. Ini setara dengan isi_air = isi_air + 2. Variabel harus berisi nilai sebelum memakai +=.',
             'Menyimpan 3 unit air ke variabel isi_air.',
             'Bagaimana menambah 2 unit tanpa melupakan nilai lama?',
             'Baca isi_air, tambah 2, lalu simpan hasilnya ke isi_air.',
         ),
         2: bridge(
             'Gunakan Nilai yang Sudah Ada',
-            'Hasil penjumlahan 5 tersimpan dalam isi_air. Di Pos 2, air_pos = isi_air menyalin nilai itu; isi_air tetap 5 karena penyalinan tidak menghapus sumber. Lalu isi_air = 0 mengubah isi tangki. Jalankan kedua baris berurutan.',
+            'Hasil penjumlahan 5 tersimpan dalam isi_air. Di Pos 2, air_pos = isi_air menyalin nilai itu. isi_air tetap 5 karena penyalinan tidak menghapus sumber. Lalu isi_air = 0 mengubah isi tangki. Jalankan kedua baris berurutan.',
             'Menambah isi_air dari 3 menjadi 5.',
             'Bagaimana Pos 2 menerima 5 unit sambil mengosongkan tangki?',
             'Salin ke air_pos, kemudian ubah isi_air menjadi 0.',
@@ -145,14 +145,14 @@ export function getGuideInstruction({ levelNumber, challengeNumber, state = {} }
                 : 'Pergi ke pompa air di tepi sungai. Gunakan perintah gerak untuk mencapai penandanya.';
         }
         if (challengeNumber === 2) {
-            if (state.water === 5) return 'Penjumlahan selesai. isi_air sekarang 5; lanjutkan pengiriman ke Pos 2.';
+            if (state.water === 5) return 'Penjumlahan selesai. isi_air sekarang 5. Lanjutkan pengiriman ke Pos 2.';
             return state.atPost1
                 ? 'Kamu sudah berada di Pos 1. Nilai lama dalam isi_air dapat dihitung lalu disimpan kembali. Misi: gunakan isi_air += 2 agar tangki menjadi 5 unit. Bentuk ini setara dengan isi_air = isi_air + 2.'
                 : 'Pergi ke Pos 1 sambil membawa 3 unit air dari pompa. Di sana kamu akan menambah 2 unit.';
         }
         if (state.hasDeliveredWater) return 'Air diterima Pos 2, tangki kosong. Lanjutkan evaluasi dengan menuju FINISH.';
         return state.atPost2
-            ? 'Kamu sudah berada di Pos 2. Misi: salin air_pos = isi_air lalu isi_air = 0; atau tulis air_pos = 0, air_pos += isi_air, lalu isi_air = 0. Jalankan satu urutan lengkap.'
+            ? 'Kamu sudah berada di Pos 2. Misi: salin air_pos = isi_air lalu isi_air = 0. Pilihan lainnya adalah menulis air_pos = 0, air_pos += isi_air, lalu isi_air = 0. Jalankan satu urutan lengkap.'
             : 'Pergi ke Pos 2. Bawa 5 unit air untuk diserahkan kepada penjaga pos.';
     }
 
@@ -212,7 +212,7 @@ export function getGuidePresentation({ levelNumber, challengeNumber, state = {} 
 export function canOpenMissionCheck(levelNumber, state = {}) {
     if (levelNumber === 3) return Boolean(state.atObjective);
     if (levelNumber === 2) return Boolean(state.atPump || state.atFire || state.atFinish);
-    return false;
+    return Boolean(state.atPump || state.atPost1 || state.atPost2 || state.atFinish);
 }
 
 // commands hanya memuat aksi yang dilaporkan selesai oleh scene.
@@ -249,14 +249,14 @@ export function explainExecutedCommands({ levelNumber, challengeNumber, commands
                 messages.push(`Pemeriksaan ${command.condition} menghasilkan ${command.result ? 'benar (True)' : 'salah (False)'}: ${meaning}. Karena itu, kode di dalam blok ${selectedBlock} dijalankan.`);
             }
         } else if (command.type === 'rescue') {
-            messages.push('Kondisi aman. Bekantan mengikuti saya; saya harus mengantarnya ke pos sebelum dihitung selamat.');
+            messages.push('Kondisi aman. Bekantan mengikuti saya. Saya harus mengantarnya ke pos sebelum dihitung selamat.');
         } else if (command.type === 'patrol') {
             messages.push('Satwa tidak terjebak. Saya melanjutkan patroli.');
         } else if (command.type === 'conditional') {
             const branch = command.fireOut ? 'if' : command.whenFalse === null ? 'tidak ada blok' : 'else';
-            messages.push(`Pemeriksaan api_padam menghasilkan ${command.fireOut ? 'benar (True)' : 'salah (False)'}, sehingga kode di dalam ${branch} dijalankan. Status bekantan sekarang "${command.status}". if memeriksa kondisi; assignment di dalam blok menyimpan status.`);
+            messages.push(`Pemeriksaan api_padam menghasilkan ${command.fireOut ? 'benar (True)' : 'salah (False)'}, sehingga kode di dalam ${branch} dijalankan. Status bekantan sekarang "${command.status}". if memeriksa kondisi. Assignment di dalam blok menyimpan status.`);
         } else if (command.type === 'transferWater') {
-            messages.push(`air_pos = isi_air menyalin nilai ${water} ke air_pos. isi_air masih ${water}; assignment Python tidak menghapus variabel asal.`);
+            messages.push(`air_pos = isi_air menyalin nilai ${water} ke air_pos. isi_air masih ${water}. Assignment Python tidak menghapus variabel asal.`);
         } else if (command.type === 'initializePostWater') {
             messages.push('air_pos = 0 membuat nilai awal pada catatan Pos 2. Sekarang air_pos dapat ditambah memakai +=.');
         } else if (command.type === 'addPostWater') {
@@ -279,7 +279,7 @@ export function explainExecutedCommands({ levelNumber, challengeNumber, commands
             if (/range\s*\(\s*jumlah_semprot\s*\)/.test(source)) {
                 concept = 'Variabel jumlah_semprot menyimpan banyaknya pengulangan. range(jumlah_semprot) membaca nilai itu, dan for mengulang blok semprot() sebanyak nilai tersebut.';
             } else if (/^\s*for\s+/m.test(source)) {
-                concept = 'for mengulang blok di bawahnya. range(angka) menentukan banyaknya pengulangan; tiap semprot() dalam blok dijalankan pada setiap pengulangan.';
+                concept = 'for mengulang blok di bawahnya. range(angka) menentukan banyaknya pengulangan. Tiap semprot() dalam blok dijalankan pada setiap pengulangan.';
             }
             const result = levelNumber === 2
                 ? `${concept} Setelah kode dijalankan, ${count} semprotan berhasil. Air di dalam tangki berkurang otomatis dari ${water} menjadi ${water - count}.`

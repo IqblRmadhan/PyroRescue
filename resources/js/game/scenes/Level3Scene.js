@@ -37,6 +37,7 @@ export default class Level3Scene extends Level2Scene {
             assets: level3Assets, mapImage: level3MapImage,
             mapForegroundImage: level3MapForegroundImage,
             mapShadowImage: level3MapShadowImage, isWalkable: isLevel3Walkable,
+            tileToWorld: level3TileToWorld,
             worldToTile: level3WorldToTile, debugIsWalkable: isLevel3Walkable,
         });
         this.mission = new Level3Mission();
@@ -93,17 +94,14 @@ export default class Level3Scene extends Level2Scene {
         this.tweens.killTweensOf(this.player);
         const target = this.activeStep?.target;
         const reachedObjective = target?.column === column && target?.row === row;
-        const position = level3TileToWorld(column, row);
-        this.playerColumn = column;
-        this.playerRow = row;
+        const position = this.positionPlayer(column, row);
         this.mission.column = column;
         this.mission.row = row;
-        this.player.setPosition(position.x, position.y);
         this.setPlayerIdle(this.direction ?? 'east');
         this.checkArrival();
         this.updateFires();
         this.publishState();
-        this.cameras.main.startFollow(this.player, true, 0.09, 0.09).centerOn(position.x, position.y);
+        this.followPlayer(position);
         return { reachedObjective };
     }
 
@@ -387,7 +385,7 @@ export default class Level3Scene extends Level2Scene {
             if (!behavior.valid) return this.commandError(behavior.message);
             if (stage.behavior === 'water' && !features.hasLoop) return this.commandError('Gunakan for untuk mengulang semprotan di dalam pemeriksaan air.');
         }
-        this.cameras.main.startFollow(this.player, true, 0.09, 0.09);
+        this.followPlayer();
         const world = { ...m.world, sisa_api: m.requiredWater - m.sprays[m.fireNumber] };
         const startStep = m.step;
         try {
@@ -482,11 +480,9 @@ export default class Level3Scene extends Level2Scene {
         this.playerRow = m.row;
         this.pump.stop().setFrame('idle');
         this.evaluationPump.stop().setFrame('idle');
-        const position = level3TileToWorld(m.column, m.row);
-        this.player.setPosition(position.x, position.y);
-        this.syncPlayerShadow();
+        const position = this.positionPlayer(m.column, m.row);
         this.setChallenge(challengeNumber);
-        this.cameras.main.startFollow(this.player, true, 0.09, 0.09).centerOn(position.x, position.y);
+        this.followPlayer(position);
         await this.playPlayerAnimation('spawn');
         this.setPlayerIdle(this.isAt(this.map.start) ? this.map.start.direction : 'north');
     }

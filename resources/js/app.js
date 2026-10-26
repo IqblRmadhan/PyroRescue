@@ -54,6 +54,10 @@ if (isGamePage) {
     let gameReady = false;
     let resolveGameReady;
     const gameReadyPromise = new Promise((resolve) => { resolveGameReady = resolve; });
+    const waitForGameReady = () => Promise.race([
+        gameReadyPromise,
+        new Promise((resolve) => window.setTimeout(resolve, 15000)),
+    ]);
     const beginGameEntry = (gamePage) => {
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
             || document.documentElement.classList.contains('pref-reduced-motion');
@@ -100,18 +104,23 @@ if (isGamePage) {
     const storyElement = document.getElementById('level-story');
 
     if (storyElement) {
-        Promise.all([import('./game/StoryIntro.js'), waitForStoryImages(storyElement)])
-            .then(([{ default: StoryIntro }]) => {
+        import('./game/StoryIntro.js')
+            .then(({ default: StoryIntro }) => {
                 storyElement.classList.add('story-entering');
                 pageLoader.hide();
                 storyElement.removeAttribute('inert');
                 new StoryIntro(storyElement, {
                     beforeComplete: () => {
-                        startGame({ showLoader: false });
-                        return gameReady ? undefined : gameReadyPromise;
+                        if (gameReady) return undefined;
+                        startGame({ showLoader: true });
+                        return waitForGameReady().finally(() => pageLoader.hide());
                     },
                     onComplete: () => beginGameEntry(document.getElementById('prototype-page')),
                 });
+                // Gambar Story dan Phaser boleh dimuat di belakang layar. Kontrol Story
+                // tidak perlu menunggu seluruh aset selesai agar tetap langsung responsif.
+                void waitForStoryImages(storyElement);
+                startGame({ showLoader: false });
             }).catch(error => {
                 console.error('Cerita pembuka tidak dapat dimuat.', error);
                 pageLoader.hide();

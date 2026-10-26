@@ -195,14 +195,12 @@
                         <img class="mission-focus-icon control-pixel-icon" src="{{ asset('assets/ui/control-objective-pixel.png') }}" alt="" width="36" height="36" aria-hidden="true">
                         <span class="hint-button__label">Lihat Tujuan</span>
                     </button>
-                    @if($isLevel2 || $isLevel3)
                     <button id="mission-check" class="hint-button hint-button--mission-check" type="button"
                             aria-label="Buka penjelasan misi saat ini" aria-disabled="true"
                             title="Datangi titik misi terlebih dahulu" disabled>
                         <img class="hint-button__icon control-pixel-icon" src="{{ asset('assets/ui/control-mission-pixel.png') }}" alt="" width="36" height="36" aria-hidden="true">
                         <span class="hint-button__label">Cek Misi</span>
                     </button>
-                    @endif
                     <div id="game-hint" class="game-hint">
                         <button id="hint" class="hint-button hint-button--help" type="button" aria-label="Buka hint" aria-expanded="false" aria-controls="hint-text">
                             <img class="hint-button__icon control-pixel-icon" src="{{ asset('assets/ui/control-hint-pixel.png') }}" alt="" width="36" height="36" aria-hidden="true">
@@ -389,7 +387,7 @@
                     <code id="lesson-code" class="lesson-code"></code>
                     <p id="lesson-explanation"></p>
                     <p id="lesson-effect" class="lesson-effect"></p>
-                    <p class="learning-note">@if($isLevel3) <code>True</code> dan <code>False</code> ditulis tanpa tanda petik. Header <code>if</code> dan <code>else</code> diakhiri <code>:</code>; bloknya menjorok dengan indentasi konsisten. Bandingkan <code>isi_air &gt;= kebutuhan_air</code> untuk memeriksa kecukupan air. Gunakan percabangan bersarang untuk memeriksa satwa, api, dan jalur sebelum <code>selamatkan_bekantan()</code>. Kondisi <code>api_padam</code>, <code>jalur_aman</code>, <code>hewan_terjebak</code>, dan <code>kebutuhan_air</code> disediakan game; kamu tidak dapat mengubahnya lewat assignment. @elseif($isLevel2) Tanda <code>=</code> menyimpan nilai air; berkurangnya air saat <code>semprot()</code> adalah aturan game. Akhiri header <code>for</code> dengan <code>:</code> dan beri empat spasi sebelum <code>semprot()</code>. @else Tanda <code>=</code> mengganti nilai; <code>+=</code> menambah ke nilai yang sudah ada. Jangan gunakan <code>+=</code> sebelum variabel memiliki nilai. Python juga punya <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>//=</code>, dan <code>%=</code>. PyroPad Level 1 menerima <code>isi_air += 2</code> di Pos 1 serta <code>air_pos += isi_air</code> setelah <code>air_pos = 0</code> di Pos 2. Di FINISH, gunakan perintah gerak karena penyerahan air sudah dilakukan. @endif</p>
+                    <p class="learning-note">@if($isLevel3) <code>True</code> dan <code>False</code> ditulis tanpa tanda petik. Header <code>if</code> dan <code>else</code> diakhiri <code>:</code>. Bloknya menjorok dengan indentasi konsisten. Bandingkan <code>isi_air &gt;= kebutuhan_air</code> untuk memeriksa kecukupan air. Gunakan percabangan bersarang untuk memeriksa satwa, api, dan jalur sebelum <code>selamatkan_bekantan()</code>. Kondisi <code>api_padam</code>, <code>jalur_aman</code>, <code>hewan_terjebak</code>, dan <code>kebutuhan_air</code> disediakan game. Kamu tidak dapat mengubahnya lewat assignment. @elseif($isLevel2) Tanda <code>=</code> menyimpan nilai air. Berkurangnya air saat <code>semprot()</code> adalah aturan game. Akhiri header <code>for</code> dengan <code>:</code> dan beri empat spasi sebelum <code>semprot()</code>. @else Tanda <code>=</code> mengganti nilai. <code>+=</code> menambah ke nilai yang sudah ada. Jangan gunakan <code>+=</code> sebelum variabel memiliki nilai. Python juga punya <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>//=</code>, dan <code>%=</code>. PyroPad Level 1 menerima <code>isi_air += 2</code> di Pos 1 serta <code>air_pos += isi_air</code> setelah <code>air_pos = 0</code> di Pos 2. Di FINISH, gunakan perintah gerak karena penyerahan air sudah dilakukan. @endif</p>
                 </section>
 
                 <section class="command-reference learning-card" aria-labelledby="command-reference-title">

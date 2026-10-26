@@ -1,3 +1,5 @@
+import { createDriftingEffectSprites } from './DriftingEffect.js';
+
 export const level3ObservationSmokeTextureKey = 'level3-observation-smoke';
 
 // Asap berkumpul di sekitar kebakaran kedua. Bentuknya lebih rapat daripada
@@ -38,23 +40,11 @@ function createSmokeTexture(scene) {
 
 export function createLevel3ObservationSmoke(scene) {
     createSmokeTexture(scene);
-    const sprites = level3ObservationSmokeLayout.map((puff, index) => {
-        const sprite = scene.add.image(puff.x, puff.y, level3ObservationSmokeTextureKey)
-            .setScale(puff.scaleX, puff.scaleY)
-            .setTint(puff.tint)
-            .setAlpha(puff.alpha)
-            .setFlipX(index % 2 === 1);
-        scene.tweens.add({
-            targets: sprite,
-            x: puff.x + puff.driftX,
-            y: puff.y + puff.driftY,
-            duration: puff.duration,
-            ease: 'Sine.inOut',
-            yoyo: true,
-            repeat: -1,
-        });
-        return sprite;
-    });
+    const sprites = createDriftingEffectSprites(
+        scene,
+        level3ObservationSmokeLayout,
+        level3ObservationSmokeTextureKey,
+    );
 
     return scene.add.container(0, 0, sprites).setDepth(11).setVisible(false);
 }

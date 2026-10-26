@@ -1,3 +1,6 @@
+export const MAP_CAMERA_ZOOM = 1.15;
+export const MAP_CAMERA_FOLLOW_LERP = 0.09;
+
 // Zoom terjauh masih menutup seluruh bidang canvas, dengan sedikit detail map tersisa.
 export function getMinimumMapZoom(viewWidth, viewHeight, mapWidth, mapHeight) {
     return Math.max(0.82, viewWidth / mapWidth, viewHeight / mapHeight);
@@ -6,6 +9,24 @@ export function getMinimumMapZoom(viewWidth, viewHeight, mapWidth, mapHeight) {
 export function isMapPanGesture(event = {}) {
     return event.button === 0 && event.isPrimary
         && !event.ctrlKey && !event.metaKey;
+}
+
+export function followMapPlayer(scene, position = null) {
+    const camera = scene.cameras.main;
+    camera.startFollow(scene.player, true, MAP_CAMERA_FOLLOW_LERP, MAP_CAMERA_FOLLOW_LERP);
+    if (position) camera.centerOn(position.x, position.y);
+    return camera;
+}
+
+export function configureMapCamera(scene, map, zoom = MAP_CAMERA_ZOOM) {
+    const camera = scene.cameras.main;
+    camera.setBounds(0, 0, map.width, map.height);
+    camera.setZoom(zoom);
+    camera.setRoundPixels(true);
+    followMapPlayer(scene);
+    camera.centerOn(scene.player.x, scene.player.y);
+    enableMapCameraControls(scene, map);
+    return camera;
 }
 
 // Gesture hanya ditangani di canvas agar scroll pada editor tetap normal.

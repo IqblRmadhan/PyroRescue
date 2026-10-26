@@ -4,9 +4,9 @@ import { getChallengeStarterCode } from './ChallengeStarterCode.js';
 const travel = {
     1: [
         'Operasi dimulai dari jalur barat. Misi: ikuti jembatan menuju pondok tengah-kiri dan laporkan kedatanganmu di Pos Evakuasi.',
-        'Kamu sudah tiba di Pos Evakuasi. Pos ini adalah tempat aman untuk mengantar setiap bekantan yang berhasil diselamatkan agar evakuasinya tercatat. Nanti, setelah menemukan bekantan yang perlu dievakuasi, bawa mereka kembali ke pos ini. Persediaan air belum siap. Misi: pergi ke titik biru pompa; di sana kamu akan mengisi variabel isi_air.',
+        'Kamu sudah tiba di Pos Evakuasi. Pos ini adalah tempat aman untuk mengantar setiap bekantan yang berhasil diselamatkan agar evakuasinya tercatat. Nanti, setelah menemukan bekantan yang perlu dievakuasi, bawa mereka kembali ke pos ini. Persediaan air belum siap. Misi: pergi ke titik biru pompa. Di sana kamu akan mengisi variabel isi_air.',
         'Jalur utama tertutup kabut. Misi: pergi ke persimpangan untuk membaca kondisi pada variabel jalur_aman.',
-        'Jalur alternatif berhasil dilewati. Misi: pergi ke api pertama; pemadaman akan memakai perulangan dengan variabel i.',
+        'Jalur alternatif berhasil dilewati. Misi: pergi ke api pertama. Pemadaman akan memakai perulangan dengan variabel i.',
         'Api sudah ditangani. Misi: dekati bekantan pertama dan baca variabel api_padam sebelum menolongnya.',
         'Bekantan pertama sudah mengikuti kamu. Misi: antar ia kembali ke Pos Evakuasi agar penyelamatannya tercatat.',
     ],
@@ -117,7 +117,7 @@ function getEvaluationGuidance(state) {
     }
 
     const messages = [
-        'Operasi terakhir dimulai. Berangkat dari checkpoint menuju habitat; di sana kamu akan menggabungkan jalur_aman, hewan_terjebak, api_padam, isi_air, dan kebutuhan_air dalam satu program.',
+        'Operasi terakhir dimulai. Berangkat dari checkpoint menuju habitat. Di sana kamu akan menggabungkan jalur_aman, hewan_terjebak, api_padam, isi_air, dan kebutuhan_air dalam satu program.',
         mission.instruction,
         'Bekantan ketiga sudah mengikuti kamu. Misi: bawa bekantan kembali melalui jembatan menuju Pos Evakuasi agar penyelamatannya tercatat.',
         'Seluruh api dan bekantan sudah ditangani. Misi: ikuti jembatan utama ke kanan sampai petak FINISH untuk menutup operasi.',
@@ -149,7 +149,7 @@ export function getLevel3Guidance(challenge, state = {}) {
             routeHorizontal: 'Kamu sudah di jalan mendatar. Variabel jalur_aman menyimpan hasil pemeriksaan jalan. Misi: jika kondisinya benar (True), kode di dalam if dijalankan: kanan(2) menuju penanda. Jika kondisinya salah (False), kode di dalam else dijalankan: kiri(2) kembali ke tempat aman.',
             water: 'Kamu sudah di api kedua. Variabel isi_air menyimpan jumlah air di tangki, sedangkan kebutuhan_air menyimpan jumlah semprotan yang masih diperlukan. Operator >= berarti “lebih besar atau sama dengan”, sehingga jumlah yang tepat sama tetap dianggap cukup. Misi: jika perbandingannya benar (True), kode di dalam if menjalankan pemadaman. Jika salah (False), kode di dalam else menjalankan bawah(1) menuju petak aman.',
             rescue: 'Kamu sudah dekat bekantan pertama. Variabel api_padam menyimpan hasil pemeriksaan api. Misi: jika kondisinya benar (True), api sudah padam dan kode selamatkan_bekantan() di dalam if dijalankan. Jika kondisinya salah (False), api masih berbahaya dan kode bawah(1) di dalam else dijalankan.',
-            nested: 'Kamu sudah dekat bekantan kedua. Periksa hewan_terjebak terlebih dahulu. Misi: jika benar (True), kode di dalam if melanjutkan pemeriksaan api_padam. Jika api_padam juga benar, jalankan selamatkan_bekantan(); jika salah, jalankan bawah(1). Jika hewan_terjebak salah (False), kode di dalam else menjalankan lanjut_patroli().',
+            nested: 'Kamu sudah dekat bekantan kedua. Periksa hewan_terjebak terlebih dahulu. Misi: jika benar (True), kode di dalam if melanjutkan pemeriksaan api_padam. Jika api_padam juga benar, jalankan selamatkan_bekantan(). Jika salah, jalankan bawah(1). Jika hewan_terjebak salah (False), kode di dalam else menjalankan lanjut_patroli().',
             habitat: 'Kamu sudah dekat bekantan ketiga. Periksa hewan_terjebak, jalur_aman, lalu api_padam secara berurutan. Misi: jika semua kondisi benar (True), kode selamatkan_bekantan() dijalankan. Jika jalur atau api salah (False), kode kiri(1) dijalankan. Jika hewan_terjebak salah, kode lanjut_patroli() dijalankan.',
         };
         message = instructions[mission.behavior] ?? 'Kamu sudah berada di api pertama. Api membutuhkan 2 semprotan, tetapi perintah yang sama tidak perlu ditulis dua kali. Variabel i menghitung setiap putaran yang dihasilkan range(2). Misi: gunakan for i in range(2), lalu jalankan semprot() satu kali di dalam blok perulangan.';

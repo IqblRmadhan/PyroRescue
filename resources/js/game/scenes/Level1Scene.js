@@ -1,9 +1,15 @@
 import Phaser from 'phaser';
 import { createLevel1Atmosphere } from '../Level1Atmosphere.js';
 import { enableDebugTeleport } from '../DebugTeleport.js';
-import { enableMapCameraControls } from '../MapCameraControls.js';
 import { addFinishTile, getChallengeMarkerStyle, getMarkerTexture, showChallengeMarker } from '../MapMarkers.js';
 import { addPostLabel, addPumpLabel, registerMissionLabel } from '../PumpLabel.js';
+import GameSceneBase, {
+    MARKER_FRAME_NAMES,
+    PLAYER_SCALE,
+    PUMP_DISPLAY_SIZE,
+    PUMP_FRAME_NAMES,
+    WATER_LAYER_ALPHA,
+} from './GameSceneBase.js';
 import {
     addLevel1MapShadow,
     firefighterAnimations,
@@ -22,16 +28,11 @@ import {
     worldToTile,
 } from '../Level1Map.js';
 
-const cameraZoom = 1.15;
-const waterLayerAlpha = 0.84;
-const playerScale = 0.245;
-const playerShadowOffsetY = 4;
 const npcPost1Scale = 0.37;
 const npcPost2Scale = 0.4;
-const pumpDisplaySize = 52;
 const pumpCyclePause = 100;
 
-export default class Level1Scene extends Phaser.Scene {
+export default class Level1Scene extends GameSceneBase {
     constructor({
         assetBaseUrl,
         onReady,
@@ -40,17 +41,24 @@ export default class Level1Scene extends Phaser.Scene {
         onAudio = () => {},
         onDebugTeleport = () => {},
     }) {
-        super('Level1Scene');
+        super('Level1Scene', {
+            map: level1Map,
+            isWalkable,
+            tileToWorld,
+            playerAnimationPrefix: 'player',
+            defaultDirection: 'north',
+        }, {
+            assetBaseUrl,
+            onReady,
+            onLoadError,
+            onStateChange,
+            onAudio,
+            onDebugTeleport,
+        });
         this.challengeNumber = 1;
         this.requiredWater = 3;
         this.postWater = 0;
         this.hasDeliveredWater = false;
-        this.assetBaseUrl = assetBaseUrl;
-        this.onReady = onReady;
-        this.onLoadError = onLoadError;
-        this.onStateChange = onStateChange;
-        this.onAudio = onAudio;
-        this.onDebugTeleport = onDebugTeleport;
     }
 
     preload() {
@@ -62,9 +70,7 @@ export default class Level1Scene extends Phaser.Scene {
             this.onLoadError();
         });
 
-        for (const [key, asset] of Object.entries(level1Assets)) {
-            this.load.image(key, `${this.assetBaseUrl}/${asset.file}`);
-        }
+        this.loadAssetImages(level1Assets);
 
         this.load.image('levelMap', `${this.assetBaseUrl}/${level1MapImage}`);
         this.load.image('levelMapShadow', `${this.assetBaseUrl}/${level1MapShadowImage}`);
@@ -75,19 +81,7 @@ export default class Level1Scene extends Phaser.Scene {
             return;
         }
 
-        for (const [key, asset] of Object.entries(level1Assets)) {
-            const texture = this.textures.get(key);
-
-            for (const [name, bounds] of Object.entries(asset.frames)) {
-                const frame = texture.add(name, 0, ...bounds);
-                const pivot = asset.pivots?.[name];
-
-                if (frame && pivot) {
-                    frame.customPivot = true;
-                    [frame.pivotX, frame.pivotY] = pivot;
-                }
-            }
-        }
+        this.registerAssetFrames(level1Assets);
 
         this.createAnimations();
         this.drawTerrain();
@@ -125,7 +119,7 @@ export default class Level1Scene extends Phaser.Scene {
             level1Map.height,
             'waterTerrain',
             'water',
-        ).setOrigin(0).setTileScale(0.45).setAlpha(waterLayerAlpha).setDepth(1);
+        ).setOrigin(0).setTileScale(0.45).setAlpha(WATER_LAYER_ALPHA).setDepth(1);
 
         if (this.textures.exists('levelMap')) {
             // Map baru sudah transparan pada sungai; air animasi terlihat di bawahnya.
@@ -173,23 +167,7 @@ export default class Level1Scene extends Phaser.Scene {
     }
 
     createAnimations() {
-        for (const [animation, definition] of Object.entries(firefighterAnimations)) {
-            const key = `player-${animation}`;
-            const isWalking = animation.startsWith('walk');
-            const isIdle = animation.startsWith('idle');
-
-            if (!this.anims.exists(key)) {
-                this.anims.create({
-                    key,
-                    frames: definition.frames.map((frame) => ({
-                        key: definition.texture,
-                        frame,
-                    })),
-                    frameRate: isWalking ? 9 : isIdle ? 6 : 12,
-                    repeat: isWalking || isIdle ? -1 : 0,
-                });
-            }
-        }
+        this.createPlayerAnimations(firefighterAnimations);
 
         for (const [animation, definition] of Object.entries(npcAnimations)) {
             const key = `npc-${animation}`;
@@ -207,35 +185,9 @@ export default class Level1Scene extends Phaser.Scene {
             }
         }
 
-        if (!this.anims.exists('pump-flow')) {
-            this.anims.create({
-                key: 'pump-flow',
-                frames: ['idle', 'start', 'stream', 'flow', 'slow', 'drop']
-                    .map((frame) => ({ key: 'waterPump', frame })),
-                frameRate: 10,
-                repeat: 0,
-            });
-        }
-
-        if (!this.anims.exists('action-marker-pulse')) {
-            this.anims.create({
-                key: 'action-marker-pulse',
-                frames: ['pulse1', 'pulse2', 'pulse3', 'pulse4', 'pulse5', 'pulse6']
-                    .map((frame) => ({ key: 'actionMarker', frame })),
-                frameRate: 8,
-                repeat: -1,
-            });
-        }
-
-        if (!this.anims.exists('water-pump-marker-pulse')) {
-            this.anims.create({
-                key: 'water-pump-marker-pulse',
-                frames: ['pulse1', 'pulse2', 'pulse3', 'pulse4', 'pulse5', 'pulse6']
-                    .map((frame) => ({ key: 'waterPumpAction', frame })),
-                frameRate: 8,
-                repeat: -1,
-            });
-        }
+        this.createTextureAnimation('pump-flow', 'waterPump', PUMP_FRAME_NAMES, 10, 0);
+        this.createTextureAnimation('action-marker-pulse', 'actionMarker', MARKER_FRAME_NAMES, 8);
+        this.createTextureAnimation('water-pump-marker-pulse', 'waterPumpAction', MARKER_FRAME_NAMES, 8);
     }
 
     drawGrid() {
@@ -275,7 +227,7 @@ export default class Level1Scene extends Phaser.Scene {
         }
         this.pump = this.add.sprite(pumpPosition.x, pumpPosition.y, 'waterPump', 'idle')
             .setOrigin(0.5, 0.9)
-            .setDisplaySize(pumpDisplaySize, pumpDisplaySize)
+            .setDisplaySize(PUMP_DISPLAY_SIZE, PUMP_DISPLAY_SIZE)
             .setFlipX(level1Map.pumpDirection !== 'left')
             .setDepth(7);
         this.pumpLabel = registerMissionLabel(
@@ -308,16 +260,7 @@ export default class Level1Scene extends Phaser.Scene {
             'idle-1',
         ).setOrigin(0.5, 0.9).setScale(npcPost2Scale).setDepth(9)
             .play('npc-post2-idle');
-        this.playerShadow = this.add.ellipse(
-            playerPosition.x,
-            playerPosition.y + playerShadowOffsetY,
-            24,
-            6,
-            0x172b1b,
-            0.24,
-        ).setDepth(9);
-        this.player = this.add.sprite(playerPosition.x, playerPosition.y, 'firefighterIdle', 'idle-north-1')
-            .setOrigin(0.5, 0.9).setScale(playerScale).setDepth(10);
+        this.createPlayerObjects(playerPosition, 'north', { shadowDepth: 9, playerDepth: 10 });
 
         this.post1Sign = registerMissionLabel(
             this,
@@ -341,16 +284,6 @@ export default class Level1Scene extends Phaser.Scene {
         );
         const finishPosition = tileToWorld(level1Map.finish.column, level1Map.finish.row);
         this.finishTile = addFinishTile(this, finishPosition.x, finishPosition.y).setAlpha(0.85);
-    }
-
-    configureCamera() {
-        const camera = this.cameras.main;
-        camera.setBounds(0, 0, level1Map.width, level1Map.height);
-        camera.setZoom(cameraZoom);
-        camera.setRoundPixels(true);
-        camera.startFollow(this.player, true, 0.09, 0.09);
-        camera.centerOn(this.player.x, this.player.y);
-        enableMapCameraControls(this, level1Map);
     }
 
     focusTutorialMarker(kind) {
@@ -388,8 +321,7 @@ export default class Level1Scene extends Phaser.Scene {
         this.clearTutorialMarkerRing();
         const camera = this.cameras.main;
         camera.panEffect.reset();
-        camera.startFollow(this.player, true, 0.09, 0.09);
-        camera.centerOn(this.player.x, this.player.y);
+        this.followPlayer({ x: this.player.x, y: this.player.y });
     }
 
     setWater(amount, { suppressTargetAudio = false } = {}) {
@@ -417,7 +349,7 @@ export default class Level1Scene extends Phaser.Scene {
 
     async runCommands(commands, onCommandComplete = () => {}) {
         this.cameras.main.panEffect.reset();
-        this.cameras.main.startFollow(this.player, true, 0.09, 0.09);
+        this.followPlayer();
         this.setPlayerIdle(this.direction);
 
         for (const command of commands) {
@@ -624,6 +556,21 @@ export default class Level1Scene extends Phaser.Scene {
         return { success: true };
     }
 
+    publishState(extraState = {}) {
+        this.onStateChange({
+            water: this.water ?? 0,
+            postWater: this.postWater ?? 0,
+            hasDeliveredWater: this.hasDeliveredWater,
+            requiredWater: this.requiredWater,
+            challengeNumber: this.challengeNumber,
+            atPump: isOnTile(this.playerColumn, this.playerRow, level1Map.waterAction),
+            atPost1: isOnTile(this.playerColumn, this.playerRow, level1Map.post1Action),
+            atPost2: isOnTile(this.playerColumn, this.playerRow, level1Map.post2Action),
+            atFinish: isOnTile(this.playerColumn, this.playerRow, level1Map.finish),
+            ...extraState,
+        });
+    }
+
     playPumpCycle() {
         return new Promise((resolve) => {
             this.pump.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
@@ -649,127 +596,11 @@ export default class Level1Scene extends Phaser.Scene {
         });
     }
 
-    async move(direction) {
-        const movement = {
-            north: [0, -1],
-            east: [1, 0],
-            south: [0, 1],
-            west: [-1, 0],
-        }[direction];
-        const targetColumn = this.playerColumn + movement[0];
-        const targetRow = this.playerRow + movement[1];
-
-        this.direction = direction;
-        this.player.play(`player-walk-${direction}`, true)
-            .setOrigin(0.5, 0.9)
-            .setScale(playerScale);
-
-        if (!isWalkable(targetColumn, targetRow)) {
-            this.onAudio('blocked');
-            this.setPlayerIdle(direction);
-            return false;
-        }
-
-        const targetPosition = tileToWorld(targetColumn, targetRow);
-        this.playerColumn = targetColumn;
-        this.playerRow = targetRow;
-        this.onAudio('step');
-
-        await new Promise((resolve) => {
-            this.tweens.add({
-                targets: this.player,
-                x: targetPosition.x,
-                y: targetPosition.y,
-                duration: 230,
-                ease: 'Linear',
-                onUpdate: () => this.syncPlayerShadow(),
-                onComplete: () => {
-                    this.setPlayerIdle(direction);
-                    resolve();
-                },
-            });
-        });
-        this.publishState();
-        return true;
-    }
-
-    publishState(extraState = {}) {
-        this.onStateChange({
-            water: this.water ?? 0,
-            postWater: this.postWater ?? 0,
-            hasDeliveredWater: this.hasDeliveredWater,
-            requiredWater: this.requiredWater,
-            challengeNumber: this.challengeNumber,
-            atPump: isOnTile(this.playerColumn, this.playerRow, level1Map.waterAction),
-            atPost1: isOnTile(this.playerColumn, this.playerRow, level1Map.post1Action),
-            atPost2: isOnTile(this.playerColumn, this.playerRow, level1Map.post2Action),
-            atFinish: isOnTile(this.playerColumn, this.playerRow, level1Map.finish),
-            ...extraState,
-        });
-    }
-
-    getDirectionTo(target) {
-        const horizontal = target.column < this.playerColumn
-            ? 'west'
-            : target.column > this.playerColumn ? 'east' : '';
-        const vertical = target.row < this.playerRow
-            ? 'north'
-            : target.row > this.playerRow ? 'south' : '';
-
-        if (vertical && horizontal) {
-            return `${vertical}-${horizontal}`;
-        }
-
-        return vertical || horizontal;
-    }
-
-    setPlayerIdle(direction) {
-        const walkDirection = direction.includes('-')
-            ? direction.split('-')[1]
-            : direction;
-        this.player
-            .play(`player-idle-${walkDirection}`, true)
-            .setOrigin(0.5, 0.9)
-            .setScale(playerScale);
-        this.syncPlayerShadow();
-    }
-
-    teleportForTesting(column, row) {
-        this.tweens.killTweensOf(this.player);
-        const position = tileToWorld(column, row);
-        this.playerColumn = column;
-        this.playerRow = row;
-        this.player.setPosition(position.x, position.y);
-        this.setPlayerIdle(this.direction ?? 'north');
-        this.publishState();
-        this.cameras.main.startFollow(this.player, true, 0.09, 0.09).centerOn(position.x, position.y);
-    }
-
-    syncPlayerShadow() {
-        this.playerShadow.setPosition(
-            this.player.x,
-            this.player.y + playerShadowOffsetY,
-        );
-    }
-
-    wait(duration) {
-        return new Promise((resolve) => this.time.delayedCall(duration, resolve));
-    }
-
-    playPlayerAnimation(key) {
-        return new Promise((resolve) => {
-            this.player.once(Phaser.Animations.Events.ANIMATION_COMPLETE, resolve);
-            this.player.play(key, true)
-                .setOrigin(0.5, 0.9)
-                .setScale(playerScale);
-        });
-    }
-
     async resetChallenge(challengeNumber = this.challengeNumber, animateReset = false) {
         this.tweens.killTweensOf(this.player);
 
         if (animateReset) {
-            await this.playPlayerAnimation('player-reset');
+            await this.playPlayerAnimation('reset');
         }
 
         const checkpoints = {
@@ -779,12 +610,9 @@ export default class Level1Scene extends Phaser.Scene {
             4: { ...level1Map.post2Action, direction: 'east', water: 0, postWater: 5 },
         };
         const checkpoint = checkpoints[challengeNumber] ?? checkpoints[1];
-        const checkpointPosition = tileToWorld(checkpoint.column, checkpoint.row);
-        this.playerColumn = checkpoint.column;
-        this.playerRow = checkpoint.row;
+        const checkpointPosition = this.positionPlayer(checkpoint.column, checkpoint.row);
         this.direction = checkpoint.direction;
-        this.player.setPosition(checkpointPosition.x, checkpointPosition.y)
-            .stop().setTexture('firefighterIdle', `idle-${this.direction}-1`).setScale(playerScale);
+        this.player.stop().setTexture('firefighterIdle', `idle-${this.direction}-1`).setScale(PLAYER_SCALE);
         this.syncPlayerShadow();
         this.water = checkpoint.water;
         this.postWater = checkpoint.postWater ?? 0;
@@ -793,9 +621,8 @@ export default class Level1Scene extends Phaser.Scene {
         this.pump.stop().setFrame('idle');
         this.npcPost1.play('npc-post1-idle', true);
         this.npcPost2.play('npc-post2-idle', true);
-        this.cameras.main.startFollow(this.player, true, 0.09, 0.09);
-        this.cameras.main.centerOn(checkpointPosition.x, checkpointPosition.y);
-        await this.playPlayerAnimation('player-spawn');
+        this.followPlayer(checkpointPosition);
+        await this.playPlayerAnimation('spawn');
         this.setPlayerIdle(this.direction);
     }
 }

@@ -1,4 +1,5 @@
 import { level1Assets } from './Level1Assets.js';
+import { addMapImageLayer } from './MapImageLayer.js';
 
 // Setiap PNG berisi empat frame api dan satu frame padam, masing-masing 200 x 200.
 const fireFrames = {
@@ -31,15 +32,9 @@ export function getLevel2MapForegroundImage(sceneKey) {
 }
 
 export function addLevel2MapShadow(scene, width, height) {
-    return scene.add.image(0, 0, 'level2Shadow')
-        .setOrigin(0)
-        .setDisplaySize(width, height)
-        .setDepth(0);
+    return addMapImageLayer(scene, 'level2Shadow', width, height);
 }
 
 export function addLevel2MapForeground(scene, width, height) {
-    return scene.add.image(0, 0, 'level2Foreground')
-        .setOrigin(0)
-        .setDisplaySize(width, height)
-        .setDepth(6);
+    return addMapImageLayer(scene, 'level2Foreground', width, height, 6);
 }

@@ -17,7 +17,7 @@ export const level1TutorialSteps = [
         target: '#code-editor',
         eyebrow: '03 / PYROPAD',
         title: 'Tulis perintah di sini',
-        text: 'PyroPad adalah tempat menulis kode untuk mengendalikan pemadam. Perintah dijalankan dari baris paling atas ke bawah; saat mengetik, kamu bisa memilih saran perintah.',
+        text: 'PyroPad adalah tempat menulis kode untuk mengendalikan pemadam. Perintah dijalankan dari baris paling atas ke bawah. Saat mengetik, kamu bisa memilih saran perintah.',
         note: 'Kamu bisa menjalankan kode sedikit demi sedikit. Kesalahan akan dijelaskan oleh pemandu.',
     },
     {
@@ -38,7 +38,7 @@ export const level1TutorialSteps = [
         target: '#material-open',
         eyebrow: '06 / BELAJAR',
         title: 'Buka materi saat perlu',
-        text: 'Baca Materi membuka penjelasan Python dan kamus perintah. Lihat juga checklist di bawah judul challenge; kotaknya tercentang otomatis ketika target selesai.',
+        text: 'Baca Materi membuka penjelasan Python dan kamus perintah. Lihat juga checklist di bawah judul challenge. Kotaknya tercentang otomatis ketika target selesai.',
         note: 'Cara Bermain bisa kamu buka kembali melalui tombol di bagian bawah halaman.',
     },
     {

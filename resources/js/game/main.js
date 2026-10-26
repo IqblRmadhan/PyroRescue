@@ -187,7 +187,9 @@ function showFeedback(message, state = 'info') {
 }
 
 function afterStoryTransition(callback) {
-    if (!document.body.classList.contains('game-after-story-entering')) {
+    const storyIsVisible = document.body.classList.contains('story-is-open');
+    const gameIsEntering = document.body.classList.contains('game-after-story-entering');
+    if (!storyIsVisible && !gameIsEntering) {
         callback();
         return;
     }

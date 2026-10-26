@@ -26,7 +26,7 @@ export function createLevel1Suggestions(requiredWater = 5, challengeNumber = 1) 
             label: value, value,
             selectionStart: value.length - 1, selectionLength: 1,
             kind: 'Operator gabungan',
-            description: 'Di Pos 1, isi_air sudah bernilai 3. += 2 menambahkannya menjadi 5; setara dengan isi_air = isi_air + 2.',
+            description: 'Di Pos 1, isi_air sudah bernilai 3. += 2 menambahkannya menjadi 5. Bentuk ini setara dengan isi_air = isi_air + 2.',
             example: value, parameter: '2', parameterDescription: 'Tambahan dua unit di Pos 1.',
         }];
     }
@@ -77,50 +77,10 @@ export function createLevel1Suggestions(requiredWater = 5, challengeNumber = 1) 
             selectionStart: 10,
             selectionLength: String(requiredWater).length,
             kind: 'Assignment variabel',
-            description: 'isi_air adalah nama variabel; tanda = menyimpan nilai angka di sebelah kanan. Di penanda pompa, kode ini mengisi tangki.',
+            description: 'isi_air adalah nama variabel. Tanda = menyimpan nilai angka di sebelah kanan. Di penanda pompa, kode ini mengisi tangki.',
             example: `isi_air = ${requiredWater}`,
             parameter: 'angka',
             parameterDescription: 'Jumlah air yang diminta pada challenge saat ini.',
-        },
-    ];
-}
-
-function createLoopLearningSuggestions(requiredCount, challengeNumber) {
-    if (challengeNumber === 4) return [];
-    const movements = createLevel1Suggestions().slice(0, 4);
-    return [
-        ...movements,
-        {
-            label: 'isi_air = 6', value: 'isi_air = 6',
-            selectionStart: 10, selectionLength: 1,
-            kind: 'Assignment variabel',
-            description: 'Di penanda pompa, isi_air mengganti isi tangki hingga kapasitas 6 unit. Isi 6 unit untuk C1 dan C2, lalu isi ulang 3 unit sebelum C3. Tiap semprot() memakai 1 unit.',
-            example: 'isi_air = 6', parameter: '6 unit air',
-            parameterDescription: 'Jumlah seluruh semprotan yang dibutuhkan Level 2.',
-        },
-        {
-            label: 'semprot()', value: 'semprot()', selectionStart: 9, selectionLength: 0,
-            kind: 'Perintah game', description: 'Menyemprot api satu kali dari penanda merah.',
-            example: 'semprot()', parameter: 'tanpa argumen',
-            parameterDescription: 'Untuk mengulang semprotan, gunakan for dan range().',
-        },
-        {
-            label: 'jumlah_semprot = angka', value: `jumlah_semprot = ${requiredCount}`,
-            selectionStart: 16, selectionLength: String(requiredCount).length,
-            kind: 'Assignment variabel', description: 'Menyimpan banyaknya iterasi sebelum menjalankan perulangan.',
-            example: `jumlah_semprot = ${requiredCount}`, parameter: 'angka',
-            parameterDescription: 'Jumlah semprotan yang masih dibutuhkan api.',
-        },
-        {
-            label: 'for i in range(...):',
-            value: `for i in range(${challengeNumber === 3 ? 'jumlah_semprot' : requiredCount}):\n    semprot()`,
-            selectionStart: 15, selectionLength: challengeNumber === 3 ? 13 : String(requiredCount).length,
-            kind: 'Perulangan Python', description: 'Mengulang semprot() di dalam blok. Setelah tanda (:), tekan Tab pada baris berikutnya untuk membuat indentasi.',
-            example: challengeNumber === 3
-                ? `jumlah_semprot = ${requiredCount}\nfor i in range(jumlah_semprot):\n    semprot()`
-                : `for i in range(${requiredCount}):\n    semprot()`,
-            parameter: 'range(n)',
-            parameterDescription: 'n menentukan banyaknya iterasi; dapat berupa angka atau jumlah_semprot.',
         },
     ];
 }

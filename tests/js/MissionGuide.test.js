@@ -8,14 +8,18 @@ import {
     GuideDialogue,
 } from '../../resources/js/game/MissionGuide.js';
 
-test('mission check becomes active only at interaction points on Levels 2 and 3', () => {
+test('mission check becomes active only at interaction points on every level', () => {
     assert.equal(canOpenMissionCheck(3, { atObjective: false }), false);
     assert.equal(canOpenMissionCheck(3, { atObjective: true }), true);
     assert.equal(canOpenMissionCheck(2, {}), false);
     assert.equal(canOpenMissionCheck(2, { atPump: true }), true);
     assert.equal(canOpenMissionCheck(2, { atFire: true }), true);
     assert.equal(canOpenMissionCheck(2, { atFinish: true }), true);
-    assert.equal(canOpenMissionCheck(1, { atPump: true }), false);
+    assert.equal(canOpenMissionCheck(1, {}), false);
+    assert.equal(canOpenMissionCheck(1, { atPump: true }), true);
+    assert.equal(canOpenMissionCheck(1, { atPost1: true }), true);
+    assert.equal(canOpenMissionCheck(1, { atPost2: true }), true);
+    assert.equal(canOpenMissionCheck(1, { atFinish: true }), true);
 });
 
 test('challenge conversations connect the previous technique to the next concept', () => {

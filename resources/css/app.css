@@ -808,279 +808,6 @@
     background-size: contain;
 }
 
-/* Landing page: dibuat dari aset peta dan ikon PyroRescue yang sudah tersedia. */
-.landing-page {
-    min-width: 320px;
-    margin: 0;
-    color: #251b14;
-    font-family: 'Trebuchet MS', Arial, sans-serif;
-    background: #103f45 url('/assets/tiles/game_bg.webp') center / cover fixed;
-}
-
-.landing-hero {
-    position: relative;
-    isolation: isolate;
-    display: grid;
-    grid-template-rows: auto 1fr auto auto;
-    min-height: 100vh;
-    overflow: hidden;
-    padding: 18px clamp(18px, 5vw, 84px) 22px;
-    background: linear-gradient(#0d3341c7, #133f3bd9), url('/assets/tiles/game_bg.webp') center / cover fixed;
-}
-
-.wood-plank,
-.forest-sign,
-.parchment-panel {
-    border: 4px solid #2b1a12;
-    box-shadow: inset 0 0 0 2px #d49c57, 0 4px 0 #10221f, 0 10px 22px #06191966;
-}
-
-.wood-plank {
-    background: repeating-linear-gradient(5deg, #5f3826 0 10px, #74442a 10px 28px, #8d5733 29px 31px);
-}
-
-.landing-nav {
-    z-index: 4;
-    display: flex;
-    align-items: center;
-    width: min(1220px, 100%);
-    min-height: 82px;
-    margin: 0 auto;
-    padding: 8px 18px;
-    border-radius: 7px;
-}
-
-.landing-brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-right: auto;
-    color: #fff5db;
-    text-decoration: none;
-}
-
-.page-logo {
-    display: block;
-    width: 180px;
-    aspect-ratio: 1920 / 500;
-    background: url('/assets/ui/logo-pyrorescue.png') center / contain no-repeat;
-    filter: drop-shadow(3px 4px 0 #0c2630);
-}
-
-.landing-brand strong {
-    display: block;
-    color: #ffb528;
-    font-family: Impact, 'Arial Black', sans-serif;
-    font-size: clamp(25px, 2.5vw, 38px);
-    letter-spacing: .5px;
-    line-height: .9;
-    -webkit-text-stroke: 1px #4b1f12;
-    text-shadow: 2px 3px #241713;
-}
-
-.landing-brand small {
-    display: block;
-    margin-top: 5px;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: .4px;
-}
-
-.landing-nav__links {
-    display: flex;
-    align-items: center;
-    margin-right: 30px;
-}
-
-.landing-nav__links a {
-    padding: 8px 25px;
-    color: #fff4d8;
-    border-right: 2px solid #bd7d48;
-    font-size: 18px;
-    font-weight: 800;
-    text-decoration: none;
-    text-shadow: 2px 2px #281a13;
-}
-
-.landing-nav__links a:hover { color: #ffd46c; }
-
-.landing-login {
-    padding: 11px 28px;
-    color: #321c11;
-    border: 3px solid #3c2517;
-    border-radius: 4px;
-    background: linear-gradient(#f5d397, #d89c55);
-    box-shadow: inset 0 0 0 2px #ffe2a6, 2px 3px #3b2116;
-    font-size: 18px;
-    font-weight: 900;
-    text-decoration: none;
-}
-
-.landing-login:hover,
-.start-game-button:hover { filter: brightness(1.1); transform: translateY(-2px); }
-
-.landing-copy {
-    z-index: 2;
-    align-self: center;
-    width: min(760px, 62vw);
-    margin: clamp(35px, 7vh, 85px) auto clamp(24px, 4vh, 50px);
-    text-align: center;
-}
-
-.rescue-kicker {
-    display: inline-block;
-    margin: 0 0 8px;
-    padding: 5px 14px;
-    color: #fff0c6;
-    border: 2px solid #2c2118;
-    border-radius: 3px;
-    background: #70432bde;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 1.3px;
-}
-
-.hero-logo {
-    width: min(760px, 88vw);
-    margin: 8px auto 0;
-    aspect-ratio: 1920 / 500;
-    background: url('/assets/ui/logo-pyrorescue.png') center / contain no-repeat;
-    filter: drop-shadow(5px 7px 0 #0c2630);
-}
-
-.hero-tagline {
-    display: table;
-    margin: 18px auto 16px;
-    padding: 8px clamp(16px, 3vw, 34px);
-    color: #fff8e4;
-    border: 3px solid #342116;
-    border-radius: 4px;
-    background: repeating-linear-gradient(0deg, #754328 0 13px, #8c5734 13px 17px);
-    box-shadow: inset 0 0 0 2px #cc8b4d, 0 4px #392117;
-    font-size: clamp(20px, 2.3vw, 32px);
-    font-weight: 900;
-    text-shadow: 2px 2px #23150e;
-}
-
-.hero-description {
-    max-width: 580px;
-    margin: 0 auto 23px;
-    color: #fffced;
-    font-size: clamp(15px, 1.45vw, 20px);
-    font-weight: 700;
-    line-height: 1.45;
-    text-shadow: 2px 2px 2px #162923, 0 0 7px #162923;
-}
-
-.start-game-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
-    min-width: min(390px, 88vw);
-    padding: 16px 30px;
-    color: #fff7dd;
-    border: 4px solid #6d2013;
-    border-radius: 8px;
-    background: linear-gradient(#fb7422 0 44%, #d84216 46% 100%);
-    box-shadow: inset 0 0 0 3px #ffb24d, 0 5px 0 #702415, 0 8px 15px #17231b80;
-    font-size: clamp(25px, 3vw, 35px);
-    font-weight: 900;
-    text-decoration: none;
-    text-shadow: 3px 3px #5b1d15;
-    transition: .15s ease;
-}
-
-.start-game-button span { color: #ffe9a2; font-size: .75em; -webkit-text-stroke: 2px #532116; }
-
-.forest-sign {
-    position: absolute;
-    z-index: 3;
-    width: 170px;
-    padding: 14px 10px;
-    text-align: center;
-    background: repeating-linear-gradient(2deg, #eac282 0 16px, #d7a766 16px 20px);
-    font-family: Impact, 'Arial Narrow', sans-serif;
-    font-size: 17px;
-    letter-spacing: .5px;
-    line-height: 1.15;
-    transform: rotate(-2deg);
-}
-
-.forest-sign span,
-.forest-sign strong { display: block; }
-.forest-sign strong { margin-top: 4px; font-size: 21px; }
-.forest-sign i { position: absolute; right: 12px; bottom: 8px; color: #22823c; font-style: normal; }
-.forest-sign--left { top: 190px; left: clamp(18px, 4vw, 65px); }
-.forest-sign--right { right: clamp(18px, 4vw, 65px); bottom: 180px; transform: rotate(2deg); }
-
-.parchment-panel { background: repeating-linear-gradient(90deg, #eedaa7 0 33%, #e2c38a 33.3% 34%, #f3dfaf 34.3% 66%, #e2c38a 66.3% 67%, #eedaa7 67.3% 100%); }
-.landing-features {
-    z-index: 3;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    width: min(1220px, 100%);
-    margin: 0 auto;
-    border-radius: 5px;
-}
-
-.landing-features article {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 13px;
-    min-height: 92px;
-    padding: 12px 16px;
-    border-right: 2px solid #c69e64;
-    font-size: clamp(13px, 1.3vw, 17px);
-    font-weight: 700;
-    line-height: 1.2;
-}
-.landing-features article:last-child { border-right: 0; }
-.landing-features p { margin: 0; }
-.landing-features strong { font-weight: 900; }
-.landing-features .asset-icon { transform: scale(.8); }
-.feature-emoji { flex: 0 0 42px; font-size: 38px; filter: drop-shadow(2px 2px #7c552f); }
-
-.landing-quote {
-    z-index: 2;
-    margin: 17px 0 0;
-    color: #fff6db;
-    font-size: clamp(12px, 1.45vw, 18px);
-    font-weight: 700;
-    text-align: center;
-    text-shadow: 2px 2px #163529;
-}
-.landing-quote span { color: #8bd85c; font-size: 1.4em; }
-
-.landing-page a:focus-visible { outline: 3px solid #fff6a2; outline-offset: 4px; }
-
-@media (max-width: 900px) {
-    .landing-hero { padding-inline: 18px; }
-    .landing-nav__links a { padding-inline: 12px; font-size: 15px; }
-    .forest-sign { display: none; }
-    .landing-copy { width: min(720px, 88vw); }
-    .landing-features article { gap: 7px; padding: 10px; }
-}
-
-@media (max-width: 650px) {
-    .landing-hero { min-height: auto; padding-top: 10px; }
-    .landing-nav { flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 9px 11px; }
-    .landing-brand { margin-right: 0; }
-    .landing-nav__links { order: 3; width: 100%; justify-content: center; margin: 2px 0 0; }
-    .landing-nav__links a { padding: 5px 13px; font-size: 14px; }
-    .landing-copy { width: 100%; margin: 45px auto 56px; }
-    .rescue-kicker { font-size: 10px; }
-    .hero-tagline { margin-top: 13px; font-size: 19px; }
-    .hero-description { font-size: 15px; }
-    .landing-features { grid-template-columns: repeat(2, 1fr); }
-    .landing-features article { min-height: 74px; border-bottom: 2px solid #c69e64; font-size: 12px; }
-    .landing-features article:nth-child(2) { border-right: 0; }
-    .landing-features article:nth-child(n+3) { border-bottom: 0; }
-    .feature-emoji { flex-basis: 31px; font-size: 29px; }
-    .landing-features .asset-icon { transform: scale(.65); }
-}
-
 @media (max-width: 1100px) {
     .forest-message { display: none; }
     .game-header { grid-template-columns: 1fr 1.3fr; }
@@ -1506,13 +1233,14 @@
 .mission-card::before { top: 6px; left: 6px; }
 .mission-card::after { right: 6px; bottom: 6px; }
 
-.mission-card > .asset-icon,
-.mission-card__icon {
+.mission-card > .asset-icon {
     align-self: start;
     justify-self: center;
 }
 
 .mission-card__icon {
+    align-self: start;
+    justify-self: center;
     font-size: 39px;
     line-height: 1;
     filter: drop-shadow(2px 2px #6e5034);
@@ -3986,155 +3714,6 @@
     .adventure-carousel .adventure-level.is-current .adventure-level__image-wrap img { animation: none; }
 }
 
-/* Landing page memakai dunia visual yang sama dengan menu petualangan. */
-.landing-page {
-    min-width: 320px;
-    margin: 0;
-    color: #f8f5e9;
-    background: #123d50;
-    font-family: 'Trebuchet MS', Arial, sans-serif;
-}
-
-.home-topbar .adventure-topbar__links { justify-content: center; }
-
-.home-login {
-    justify-self: end;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 18px;
-    color: #fff7df;
-    border: 2px solid #8b6c52;
-    border-radius: 5px;
-    background: #35445a;
-    box-shadow: 0 3px 0 #0b1722;
-    font-size: 14px;
-    font-weight: 700;
-    text-decoration: none;
-}
-
-.home-login:hover { background: #536984; }
-
-.home-stage {
-    position: relative;
-    isolation: isolate;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-height: calc(100svh - 72px);
-    overflow: hidden;
-    padding: 22px clamp(18px, 4vw, 72px) 16px;
-    background:
-        radial-gradient(ellipse at 64% 42%, #23718b66, transparent 46%),
-        linear-gradient(180deg, #194c61, #10445a 64%, #0b374b);
-}
-
-.home-stage::before {
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    content: '';
-    opacity: .22;
-    background-image: radial-gradient(circle at center, #082b38 0 28%, transparent 29%);
-    background-size: 220px 220px;
-    background-position: 10px 4px;
-}
-
-.home-stage::after {
-    position: absolute;
-    z-index: -1;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    height: 120px;
-    content: '';
-    background: linear-gradient(transparent, #0a3045b8);
-}
-
-.home-stage__inner {
-    display: grid;
-    grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
-    align-items: center;
-    gap: clamp(20px, 3vw, 50px);
-    width: min(1370px, 100%);
-    min-height: 585px;
-    margin: auto;
-}
-
-.home-copy { z-index: 1; padding: 0 0 20px clamp(0px, 2vw, 28px); }
-
-.home-copy h1 {
-    margin: 17px 0 19px;
-    color: #fff8e5;
-    font-family: 'PixelFont', Impact, sans-serif;
-    font-size: clamp(45px, 4.55vw, 70px);
-    font-weight: 400;
-    line-height: 1.08;
-    text-shadow: 4px 5px 0 #092a36, 0 0 25px #012333;
-}
-
-.home-copy h1 em { color: #ffce6e; font-style: normal; }
-
-.home-copy > p {
-    max-width: 520px;
-    margin: 0;
-    color: #d8e9e1;
-    font-size: clamp(15px, 1.35vw, 19px);
-    line-height: 1.65;
-}
-
-.home-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 15px 22px;
-    margin-top: 31px;
-}
-
-.home-start {
-    min-width: 0;
-    margin: 0;
-    padding: 12px 20px;
-    font-size: clamp(20px, 1.8vw, 26px);
-    white-space: nowrap;
-}
-
-.home-secondary {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 9px 0;
-    color: #d7e9e3;
-    border-bottom: 1px solid #93b9b7;
-    font-size: 14px;
-    font-weight: 800;
-    text-decoration: none;
-}
-
-.home-secondary:hover { color: #ffdc83; border-color: #ffdc83; }
-
-.home-highlights {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 45px;
-}
-
-.home-highlights span {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 8px 10px;
-    color: #d9e9df;
-    border: 1px solid #6b9aa0;
-    border-radius: 4px;
-    background: #12384ab8;
-    font-size: 11px;
-    font-weight: 700;
-}
-
-.home-highlights strong { color: #ffd172; font-size: 16px; }
-
 .home-art {
     position: relative;
     display: flex;
@@ -4279,81 +3858,16 @@
     50% { opacity: 1; transform: translateY(-12px) rotate(45deg) scale(1.1); }
 }
 
-.home-scroll {
-    align-self: center;
-    padding: 6px;
-    color: #d5dfdd;
-    font-size: 12px;
-    text-decoration: none;
-}
-
-.home-scroll:hover { color: #ffdc83; }
-
-.home-how {
-    padding: 65px clamp(18px, 4vw, 70px) 75px;
-    background: linear-gradient(#0a3045, #0e2438);
-    scroll-margin-top: 20px;
-}
-
-.home-how__heading { max-width: 650px; margin: 0 auto 30px; text-align: center; }
-.home-how__heading h2 { margin: 8px 0; color: #fff8e5; font-family: 'PixelFont', Impact, sans-serif; font-size: clamp(32px, 3vw, 42px); font-weight: 400; text-shadow: 3px 4px 0 #092a36; }
-.home-how__heading p { margin: 0; color: #d1e4de; font-size: 14px; }
-
-.home-steps {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 17px;
-    width: min(1100px, 100%);
-    margin: 0 auto;
-}
-
-.home-steps article {
-    padding: 24px;
-    color: #244148;
-    border: 2px solid #b7a77b;
-    border-radius: 8px;
-    background: #f3e9d0;
-    box-shadow: 0 7px 0 #061c28;
-}
-
-.home-steps__number { color: #198468; font-family: 'PixelFont', Impact, sans-serif; font-size: 32px; }
-.home-steps h3 { margin: 10px 0 8px; color: #173f45; font-size: 20px; }
-.home-steps p { margin: 0; font-size: 14px; line-height: 1.55; }
-.home-how__link { display: block; width: fit-content; margin: 35px auto 0; padding: 9px; color: #ffdc83; font-size: 14px; font-weight: 800; text-align: center; text-decoration: none; }
-.home-how__link:hover { color: #fff7db; }
-
-.landing-page a:focus-visible { outline: 3px solid #ffdf80; outline-offset: 4px; }
-
 @media (max-width: 1000px) {
-    .home-stage__inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 540px; }
-    .home-copy h1 { font-size: clamp(37px, 5vw, 54px); }
     .home-art__stage { height: 315px; }
-    .home-highlights { margin-top: 28px; }
 }
 
 @media (max-width: 720px) {
-    .home-topbar { display: flex; flex-wrap: wrap; justify-content: space-between; }
-    .home-topbar .adventure-topbar__links { order: 3; justify-content: center; width: 100%; }
-    .home-login { padding: 7px 11px; font-size: 12px; }
-    .home-stage { padding: 39px 18px 28px; }
-    .home-stage__inner { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
-    .home-copy { width: min(100%, 550px); padding: 0; text-align: center; }
-    .home-copy h1 { margin: 15px 0; font-size: clamp(36px, 8vw, 52px); }
-    .home-copy > p { margin: auto; font-size: 14px; }
-    .home-actions { justify-content: center; margin-top: 22px; }
-    .home-highlights { justify-content: center; margin-top: 25px; }
     .home-art { width: min(100%, 540px); margin: 18px auto 0; }
     .home-art__stage { height: 300px; }
-    .home-scroll { margin-top: 18px; }
-    .home-steps { grid-template-columns: 1fr; max-width: 500px; }
 }
 
 @media (max-width: 440px) {
-    .home-copy h1 { font-size: clamp(33px, 8.3vw, 39px); }
-    .home-actions { flex-direction: column; gap: 7px; }
-    .home-start { font-size: 20px; }
-    .home-highlights { gap: 5px; }
-    .home-highlights span { font-size: 10px; }
     .home-art__logo { width: 100%; }
     .home-art__stage { height: 280px; }
     .home-art__caption { padding: 7px 12px; }
@@ -4499,8 +4013,8 @@
 .game-prototype.game-workspace.game-level3 #hud-rescue .asset-icon { flex-basis: 28px; width: 28px; height: 30px; transform: none; }
 .level3-result-summary { margin: 16px auto; padding: 0; list-style: none; font: 14px/1.7 'Trebuchet MS', sans-serif; }
 #feedback.mission-guide--level3 .mission-guide__stage { --portrait-width: clamp(120px, 23vw, 320px); grid-template-columns: var(--portrait-width) minmax(0, 1fr); }
-#feedback.mission-guide--level3 .mission-guide__portrait { grid-row: 1; grid-column: 1; height: min(65dvh, 530px); aspect-ratio: auto; }
-#feedback.mission-guide--level3 .mission-guide__portrait img { inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+#feedback.mission-guide--level3 .mission-guide__portrait { grid-row: 1; grid-column: 1; height: auto; aspect-ratio: 4 / 5; }
+#feedback.mission-guide--level3 .mission-guide__portrait img { inset: auto; top: -30%; left: -17.5%; width: 135%; height: auto; object-fit: contain; object-position: bottom; }
 #feedback.mission-guide--level3 .mission-guide__bubble { grid-row: 1; grid-column: 2; }
 #feedback.mission-guide--level3[data-speaker='commander'] .mission-guide__stage { grid-template-columns: minmax(0, 1fr) var(--portrait-width); }
 #feedback.mission-guide--level3[data-speaker='commander'] .mission-guide__portrait--commander { grid-column: 2; }
@@ -4510,7 +4024,6 @@
 #feedback.mission-guide--level3[data-speaker='player'] .mission-guide__portrait--commander { display: none; }
 @media (max-width: 600px) {
     #feedback.mission-guide--level3 .mission-guide__stage { --portrait-width: 75px; }
-    #feedback.mission-guide--level3 .mission-guide__portrait { height: 180px; }
     #feedback.mission-guide--level3[data-speaker='commander'] .mission-guide__bubble::before { right: -10px; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
@@ -4520,9 +4033,6 @@
     #feedback.mission-guide--level3 #feedback-message { font-size: 15px; }
     #feedback.mission-guide--level3 .mission-guide__actions { padding-top: 8px; }
 }
-/* Potret dialog dipotong di pinggang, sama seperti pemandu biasa. */
-#feedback.mission-guide--level3 .mission-guide__portrait { height: auto; aspect-ratio: 4 / 5; }
-#feedback.mission-guide--level3 .mission-guide__portrait img { inset: auto; top: -30%; left: -17.5%; width: 135%; height: auto; object-fit: contain; }
 @media (max-width: 600px) {
     #feedback.mission-guide--level3 .mission-guide__portrait { height: 125px; aspect-ratio: auto; }
 }

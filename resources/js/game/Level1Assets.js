@@ -1,3 +1,5 @@
+import { addMapImageLayer } from './MapImageLayer.js';
+
 // Area sprite pada PNG asli: [x, y, lebar, tinggi], dalam piksel.
 const characterFrameCount = 6;
 const walkFrameRegions = {
@@ -259,8 +261,5 @@ export const level1MapImage = 'maps/level1-map.webp';
 export const level1MapShadowImage = 'maps/shadow_level1.webp';
 
 export function addLevel1MapShadow(scene, width, height) {
-    return scene.add.image(0, 0, 'levelMapShadow')
-        .setOrigin(0)
-        .setDisplaySize(width, height)
-        .setDepth(0);
+    return addMapImageLayer(scene, 'levelMapShadow', width, height);
 }

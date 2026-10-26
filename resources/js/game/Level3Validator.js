@@ -92,7 +92,7 @@ export function validateLevel3(code, requiredCount, challengeNumber = 1) {
                     nodeCost = bound(count);
                 } else if ((match = entry.text.match(/^(semprot|selamatkan_bekantan|lanjut_patroli)\s*\(\s*\)$/))) {
                     node = { type: { semprot: 'spray', selamatkan_bekantan: 'rescue', lanjut_patroli: 'patrol' }[match[1]] };
-                } else fail(`Baris ${entry.line}: perintah tidak dikenal; periksa sintaks dan tanda titik dua.`);
+                } else fail(`Baris ${entry.line}: perintah tidak dikenal. Periksa sintaks dan tanda titik dua.`);
                 nodes.push({ ...node, line: entry.line });
                 cost += nodeCost;
                 if (cost > LIMIT) fail('Maksimal 120 aksi per Run, termasuk perulangan.');
@@ -190,7 +190,7 @@ function simulateAction(action, state) {
     if (action.type === 'setWater') state.isi_air = action.amount;
     if (action.type === 'spray') {
         if (state.isi_air < 1) fail('Air tidak cukup untuk semprot.');
-        if (state.api_padam) fail('Api sudah padam; semprotan berlebih.');
+        if (state.api_padam) fail('Api sudah padam. Semprotan berlebih.');
         state.isi_air -= 1;
         state.sisa_api = (state.sisa_api ?? state.kebutuhan_air) - 1;
         state.api_padam = state.sisa_api <= 0;

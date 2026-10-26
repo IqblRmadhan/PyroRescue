@@ -1,6 +1,12 @@
 import Phaser from 'phaser';
 import { enableDebugTeleport } from '../DebugTeleport.js';
 import { firefighterAnimations } from '../Level1Assets.js';
+import GameSceneBase, {
+    MARKER_FRAME_NAMES,
+    PUMP_DISPLAY_SIZE,
+    PUMP_FRAME_NAMES,
+    WATER_LAYER_ALPHA,
+} from './GameSceneBase.js';
 import {
     addLevel2MapForeground,
     addLevel2MapShadow,
@@ -17,7 +23,6 @@ import {
     level2TileToWorld,
     level2WorldToTile,
 } from '../Level2Map.js';
-import { enableMapCameraControls } from '../MapCameraControls.js';
 import { addFinishTile, getChallengeMarkerStyle, getMarkerTexture, showChallengeMarker } from '../MapMarkers.js';
 import { addFireLabel, addPumpLabel, registerMissionLabel } from '../PumpLabel.js';
 import challenges, {
@@ -27,11 +32,7 @@ import challenges, {
     isPlayerNearBurningFire,
 } from '../Level2Challenges.js';
 
-const playerScale = 0.245;
-// Air sedikit tembus pandang agar bayangan tepi sungai di bawahnya tetap terlihat.
-const waterLayerAlpha = 0.84;
-
-export default class Level2Scene extends Phaser.Scene {
+export default class Level2Scene extends GameSceneBase {
     constructor({
         assetBaseUrl,
         onReady,
@@ -40,9 +41,25 @@ export default class Level2Scene extends Phaser.Scene {
         onAudio = () => {},
         onDebugTeleport = () => {},
     }, settings = {}) {
-        super(settings.sceneKey ?? 'Level2Scene');
+        const sceneKey = settings.sceneKey ?? 'Level2Scene';
+        const map = settings.map ?? level2Map;
+        const walkable = settings.isWalkable ?? isLevel2Walkable;
+        const tileConverter = settings.tileToWorld ?? level2TileToWorld;
+        super(sceneKey, {
+            map,
+            isWalkable: walkable,
+            tileToWorld: tileConverter,
+            playerAnimationPrefix: 'level2-player',
+            defaultDirection: 'east',
+        }, {
+            assetBaseUrl,
+            onReady,
+            onLoadError,
+            onStateChange,
+            onAudio,
+            onDebugTeleport,
+        });
         // Level 3 memakai kembali rendering, gerakan, pompa, dan animasi Level 2.
-        this.map = settings.map ?? level2Map;
         this.definitions = settings.challenges ?? challenges;
         this.assets = settings.assets ?? level2Assets;
         this.mapImage = settings.mapImage ?? level2MapImage;
@@ -50,15 +67,8 @@ export default class Level2Scene extends Phaser.Scene {
         this.mapForegroundImage = settings.mapForegroundImage === undefined
             ? getLevel2MapForegroundImage(settings.sceneKey ?? 'Level2Scene')
             : settings.mapForegroundImage;
-        this.isWalkable = settings.isWalkable ?? isLevel2Walkable;
         this.debugWorldToTile = settings.worldToTile ?? level2WorldToTile;
         this.debugIsWalkable = settings.debugIsWalkable ?? this.isWalkable;
-        this.assetBaseUrl = assetBaseUrl;
-        this.onReady = onReady;
-        this.onLoadError = onLoadError;
-        this.onStateChange = onStateChange;
-        this.onAudio = onAudio;
-        this.onDebugTeleport = onDebugTeleport;
         this.challengeNumber = 1;
         this.sprays = 0;
         this.water = 0;
@@ -70,9 +80,7 @@ export default class Level2Scene extends Phaser.Scene {
             this.loadFailed = true;
             this.onLoadError();
         });
-        for (const [key, asset] of Object.entries(this.assets)) {
-            this.load.image(key, `${this.assetBaseUrl}/${asset.file}`);
-        }
+        this.loadAssetImages(this.assets);
         this.load.image('level2Map', `${this.assetBaseUrl}/${this.mapImage}`);
         this.load.image('level2Shadow', `${this.assetBaseUrl}/${this.mapShadowImage}`);
         if (this.mapForegroundImage) {
@@ -82,22 +90,11 @@ export default class Level2Scene extends Phaser.Scene {
 
     create() {
         if (this.loadFailed) return;
-        for (const [key, asset] of Object.entries(this.assets)) {
-            const texture = this.textures.get(key);
-            for (const [name, bounds] of Object.entries(asset.frames)) {
-                const frame = texture.add(name, 0, ...bounds);
-                if (frame && asset.pivots?.[name]) {
-                    frame.customPivot = true;
-                    [frame.pivotX, frame.pivotY] = asset.pivots[name];
-                }
-            }
-        }
+        this.registerAssetFrames(this.assets);
         this.createAnimations();
         this.drawMap();
         this.drawMissionObjects();
-        const camera = this.cameras.main;
-        camera.setBounds(0, 0, this.map.width, this.map.height).setZoom(1.15).setRoundPixels(true);
-        enableMapCameraControls(this, this.map);
+        this.configureCamera();
         enableDebugTeleport(this, {
             worldToTile: this.debugWorldToTile,
             isWalkable: this.debugIsWalkable,
@@ -108,52 +105,29 @@ export default class Level2Scene extends Phaser.Scene {
     }
 
     createAnimations() {
-        for (const [name, animation] of Object.entries(firefighterAnimations)) {
-            const repeats = name.startsWith('walk') || name.startsWith('idle');
-            this.anims.create({
-                key: `level2-player-${name}`,
-                frames: animation.frames.map((frame) => ({ key: animation.texture, frame })),
-                frameRate: name.startsWith('walk') ? 9 : name.startsWith('idle') ? 6 : 12,
-                repeat: repeats ? -1 : 0,
-            });
-        }
+        this.createPlayerAnimations(firefighterAnimations);
         for (const key of ['fireC1', 'fireC2', 'fireC3', 'fireEval']) {
-            this.anims.create({
-                key: `${key}-burn`,
-                frames: ['fire1', 'fire2', 'fire3', 'fire4'].map((frame) => ({ key, frame })),
-                frameRate: 7, repeat: -1,
-            });
+            this.createTextureAnimation(`${key}-burn`, key, ['fire1', 'fire2', 'fire3', 'fire4'], 7);
         }
-        this.anims.create({
-            key: 'level2-marker',
-            frames: ['pulse1', 'pulse2', 'pulse3', 'pulse4', 'pulse5', 'pulse6']
-                .map((frame) => ({ key: 'actionMarker', frame })),
-            frameRate: 8, repeat: -1,
-        });
-        this.anims.create({
-            key: 'level2-pump-marker',
-            frames: ['pulse1', 'pulse2', 'pulse3', 'pulse4', 'pulse5', 'pulse6']
-                .map((frame) => ({ key: 'waterPumpAction', frame })),
-            frameRate: 8, repeat: -1,
-        });
-        this.anims.create({
-            key: 'level2-pump-flow',
-            frames: ['idle', 'start', 'stream', 'flow', 'slow', 'drop']
-                .map((frame) => ({ key: 'waterPump', frame })),
-            frameRate: 10, repeat: 0,
-        });
+        this.createTextureAnimation('level2-marker', 'actionMarker', MARKER_FRAME_NAMES, 8);
+        this.createTextureAnimation('level2-pump-marker', 'waterPumpAction', MARKER_FRAME_NAMES, 8);
+        this.createTextureAnimation('level2-pump-flow', 'waterPump', PUMP_FRAME_NAMES, 10, 0);
     }
 
     drawMap() {
         addLevel2MapShadow(this, this.map.width, this.map.height);
-        this.waterLayer = this.add.tileSprite(0, 0, 1600, 1200, 'waterTerrain', 'water')
-            .setOrigin(0).setTileScale(0.45).setAlpha(waterLayerAlpha).setDepth(1);
+        this.waterLayer = this.add.tileSprite(0, 0, this.map.width, this.map.height, 'waterTerrain', 'water')
+            .setOrigin(0).setTileScale(0.45).setAlpha(WATER_LAYER_ALPHA).setDepth(1);
         this.add.image(0, 0, 'level2Map').setOrigin(0).setDepth(2);
         const gridStyle = getMapGridStyle(this.sys.settings.key);
         const grid = this.add.graphics().setDepth(3)
             .lineStyle(gridStyle.width, gridStyle.color, gridStyle.alpha);
-        for (let x = 0; x <= 1600; x += 40) grid.lineBetween(x, 0, x, 1200);
-        for (let y = 0; y <= 1200; y += 40) grid.lineBetween(0, y, 1600, y);
+        for (let x = 0; x <= this.map.width; x += this.map.tileSize) {
+            grid.lineBetween(x, 0, x, this.map.height);
+        }
+        for (let y = 0; y <= this.map.height; y += this.map.tileSize) {
+            grid.lineBetween(0, y, this.map.width, y);
+        }
     }
 
     drawMissionObjects() {
@@ -194,16 +168,14 @@ export default class Level2Scene extends Phaser.Scene {
         }
         const finishTile = getLevel2FinishVisual(this.map).tile;
         const finish = level2TileToWorld(finishTile.column, finishTile.row);
-        this.playerShadow = this.add.ellipse(0, 0, 24, 6, 0x172b1b, 0.24).setDepth(8);
-        this.player = this.add.sprite(0, 0, 'firefighterIdle', 'idle-east-1')
-            .setOrigin(0.5, 0.9).setScale(playerScale).setDepth(9);
+        this.createPlayerObjects({ x: 0, y: 0 }, 'east');
         this.finishTile = addFinishTile(this, finish.x, finish.y).setAlpha(0.7);
     }
 
     drawPumpStation() {
         const { x, y, action, direction } = this.map.pump;
         this.pump = this.add.sprite(x, y, 'waterPump', 'idle')
-            .setOrigin(0.5, 0.9).setDisplaySize(52, 52)
+            .setOrigin(0.5, 0.9).setDisplaySize(PUMP_DISPLAY_SIZE, PUMP_DISPLAY_SIZE)
             .setFlipX(direction === 'right').setDepth(7);
         this.pumpLabel = registerMissionLabel(this, addPumpLabel(this, x, y), action);
         const marker = level2TileToWorld(action.column, action.row);
@@ -215,7 +187,7 @@ export default class Level2Scene extends Phaser.Scene {
     drawEvaluationPump() {
         const { x, y, action } = this.map.evaluationPump;
         this.evaluationPump = this.add.sprite(x, y, 'waterPump', 'idle')
-            .setOrigin(0.5, 0.9).setDisplaySize(52, 52).setDepth(7);
+            .setOrigin(0.5, 0.9).setDisplaySize(PUMP_DISPLAY_SIZE, PUMP_DISPLAY_SIZE).setDepth(7);
         this.evaluationPumpLabel = registerMissionLabel(this, addPumpLabel(this, x, y), action);
         const marker = level2TileToWorld(action.column, action.row);
         const markerSize = getChallengeMarkerStyle(4, 1, 'pump').size;
@@ -306,7 +278,7 @@ export default class Level2Scene extends Phaser.Scene {
                 ? 'Jumlah semprotan melebihi kebutuhan api evaluasi.'
                 : `Api ini membutuhkan ${remaining} semprotan lagi. Sesuaikan jumlah semprotan sebelum Run.` };
         }
-        this.cameras.main.startFollow(this.player, true, 0.09, 0.09);
+        this.followPlayer();
         for (const command of commands) {
             if (command.type === 'move') {
                 if (!await this.move(command.direction)) {
@@ -357,7 +329,7 @@ export default class Level2Scene extends Phaser.Scene {
             message: missionSuccess ? 'Berhasil! Api sudah padam dan target challenge terpenuhi.'
                 : fireOut ? 'Semua api padam. Ikuti jalan ke petak FINISH untuk menyelesaikan Level 2.'
                     : this.challengeNumber === 4 ? 'Api evaluasi belum padam.'
-                    : `Api belum padam. Dilakukan: ${this.sprays}; dibutuhkan: ${this.requiredWater}. Datangi penanda lalu jalankan semprot().`,
+                    : `Api belum padam. Dilakukan: ${this.sprays}. Dibutuhkan: ${this.requiredWater}. Datangi penanda lalu jalankan semprot().`,
         };
     }
 
@@ -394,62 +366,6 @@ export default class Level2Scene extends Phaser.Scene {
         this.setPlayerIdle(fire.direction);
     }
 
-    async move(direction) {
-        const [dx, dy] = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] }[direction];
-        const column = this.playerColumn + dx;
-        const row = this.playerRow + dy;
-        this.direction = direction;
-        if (!this.isWalkable(column, row)) {
-            this.onAudio('blocked');
-            this.setPlayerIdle(direction);
-            return false;
-        }
-        const target = level2TileToWorld(column, row);
-        this.onAudio('step');
-        this.player.play(`level2-player-walk-${direction}`, true).setOrigin(0.5, 0.9).setScale(playerScale);
-        await new Promise((resolve) => this.tweens.add({
-            targets: this.player, x: target.x, y: target.y, duration: 230, ease: 'Linear',
-            onUpdate: () => this.syncPlayerShadow(), onComplete: resolve,
-        }));
-        this.playerColumn = column;
-        this.playerRow = row;
-        this.setPlayerIdle(direction);
-        this.publishState();
-        return true;
-    }
-
-    syncPlayerShadow() {
-        this.playerShadow.setPosition(this.player.x, this.player.y + 4);
-    }
-
-    setPlayerIdle(direction) {
-        this.direction = direction;
-        this.player.play(`level2-player-idle-${direction}`, true).setOrigin(0.5, 0.9).setScale(playerScale);
-        this.syncPlayerShadow();
-    }
-
-    teleportForTesting(column, row) {
-        this.tweens.killTweensOf(this.player);
-        const position = level2TileToWorld(column, row);
-        this.playerColumn = column;
-        this.playerRow = row;
-        this.player.setPosition(position.x, position.y);
-        this.setPlayerIdle(this.direction ?? 'east');
-        this.publishState();
-        this.cameras.main.startFollow(this.player, true, 0.09, 0.09).centerOn(position.x, position.y);
-    }
-
-    playPlayerAnimation(name) {
-        return new Promise((resolve) => {
-            this.player.once(Phaser.Animations.Events.ANIMATION_COMPLETE, resolve);
-            this.player.play(`level2-player-${name}`, true).setOrigin(0.5, 0.9);
-            // Frame semprot 145–185 px; idle/jalan 260 px. Samakan tinggi tampilannya.
-            const scale = name.startsWith('spray-')
-                ? playerScale * 260 / this.player.frame.height : playerScale;
-            this.player.setScale(scale);
-        });
-    }
-
     async resetChallenge(challengeNumber = this.challengeNumber, animateReset = false) {
         if (animateReset) await this.playPlayerAnimation('reset');
         let checkpoint = this.map.start;
@@ -460,11 +376,9 @@ export default class Level2Scene extends Phaser.Scene {
         this.water = { 1: 0, 2: 4, 3: 0, 4: 0 }[challengeNumber] ?? 0;
         this.pump.stop().setFrame('idle');
         this.evaluationPump.stop().setFrame('idle');
-        const position = level2TileToWorld(checkpoint.column, checkpoint.row);
-        this.player.setPosition(position.x, position.y);
-        this.syncPlayerShadow();
+        const position = this.positionPlayer(checkpoint.column, checkpoint.row);
         this.setChallenge(challengeNumber);
-        this.cameras.main.startFollow(this.player, true, 0.09, 0.09).centerOn(position.x, position.y);
+        this.followPlayer(position);
         await this.playPlayerAnimation('spawn');
         this.setPlayerIdle(checkpoint.direction ?? 'east');
     }

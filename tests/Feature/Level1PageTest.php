@@ -65,6 +65,8 @@ class Level1PageTest extends TestCase
             ], false)
             ->assertSee('Hint')
             ->assertSee(asset('assets/ui/control-objective-pixel.png'), false)
+            ->assertSee('id="mission-check"', false)
+            ->assertSee(asset('assets/ui/control-mission-pixel.png'), false)
             ->assertSee(asset('assets/ui/control-hint-pixel.png'), false)
             ->assertSee(asset('assets/ui/control-settings-pixel.png'), false)
             ->assertSee('id="music-toggle"', false)

@@ -1,21 +1,22 @@
+import {
+    addWalkableRectangle,
+    isTileInSet,
+    STANDARD_MAP_SIZE,
+} from './MapGrid.js';
+
 // Peta Level 1 berhenti setelah jalur dari Pos 2 menuju petak FINISH.
-const columns = 40;
-const rows = 30;
+const { columns, rows } = STANDARD_MAP_SIZE;
 
 // Collision tetap berupa grid sederhana, walaupun visual map memakai satu PNG.
 // Setiap garis di bawah mengikuti pusat petak jalan coklat pada map baru 40 x 30.
 const walkableTiles = new Set();
 
 function addHorizontalRoad(row, startColumn, endColumn) {
-    for (let column = startColumn; column <= endColumn; column += 1) {
-        walkableTiles.add(`${column},${row}`);
-    }
+    addWalkableRectangle(walkableTiles, startColumn, row, endColumn, row);
 }
 
 function addVerticalRoad(column, startRow, endRow) {
-    for (let row = startRow; row <= endRow; row += 1) {
-        walkableTiles.add(`${column},${row}`);
-    }
+    addWalkableRectangle(walkableTiles, column, startRow, column, endRow);
 }
 
 // Jalan dari pompa menuju Pos 1 dan jembatan tengah.
@@ -39,11 +40,7 @@ const terrain = Array.from({ length: rows }, (_, row) => (
 ));
 
 export const level1Map = {
-    width: columns * 40,
-    height: 1200,
-    columns,
-    rows,
-    tileSize: 40,
+    ...STANDARD_MAP_SIZE,
     terrain,
     start: { column: 4, row: 27, direction: 'north' },
     pump: { column: 7, row: 24 },
@@ -72,25 +69,7 @@ export function getTerrain(column, row) {
 }
 
 export function isWalkable(column, row) {
-    return walkableTiles.has(`${column},${row}`);
+    return isTileInSet(walkableTiles, column, row);
 }
 
-export function isOnTile(column, row, target) {
-    return column === target.column && row === target.row;
-}
-
-export function tileToWorld(column, row) {
-    const halfTile = level1Map.tileSize / 2;
-
-    return {
-        x: column * level1Map.tileSize + halfTile,
-        y: row * level1Map.tileSize + halfTile,
-    };
-}
-
-export function worldToTile(x, y) {
-    return {
-        column: Math.floor(x / level1Map.tileSize),
-        row: Math.floor(y / level1Map.tileSize),
-    };
-}
+export { isSameTile as isOnTile, tileToWorld, worldToTile } from './MapGrid.js';

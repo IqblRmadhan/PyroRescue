@@ -1,3 +1,5 @@
+import { createDriftingEffectSprites } from './DriftingEffect.js';
+
 export const level3RouteFogTextureKey = 'level3-route-fog-cloud';
 
 export function isLevel3RouteFogTile(column, row) {
@@ -52,27 +54,12 @@ function createRouteFogTexture(scene) {
 
 export function createLevel3RouteFog(scene) {
     createRouteFogTexture(scene);
-
-    const sprites = level3RouteFogLayout.map((puff) => {
-        const sprite = scene.add.image(puff.x, puff.y, level3RouteFogTextureKey)
-            .setScale(puff.scaleX, puff.scaleY)
-            .setTint(puff.tint)
-            .setAlpha(puff.alpha)
-            .setFlipX(puff.flipX);
-        sprite.routeFogLayer = puff.layer;
-
-        scene.tweens.add({
-            targets: sprite,
-            x: puff.x + puff.driftX,
-            y: puff.y + puff.driftY,
-            duration: puff.duration,
-            delay: puff.delay,
-            ease: 'Sine.inOut',
-            yoyo: true,
-            repeat: -1,
-        });
-        return sprite;
-    });
+    const sprites = createDriftingEffectSprites(
+        scene,
+        level3RouteFogLayout,
+        level3RouteFogTextureKey,
+        (sprite, puff) => { sprite.routeFogLayer = puff.layer; },
+    );
 
     return scene.add.container(0, 0, sprites).setDepth(11);
 }

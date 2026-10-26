@@ -37,7 +37,7 @@ export function badgeForScore(levelNumber, score) {
 export function getLevelCompletionMessage(levelNumber, score) {
     const tier = badgeForScore(levelNumber, score).tier;
     const outcome = levelNumber < 3 ? `Level ${levelNumber + 1} terbuka!` : 'Penyelamatan tuntas!';
-    return `Semua challenge dan evaluasi selesai. ${outcome} Lencana ${tier} diraih; nilai hanya menentukan kualitas lencana.`;
+    return `Semua challenge dan evaluasi selesai. ${outcome} Lencana ${tier} diraih. Nilai hanya menentukan kualitas lencana.`;
 }
 
 export function canFinishLevel(completedChallenges, currentChallenge, outcome, levelNumber = 1) {

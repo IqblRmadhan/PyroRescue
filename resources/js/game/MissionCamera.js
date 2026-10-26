@@ -1,5 +1,7 @@
 import { level1Map } from './Level1Map.js';
 import { needsLevel2Water } from './Level2Challenges.js';
+import { tileToWorld } from './MapGrid.js';
+import { followMapPlayer } from './MapCameraControls.js';
 import { hideMissionLabels, showMissionLabelForTarget } from './PumpLabel.js';
 
 export function getMissionCameraTarget(level, challenge, scene, state = {}) {
@@ -54,7 +56,8 @@ export function focusMissionTarget(scene, target, reducedMotion = false, onCompl
     showMissionLabelForTarget(scene, target);
     camera.stopFollow();
     camera.panEffect.reset();
-    camera.pan(target.column * 40 + 20, target.row * 40 + 20,
+    const targetPosition = tileToWorld(target.column, target.row, scene.map?.tileSize);
+    camera.pan(targetPosition.x, targetPosition.y,
         panDuration, 'Sine.easeInOut', true);
 
     scene.missionCameraReturnEvent = scene.time.delayedCall(panDuration + holdDuration, () => {
@@ -67,7 +70,7 @@ export function focusMissionTarget(scene, target, reducedMotion = false, onCompl
         scene.missionCameraFollowEvent = scene.time.delayedCall(panDuration, () => {
             if (scene.missionCameraFocusToken !== focusToken) return;
 
-            camera.startFollow(scene.player, true, 0.09, 0.09);
+            followMapPlayer(scene);
             scene.missionCameraFollowEvent = null;
             scene.missionCameraFocusToken = null;
             scene.missionCameraActive = false;
