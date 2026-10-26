@@ -209,7 +209,7 @@ export function getGuidePresentation({ levelNumber, challengeNumber, state = {} 
     };
 }
 
-export function shouldShowMissionCheckButton(levelNumber, state = {}) {
+export function canOpenMissionCheck(levelNumber, state = {}) {
     if (levelNumber === 3) return Boolean(state.atObjective);
     if (levelNumber === 2) return Boolean(state.atPump || state.atFire || state.atFinish);
     return false;

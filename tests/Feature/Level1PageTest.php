@@ -64,6 +64,9 @@ class Level1PageTest extends TestCase
                 'id="material-dialog"',
             ], false)
             ->assertSee('Hint')
+            ->assertSee(asset('assets/ui/control-objective-pixel.png'), false)
+            ->assertSee(asset('assets/ui/control-hint-pixel.png'), false)
+            ->assertSee(asset('assets/ui/control-settings-pixel.png'), false)
             ->assertSee('id="music-toggle"', false)
             ->assertSee('id="audio-toggle"', false)
             ->assertSee('id="game-settings-toggle"', false)

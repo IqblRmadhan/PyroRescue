@@ -1851,54 +1851,38 @@
     right: 12px;
     display: flex;
     align-items: flex-start;
-    gap: 8px;
+    gap: 6px;
 }
 
 .game-settings,
 .game-hint {
     position: relative;
-    flex: 0 0 62px;
-    width: 62px;
-    height: 62px;
+    flex: 0 0 84px;
+    width: 84px;
+    height: 70px;
 }
 
 .hint-button.hint-button--objective {
-    color: #e9fbff;
-    border-color: #173b43;
-    background: radial-gradient(circle at 36% 27%, #70d5d2, #25858d 58%, #16505e 100%);
-    box-shadow: inset 0 0 0 3px #b8f2df, 0 5px 0 #102f38, 0 8px 18px #08171980;
+    color: #fff2d6;
+    border-color: #4a2c17;
+    background: radial-gradient(circle at 36% 27%, #b8834f, #825027 58%, #4f2f15 100%);
+    box-shadow: inset 0 0 0 3px #d9b184, 0 5px 0 #40250f, 0 8px 18px #08171980;
 }
 
 .hint-button.hint-button--mission-check {
     color: #fff7dc;
-    border-color: #573116;
-    background: radial-gradient(circle at 36% 27%, #d79a48, #9d5726 60%, #613117 100%);
-    box-shadow: inset 0 0 0 3px #f4d18d, 0 5px 0 #40200f, 0 8px 18px #08171980;
+    border-color: #4a2c17;
+    background: radial-gradient(circle at 36% 27%, #c18a51, #8d572c 60%, #543118 100%);
+    box-shadow: inset 0 0 0 3px #dfb77f, 0 5px 0 #40200f, 0 8px 18px #08171980;
 }
 
 .mission-focus-icon {
-    position: relative;
     display: block;
-    box-sizing: border-box;
-    width: 27px;
-    height: 27px;
-    border: 4px solid currentColor;
-    border-radius: 50%;
-    filter: drop-shadow(1px 1px #12333b);
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    filter: drop-shadow(2px 2px 0 #12333b);
 }
-
-.mission-focus-icon::before,
-.mission-focus-icon::after {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    content: '';
-    background: currentColor;
-    transform: translate(-50%, -50%);
-}
-
-.mission-focus-icon::before { width: 35px; height: 3px; }
-.mission-focus-icon::after { width: 3px; height: 35px; }
 
 .game-settings-menu {
     position: absolute;
@@ -2033,14 +2017,16 @@
 
 .hint-button {
     display: grid;
+    box-sizing: border-box;
+    grid-template-rows: 39px auto;
     place-items: center;
-    flex: 0 0 62px;
-    width: 62px;
-    height: 62px;
-    padding: 3px;
+    flex: 0 0 84px;
+    width: 84px;
+    height: 70px;
+    padding: 4px 5px 6px;
     color: #fff5c7;
     border: 4px solid #3a2519;
-    border-radius: 50%;
+    border-radius: 17px;
     background: radial-gradient(circle at 38% 30%, #ffe46f, #ef9d24 58%, #b85b20);
     box-shadow: inset 0 0 0 3px #fff09a, 0 5px 0 #57341f, 0 8px 18px #08171980;
     font-family: 'PixelFont', 'Trebuchet MS', sans-serif;
@@ -2068,18 +2054,6 @@
 .game-map-controls > .game-hint .hint-button__icon,
 .game-settings > .hint-button .hint-button__icon {
     font-size: 30px;
-}
-
-.game-map-controls > .game-hint .hint-button__label,
-.game-map-controls > .hint-button .hint-button__label,
-.game-settings > .hint-button .hint-button__label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    clip-path: inset(50%);
-    white-space: nowrap;
 }
 
 .hint-button--audio {
@@ -2111,6 +2085,16 @@
     opacity: .58;
 }
 
+.hint-button.is-unavailable:not(:disabled) {
+    cursor: pointer;
+    filter: saturate(.82) brightness(.76);
+}
+
+.hint-button.is-unavailable .control-pixel-icon,
+.hint-button.is-unavailable .hint-button__label {
+    opacity: .5;
+}
+
 .hint-button:hover:not(:disabled),
 .hint-button:focus-visible:not(:disabled) {
     filter: brightness(1.12);
@@ -2121,16 +2105,33 @@
     transform: translateY(3px);
 }
 
+.hint-button.is-unavailable:hover:not(:disabled),
+.hint-button.is-unavailable:focus-visible:not(:disabled) {
+    filter: saturate(.9) brightness(.84);
+}
+
 .hint-button__icon {
     font-family: 'Segoe UI Emoji', sans-serif;
     font-size: 27px;
     line-height: .9;
 }
 
+.control-pixel-icon {
+    display: block;
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    filter: drop-shadow(2px 2px 0 #2a170f);
+}
+
 .hint-button__label {
-    font-size: 12px;
+    align-self: center;
+    font-size: 9px;
     line-height: 1;
+    letter-spacing: .02em;
     text-shadow: 1px 1px #6f3818;
+    white-space: nowrap;
 }
 
 .hint-button--help .hint-button__label {
@@ -2419,18 +2420,28 @@
     .game-prototype.game-mobile .game-hud { grid-template-columns: auto minmax(0, 1fr); width: calc(100% - 20px); }
     .game-prototype.game-mobile .hud-counter { min-height: 48px; padding-inline: 4px; }
     .game-prototype.game-mobile .hud-counter .asset-icon { transform: scale(.7); }
-    .game-prototype.game-mobile .game-map-controls { display: grid; grid-template-columns: repeat(3, 44px); top: 68px; right: 8px; gap: 6px; }
+    .game-prototype.game-mobile .game-map-controls { display: grid; grid-template-columns: repeat(3, 64px); top: 68px; right: 8px; gap: 6px; }
     .game-prototype.game-mobile .game-map-controls .game-settings,
     .game-prototype.game-mobile .game-map-controls .game-hint {
         right: auto;
-        flex-basis: 44px;
-        width: 44px;
-        height: 44px;
+        flex-basis: 64px;
+        width: 64px;
+        height: 58px;
     }
-    .game-prototype.game-mobile .hint-button { flex-basis: 44px; width: 44px; height: 44px; border-width: 3px; }
+    .game-prototype.game-mobile .hint-button {
+        grid-template-rows: 31px auto;
+        flex-basis: 64px;
+        width: 64px;
+        height: 58px;
+        padding: 3px 3px 5px;
+        border-width: 3px;
+        border-radius: 14px;
+    }
     .game-prototype.game-mobile .hint-button__icon { font-size: 21px; }
     .game-prototype.game-mobile .game-map-controls > .game-hint .hint-button__icon,
     .game-prototype.game-mobile .game-settings > .hint-button .hint-button__icon { font-size: 24px; }
+    .game-prototype.game-mobile .control-pixel-icon { width: 28px; height: 28px; }
+    .game-prototype.game-mobile .hint-button__label { font-size: 8px; }
     .game-prototype.game-mobile #hint-text { width: min(240px, 62vw); font-size: 13px; }
     .game-prototype.game-mobile #game-container {
         height: 100%;
@@ -2834,7 +2845,7 @@
 @container (max-width: 650px) {
     .game-prototype.game-workspace .game-map-controls {
         display: grid;
-        grid-template-columns: repeat(3, 44px);
+        grid-template-columns: repeat(3, 64px);
         top: 68px;
         right: 8px;
         gap: 6px;
@@ -2842,14 +2853,24 @@
     .game-prototype.game-workspace .game-map-controls .game-settings,
     .game-prototype.game-workspace .game-map-controls .game-hint,
     .game-prototype.game-workspace .hint-button {
-        flex-basis: 44px;
-        width: 44px;
-        height: 44px;
+        flex-basis: 64px;
+        width: 64px;
+        height: 58px;
     }
-    .game-prototype.game-workspace .hint-button { border-width: 3px; }
+    .game-prototype.game-workspace .hint-button {
+        grid-template-rows: 31px auto;
+        flex-basis: 64px;
+        width: 64px;
+        height: 58px;
+        padding: 3px 3px 5px;
+        border-width: 3px;
+        border-radius: 14px;
+    }
     .game-prototype.game-workspace .hint-button__icon { font-size: 21px; }
     .game-prototype.game-workspace .game-map-controls > .game-hint .hint-button__icon,
     .game-prototype.game-workspace .game-settings > .hint-button .hint-button__icon { font-size: 24px; }
+    .game-prototype.game-workspace .control-pixel-icon { width: 28px; height: 28px; }
+    .game-prototype.game-workspace .hint-button__label { font-size: 8px; }
     .game-prototype.game-workspace .hud-counter--condition,
     .game-prototype.game-workspace .hud-counter--bekantan {
         justify-self: start;

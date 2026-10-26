@@ -33,6 +33,7 @@ class Level2PageTest extends TestCase
             ->assertSee('id="code-editor"', false)
             ->assertSee('id="mission-check"', false)
             ->assertSee('Cek Misi')
+            ->assertSee(asset('assets/ui/control-mission-pixel.png'), false)
             ->assertSee('semprot()')
             ->assertSee('isi_air = 6')
             ->assertSee('for')

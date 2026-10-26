@@ -544,12 +544,13 @@ Pembaruan penanda: START Level 3 di (7,18), FINISH di (34,18), sesuai gambar pen
 Tombol bidik **Lihat Tujuan** tersedia di kanan atas peta. Tombol memilih tujuan aktif, termasuk pompa Level 2 ketika air belum cukup, menggeser kamera secara halus ke tujuan, menampilkan label selama sorotan, menunggu sekitar dua detik, lalu kembali secara halus ke pemain. Sorotan otomatis menunggu sekitar 1,4 detik. Kontrol aksi dan gesture peta dikunci selama sorotan agar transisi tidak terputus.
 
 Pada Level 3, tombol **Lihat Tujuan** tetap tersedia dengan perilaku kamera yang
-sama seperti Level 2. Tombol **Cek Misi** dipisahkan dari kontrol kamera dan hanya
-muncul ketika pemain berdiri di titik interaksi aktif.
+sama seperti Level 2. Tombol **Cek Misi** dipisahkan dari kontrol kamera dan selalu
+terlihat. Sebelum pemain berdiri di titik interaksi aktif, tombol tampil redup dan
+ketika ditekan mengarahkan pemain menuju titik misi terlebih dahulu.
 
-Level 2 juga menyediakan tombol **Cek Misi** dengan aturan yang sama. Tombol
-muncul ketika pemain berada di pompa, api aktif, atau FINISH evaluasi, lalu
-membuka kembali arahan misi tanpa menggerakkan kamera.
+Level 2 juga menyediakan tombol **Cek Misi** dengan aturan yang sama. Di pompa,
+api aktif, atau FINISH evaluasi, tombol membuka kembali arahan misi tanpa
+menggerakkan kamera.
 
 Ketika menara pengamatan Challenge 2 dicapai, kamera menyorot kebakaran kedua.
 Asap pengamatan memudar setelah kamera tiba, label api tampil selama sorotan,

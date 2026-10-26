@@ -3,19 +3,19 @@ import assert from 'node:assert/strict';
 import {
     getChallengeBridge,
     getGuideInstruction,
-    shouldShowMissionCheckButton,
+    canOpenMissionCheck,
     explainExecutedCommands,
     GuideDialogue,
 } from '../../resources/js/game/MissionGuide.js';
 
-test('mission check appears only at interaction points on Levels 2 and 3', () => {
-    assert.equal(shouldShowMissionCheckButton(3, { atObjective: false }), false);
-    assert.equal(shouldShowMissionCheckButton(3, { atObjective: true }), true);
-    assert.equal(shouldShowMissionCheckButton(2, {}), false);
-    assert.equal(shouldShowMissionCheckButton(2, { atPump: true }), true);
-    assert.equal(shouldShowMissionCheckButton(2, { atFire: true }), true);
-    assert.equal(shouldShowMissionCheckButton(2, { atFinish: true }), true);
-    assert.equal(shouldShowMissionCheckButton(1, { atPump: true }), false);
+test('mission check becomes active only at interaction points on Levels 2 and 3', () => {
+    assert.equal(canOpenMissionCheck(3, { atObjective: false }), false);
+    assert.equal(canOpenMissionCheck(3, { atObjective: true }), true);
+    assert.equal(canOpenMissionCheck(2, {}), false);
+    assert.equal(canOpenMissionCheck(2, { atPump: true }), true);
+    assert.equal(canOpenMissionCheck(2, { atFire: true }), true);
+    assert.equal(canOpenMissionCheck(2, { atFinish: true }), true);
+    assert.equal(canOpenMissionCheck(1, { atPump: true }), false);
 });
 
 test('challenge conversations connect the previous technique to the next concept', () => {

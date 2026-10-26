@@ -192,19 +192,20 @@
                 <div class="game-map-controls" aria-label="Pengaturan dan bantuan game">
                     <button id="mission-focus" class="hint-button hint-button--objective" type="button"
                             aria-label="Lihat tujuan misi di peta" title="Lihat tujuan" disabled>
-                        <span class="mission-focus-icon" aria-hidden="true"></span>
+                        <img class="mission-focus-icon control-pixel-icon" src="{{ asset('assets/ui/control-objective-pixel.png') }}" alt="" width="36" height="36" aria-hidden="true">
                         <span class="hint-button__label">Lihat Tujuan</span>
                     </button>
                     @if($isLevel2 || $isLevel3)
                     <button id="mission-check" class="hint-button hint-button--mission-check" type="button"
-                            aria-label="Buka penjelasan misi saat ini" title="Cek misi" hidden disabled>
-                        <span class="hint-button__icon" aria-hidden="true">&#128203;</span>
+                            aria-label="Buka penjelasan misi saat ini" aria-disabled="true"
+                            title="Datangi titik misi terlebih dahulu" disabled>
+                        <img class="hint-button__icon control-pixel-icon" src="{{ asset('assets/ui/control-mission-pixel.png') }}" alt="" width="36" height="36" aria-hidden="true">
                         <span class="hint-button__label">Cek Misi</span>
                     </button>
                     @endif
                     <div id="game-hint" class="game-hint">
                         <button id="hint" class="hint-button hint-button--help" type="button" aria-label="Buka hint" aria-expanded="false" aria-controls="hint-text">
-                            <span class="hint-button__icon" aria-hidden="true">&#128161;</span>
+                            <img class="hint-button__icon control-pixel-icon" src="{{ asset('assets/ui/control-hint-pixel.png') }}" alt="" width="36" height="36" aria-hidden="true">
                             <span class="hint-button__label">Hint</span>
                         </button>
                         <p id="hint-text" aria-live="polite" hidden>Susun instruksi dari atas ke bawah.</p>
@@ -212,7 +213,7 @@
                     <div class="game-settings">
                         <button id="game-settings-toggle" class="hint-button hint-button--settings" type="button"
                                 aria-label="Buka pengaturan game" aria-expanded="false" aria-controls="game-settings-menu">
-                            <span class="hint-button__icon" aria-hidden="true">&#9881;</span>
+                            <img class="hint-button__icon control-pixel-icon" src="{{ asset('assets/ui/control-settings-pixel.png') }}" alt="" width="36" height="36" aria-hidden="true">
                             <span class="hint-button__label">Setelan</span>
                         </button>
                         <div id="game-settings-menu" class="game-settings-menu" role="menu" aria-label="Pengaturan game" hidden>

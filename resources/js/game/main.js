@@ -28,7 +28,7 @@ import {
     getChallengeBridge,
     getGuideInstruction,
     getGuidePresentation,
-    shouldShowMissionCheckButton,
+    canOpenMissionCheck,
     explainExecutedCommands,
     GuideDialogue,
 } from './MissionGuide.js';
@@ -290,8 +290,13 @@ function updateControls() {
     clearButton.disabled = locked;
     missionFocusButton.disabled = locked;
     if (missionCheckButton) {
+        const missionCheckAvailable = canOpenMissionCheck(levelNumber, latestState);
         missionCheckButton.disabled = locked;
-        missionCheckButton.hidden = !shouldShowMissionCheckButton(levelNumber, latestState);
+        missionCheckButton.classList.toggle('is-unavailable', !missionCheckAvailable);
+        missionCheckButton.setAttribute('aria-disabled', String(!missionCheckAvailable));
+        missionCheckButton.title = missionCheckAvailable
+            ? 'Buka penjelasan misi saat ini'
+            : 'Datangi titik misi terlebih dahulu';
     }
     const tutorialButton = document.getElementById('tutorial-open');
     if (tutorialButton) tutorialButton.disabled = locked;
@@ -734,7 +739,7 @@ missionFocusButton.addEventListener('click', () => {
     showMissionTarget(undefined, 2000);
 });
 missionCheckButton?.addEventListener('click', () => {
-    if (areControlsLocked() || !shouldShowMissionCheckButton(levelNumber, latestState)) return;
+    if (areControlsLocked()) return;
     gameAudio.play('uiClick');
     hideHint();
     renderGuide(true);
