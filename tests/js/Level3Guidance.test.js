@@ -19,8 +19,17 @@ test('first route decision connects the visible fog with jalur_aman', () => {
     const guide = getLevel3Guidance(1, { step: 2, atObjective: true });
     assert.match(guide.message, /kabut tebal/i);
     assert.match(guide.message, /jalur_aman/);
-    assert.match(guide.message, /True berarti jalur utama aman/);
-    assert.match(guide.message, /False berarti jalur tersebut tidak dapat dilewati/);
+    assert.match(guide.message, /jika kondisinya benar \(True\).*kode di dalam if.*atas\(3\)/i);
+    assert.match(guide.message, /jika kondisinya salah \(False\).*kode di dalam else.*kanan\(2\)/i);
+});
+
+test('arriving at the first marker introduces the evacuation post before the pump', () => {
+    const guide = getLevel3Guidance(1, { step: 1, atObjective: false });
+
+    assert.match(guide.message, /Kamu sudah tiba di Pos Evakuasi/i);
+    assert.match(guide.message, /tempat aman.*mengantar setiap bekantan/i);
+    assert.match(guide.message, /bawa mereka kembali ke pos ini/i);
+    assert.match(guide.message, /Misi: pergi ke titik biru pompa/i);
 });
 test('water guidance distinguishes final amount from added water', () => {
  const guide=getLevel3Guidance(2,{step:2,atPump:true,water:3});
@@ -46,8 +55,8 @@ test('rescue guidance explains if and else as an everyday safety decision',()=>{
  assert.match(guide.analogy.intro,/gerbang keselamatan/);
  assert.deepEqual(guide.analogy.rows.map((row)=>[row.label,row.text]),[
   ['Pertanyaan','Apakah api sudah padam?'],
-  ['Jika True (if)','Api padam: selamatkan bekantan.'],
-  ['Jika False (else)','Api masih menyala: gunakan bawah(1).'],
+  ['Jika benar (if)','Api padam: kode selamatkan_bekantan() dijalankan.'],
+  ['Jika salah (else)','Api masih menyala: kode bawah(1) dijalankan.'],
  ]);
  assert.match(guide.message,/api_padam.*bawah\(1\)/i);
 });
@@ -62,9 +71,9 @@ test('horizontal route guidance follows the visible road',()=>{
  const guide=getLevel3Guidance(3,{step:1,atObjective:true});
  assert.match(guide.message,/jalur_aman/);
  assert.deepEqual(guide.analogy.rows.map((row)=>row.text),[
-  'Apakah jalur_aman bernilai True?',
-  'Ke kanan 2 petak menuju penanda.',
-  'Ke kiri 2 petak untuk kembali.',
+  'Apakah jalur_aman menunjukkan jalan aman?',
+  'Kode kanan(2) dijalankan menuju penanda.',
+  'Kode kiri(2) dijalankan untuk kembali.',
  ]);
  assert.equal(guide.code,'');
 });

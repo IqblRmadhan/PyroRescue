@@ -19,6 +19,15 @@ export function getMissionCameraTarget(level, challenge, scene, state = {}) {
     return scene.map.fires[challenge]?.action;
 }
 
+export function getOpeningMissionCameraTarget(level, challenge, scene) {
+    if (level !== 3) return null;
+
+    const stepIndex = scene.mission?.step ?? 0;
+    if (challenge === 1 && stepIndex === 0) return scene.map.post;
+
+    return scene.activeStep?.target ?? null;
+}
+
 export function shouldFocusLevel2ObjectiveAfterWaterChange(
     challenge,
     initialWater,

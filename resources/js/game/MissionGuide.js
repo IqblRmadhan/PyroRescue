@@ -238,7 +238,7 @@ export function explainExecutedCommands({ levelNumber, challengeNumber, commands
             if (command.operator) {
                 const [leftName, rightName] = command.condition.split(command.operator).map(part => part.trim());
                 const operatorMeaning = command.operator === '>=' ? 'lebih besar atau sama dengan' : command.operator;
-                messages.push(`${leftName} = ${command.leftValue}, ${rightName} = ${command.rightValue}. ${command.operator} berarti ${operatorMeaning}. Hasil ${command.result ? 'True' : 'False'} → blok ${selectedBlock}.`);
+                messages.push(`${leftName} = ${command.leftValue}, ${rightName} = ${command.rightValue}. ${command.operator} berarti ${operatorMeaning}. Hasil pemeriksaan ${command.result ? 'benar (True)' : 'salah (False)'}, sehingga kode di dalam blok ${selectedBlock} dijalankan.`);
             } else {
                 const meanings = {
                     jalur_aman: command.result ? 'jalur yang diperiksa aman' : 'jalur yang diperiksa belum aman',
@@ -246,7 +246,7 @@ export function explainExecutedCommands({ levelNumber, challengeNumber, commands
                     hewan_terjebak: command.result ? 'bekantan perlu diselamatkan' : 'bekantan tidak terjebak',
                 };
                 const meaning = meanings[command.condition] ?? `kondisi bernilai ${command.result ? 'benar' : 'salah'}`;
-                messages.push(`${command.condition} = ${command.result ? 'True' : 'False'} (${meaning}) → blok ${selectedBlock}.`);
+                messages.push(`Pemeriksaan ${command.condition} menghasilkan ${command.result ? 'benar (True)' : 'salah (False)'}: ${meaning}. Karena itu, kode di dalam blok ${selectedBlock} dijalankan.`);
             }
         } else if (command.type === 'rescue') {
             messages.push('Kondisi aman. Bekantan mengikuti saya; saya harus mengantarnya ke pos sebelum dihitung selamat.');
@@ -254,7 +254,7 @@ export function explainExecutedCommands({ levelNumber, challengeNumber, commands
             messages.push('Satwa tidak terjebak. Saya melanjutkan patroli.');
         } else if (command.type === 'conditional') {
             const branch = command.fireOut ? 'if' : command.whenFalse === null ? 'tidak ada blok' : 'else';
-            messages.push(`api_padam bernilai ${command.fireOut ? 'True' : 'False'}, sehingga ${branch} dijalankan. Status bekantan sekarang "${command.status}". if memeriksa kondisi; assignment di dalam blok menyimpan status.`);
+            messages.push(`Pemeriksaan api_padam menghasilkan ${command.fireOut ? 'benar (True)' : 'salah (False)'}, sehingga kode di dalam ${branch} dijalankan. Status bekantan sekarang "${command.status}". if memeriksa kondisi; assignment di dalam blok menyimpan status.`);
         } else if (command.type === 'transferWater') {
             messages.push(`air_pos = isi_air menyalin nilai ${water} ke air_pos. isi_air masih ${water}; assignment Python tidak menghapus variabel asal.`);
         } else if (command.type === 'initializePostWater') {

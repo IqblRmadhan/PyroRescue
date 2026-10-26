@@ -372,7 +372,7 @@
                     <span class="learning-eyebrow">BELAJAR SAMBIL MENYELAMATKAN</span>
                     @if($isLevel3)
                     <h2>Percabangan &amp; penyelamatan bekantan</h2>
-                    <p><code>api_padam</code> bernilai <code>True</code> jika api padam dan <code>False</code> jika masih menyala. Sistem memperbarui kondisi setelah penyemprotan. Gunakan <code>if</code> untuk memeriksanya dan <code>else</code> sebagai alternatif.</p>
+                    <p>Jika pemeriksaan <code>api_padam</code> benar (<code>True</code>), kode di dalam <code>if</code> dijalankan. Jika salah (<code>False</code>), api masih menyala dan kode di dalam <code>else</code> dijalankan. Sistem memperbarui kondisi setelah penyemprotan.</p>
                     @elseif($isLevel2)
                     <h2>Semprotan &amp; perulangan</h2>
                     <p>Di pompa, <code>isi_air = 6</code> mengisi tangki untuk enam semprotan. Setiap <code>semprot()</code> memakai satu unit. Gunakan <code>for</code> dan <code>range()</code> untuk mengulang aksi sesuai kebutuhan api.</p>

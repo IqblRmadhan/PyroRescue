@@ -5,7 +5,7 @@ import { level1Map } from '../../resources/js/game/Level1Map.js';
 import { level2Map } from '../../resources/js/game/Level2Map.js';
 import { level3Map } from '../../resources/js/game/Level3Map.js';
 
-const { focusMissionTarget, getMissionCameraTarget } = MissionCamera;
+const { focusMissionTarget, getMissionCameraTarget, getOpeningMissionCameraTarget } = MissionCamera;
 test('camera selects the next objective across all levels', () => {
     assert.deepEqual(getMissionCameraTarget(1, 2, {}), level1Map.post1Action);
     assert.deepEqual(getMissionCameraTarget(2, 3, {map:level2Map}), level2Map.fires[3].action);
@@ -50,6 +50,24 @@ test('camera selects the next objective across all levels', () => {
         definitions: { 4: { requiredWater: 5 } },
     }, { water: 0, fireOut: true }), level2Map.finish);
     assert.deepEqual(getMissionCameraTarget(3, 1, {activeStep:{target:level3Map.post}}), level3Map.post);
+});
+
+test('Level 3 opening camera points to the evacuation post before the first guide', () => {
+    const freshScene = {
+        map: level3Map,
+        mission: { step: 0 },
+        activeStep: { target: level3Map.post },
+    };
+    assert.deepEqual(getOpeningMissionCameraTarget(3, 1, freshScene), level3Map.post);
+
+    const resumedTarget = level3Map.pump.action;
+    const resumedScene = {
+        map: level3Map,
+        mission: { step: 1 },
+        activeStep: { target: resumedTarget },
+    };
+    assert.deepEqual(getOpeningMissionCameraTarget(3, 1, resumedScene), resumedTarget);
+    assert.equal(getOpeningMissionCameraTarget(2, 1, resumedScene), null);
 });
 
 test('camera focuses the fire only when the Level 2 water target is reached', () => {

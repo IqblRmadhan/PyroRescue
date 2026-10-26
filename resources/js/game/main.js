@@ -19,6 +19,7 @@ import level3Challenges, { getLevel3Hints, getLevel3WaterTarget } from './Level3
 import {
     focusMissionTarget,
     getMissionCameraTarget,
+    getOpeningMissionCameraTarget,
     shouldFocusLevel2ObjectiveAfterWaterChange,
 } from './MissionCamera.js';
 import { renderFireStatus } from './FireStatusHud.js';
@@ -307,18 +308,23 @@ function showMissionTarget(target = getMissionCameraTarget(
     currentChallenge,
     scene,
     latestState,
-), holdDuration = 1400) {
-    if (!target) return;
+), holdDuration = 1400, onComplete = () => {}) {
+    if (!target) {
+        onComplete();
+        return;
+    }
 
     cameraFocusInProgress = true;
     updateControls();
     const started = focusMissionTarget(scene, target, reducedMotion.matches, () => {
         cameraFocusInProgress = false;
         updateControls();
+        onComplete();
     }, holdDuration);
     if (!started) {
         cameraFocusInProgress = false;
         updateControls();
+        onComplete();
     }
 }
 
@@ -712,6 +718,9 @@ const scene = new Scene({
                     editor.setSelectionRange(placeholderStart, placeholderStart + 3);
                 });
                 updateControls();
+            } else if (isLevel3) {
+                const openingTarget = getOpeningMissionCameraTarget(levelNumber, currentChallenge, scene);
+                showMissionTarget(openingTarget, 1400, () => renderGuide(true));
             } else {
                 renderGuide(true);
             }

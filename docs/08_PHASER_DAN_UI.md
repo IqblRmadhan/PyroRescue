@@ -231,6 +231,9 @@ kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuk
   memakai mission-guide.png. Story Level 3 mempunyai briefing dan tutorial sendiri.
 - Dialog pada titik keputusan memakai konteks singkat dan bagian **Misi**.
   Evaluasi tetap menguji seluruh kondisi tanpa kisi-kisi jawaban.
+- Dialog percabangan menjelaskan akibat terlebih dahulu dengan pola **jika benar,
+  kode di dalam if dijalankan** dan **jika salah, kode di dalam else dijalankan**.
+  Istilah Python `True` dan `False` tetap ditampilkan dalam tanda kurung.
 - Checklist submisi ditampilkan satu kolom sesuai urutan pengerjaan.
 - Checklist target pada seluruh level ditampilkan satu kolom dari atas ke bawah
   agar urutan misi berikutnya terbaca berurutan, bukan menyamping ke kanan.
@@ -550,6 +553,12 @@ Pada Level 3, tombol **Lihat Tujuan** tetap tersedia dengan perilaku kamera yang
 sama seperti Level 2. Tombol **Cek Misi** dipisahkan dari kontrol kamera dan selalu
 terlihat. Sebelum pemain berdiri di titik interaksi aktif, tombol tampil redup dan
 ketika ditekan mengarahkan pemain menuju titik misi terlebih dahulu.
+Setelah story Level 3 selesai, kamera lebih dahulu menyorot Pos Evakuasi sebagai
+tujuan pembuka, lalu kembali mengikuti pemain sebelum dialog arahan pertama tampil.
+Jika pemain melanjutkan checkpoint, sorotan memakai target submisi yang sedang aktif.
+Ketika pemain pertama kali mencapai penanda merah Pos Evakuasi, dialog menjelaskan
+bahwa pos tersebut adalah tempat aman untuk mengantar bekantan yang berhasil
+diselamatkan, kemudian mengarahkan pemain menuju pompa.
 
 Level 2 juga menyediakan tombol **Cek Misi** dengan aturan yang sama. Di pompa,
 api aktif, atau FINISH evaluasi, tombol membuka kembali arahan misi tanpa
