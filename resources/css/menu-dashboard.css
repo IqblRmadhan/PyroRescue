@@ -13,7 +13,7 @@
 @keyframes menu-note-bounce { to { transform: translateY(-3px) rotate(7deg); } }
 .menu-player { display: flex; align-items: center; gap: 9px; color: #f5f1df; text-decoration: none; }
 .menu-player:hover .menu-player__avatar { border-color: #ffdb8d; background: #315d65; }
-.menu-player__avatar { display: grid; place-items: center; width: 35px; height: 35px; border: 1px solid #a7baca77; border-radius: 10px; background: #27445a; color: #ffdc83; font-weight: 800; }
+.menu-player__avatar { --avatar-size: 35px; border: 1px solid #a7baca77; border-radius: 10px; }
 .menu-player small { display: block; margin-top: 3px; color: #91afbd; font-size: 10px; }
 .menu-flash { margin: 0; padding: 16px 24px; background: #fff0c9; color: #5d4224; text-align: center; }
 .menu-coming-soon { margin-top: 16px; }

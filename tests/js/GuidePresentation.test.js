@@ -46,6 +46,11 @@ test('Level 1 challenges receive field analogies and marker scaffolds', () => {
     });
     assert.match(addition.analogy.title, /Pertambahan/);
     assert.equal(addition.code, 'isi_air += ...');
+
+    const delivery = getGuidePresentation({
+        levelNumber: 1, challengeNumber: 3, state: { atPost2: true, water: 5 },
+    });
+    assert.equal(delivery.code, 'air_pos = ...\nair_pos += ...\nisi_air = ...');
 });
 
 test('Level 2 loop challenges explain repetition with boxed steps', () => {

@@ -17,7 +17,7 @@ test('isi_air with the required amount completes the variable challenge', () => 
 });
 
 test('isi_air must contain exactly the amount requested by Challenge 1', () => {
-    for (const water of [0, 2, 4, 5]) {
+    for (const water of [0, 2]) {
         const result = validator.validateVariable(`isi_air = ${water}`, 3);
 
         assert.equal(result.syntaxValid, true);
@@ -27,7 +27,13 @@ test('isi_air must contain exactly the amount requested by Challenge 1', () => {
             commands: [{ type: 'setWater', amount: water }],
         });
     }
-    assert.equal(validator.validateVariable('isi_air = 10', 3).syntaxValid, false);
+    for (const water of [4, 5, 6, 10]) {
+        const result = validator.validateVariable(`isi_air = ${water}`, 3);
+        assert.equal(result.syntaxValid, false);
+        assert.equal(result.exceededWaterTarget, true);
+        assert.equal(result.actions, null);
+        assert.match(result.message, /3 unit/);
+    }
 });
 
 test('Challenge 2 adds two units to the saved water at Pos 1', () => {
@@ -38,6 +44,11 @@ test('Challenge 2 adds two units to the saved water at Pos 1', () => {
     assert.deepEqual(result.actions.commands.at(-1), { type: 'addWater', amount: 2 });
     for (const code of ['isi_air = 5', 'isi_air = isi_air + 3', 'isi_air += 3', 'isi_air -= 2']) {
         assert.equal(validator.validateVariable(code, 5, 2).syntaxValid, false, code);
+    }
+    for (const code of ['isi_air += 3', 'isi_air = isi_air + 3', 'isi_air += 2\nisi_air += 2']) {
+        const overfill = validator.validateVariable(code, 5, 2);
+        assert.equal(overfill.exceededWaterTarget, true);
+        assert.equal(overfill.actions, null);
     }
 });
 

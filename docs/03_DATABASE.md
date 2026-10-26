@@ -18,6 +18,9 @@ user_level_progress
 challenge_attempts
 ```
 
+Kolom `avatar_character` pada `users` menyimpan pilihan salah satu dari delapan
+avatar karakter PyroRescue. Unggah foto pemain tidak digunakan.
+
 ## `levels`
 
 Kolom:

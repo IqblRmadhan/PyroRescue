@@ -27,15 +27,15 @@ class PlayerProgress
             $previousCompleted = $previousCompleted && $completed;
         }
         $achievements = [
-            ['key' => 'water', 'title' => 'Pasokan Pertama', 'description' => 'Ambil air di pompa pada Challenge 1 Level 1.', 'earned' => $levels[1]['challenges'] >= 1],
-            ['key' => 'post', 'title' => 'Pasokan Pos 1', 'description' => 'Tambahkan 2 unit pada persediaan di Pos 1.', 'earned' => $levels[1]['challenges'] >= 2],
-            ['key' => 'supply', 'title' => 'Ahli Variabel', 'description' => 'Selesaikan pengiriman air dan capai FINISH Level 1.', 'earned' => $levels[1]['completed']],
-            ['key' => 'spark', 'title' => 'Api Pertama Padam', 'description' => 'Padamkan titik api pertama di Level 2.', 'earned' => $levels[2]['challenges'] >= 1],
-            ['key' => 'loop', 'title' => 'Aksi Berulang', 'description' => 'Padamkan api Challenge 2 Level 2 menggunakan perulangan.', 'earned' => $levels[2]['challenges'] >= 2],
-            ['key' => 'shield', 'title' => 'Penjaga Hutan', 'description' => 'Tuntaskan evaluasi mandiri dan capai FINISH Level 2.', 'earned' => $levels[2]['completed']],
-            ['key' => 'habitat', 'title' => 'Pelindung Habitat', 'description' => 'Amankan habitat pada Challenge 1 Level 3.', 'earned' => $levels[3]['challenges'] >= 1],
-            ['key' => 'branch', 'title' => 'Ahli Keputusan', 'description' => 'Gunakan percabangan pada Challenge 3 Level 3.', 'earned' => $levels[3]['challenges'] >= 3],
-            ['key' => 'rescue', 'title' => 'Sahabat Bekantan', 'description' => 'Selesaikan seluruh challenge dan evaluasi penyelamatan Level 3.', 'earned' => $levels[3]['completed']],
+            ['key' => 'water', 'title' => 'Variabel Pertama', 'description' => 'Selesaikan Challenge 1 Level 1: simpan nilai dengan isi_air = 3.', 'earned' => $levels[1]['challenges'] >= 1],
+            ['key' => 'post', 'title' => 'Operator Gabungan', 'description' => 'Selesaikan Challenge 2 Level 1: perbarui nilai dengan isi_air += 2.', 'earned' => $levels[1]['challenges'] >= 2],
+            ['key' => 'supply', 'title' => 'Ahli Penugasan', 'description' => 'Tuntaskan Level 1 dengan menerapkan variabel dan penugasan nilai.', 'earned' => $levels[1]['completed']],
+            ['key' => 'spark', 'title' => 'Pemanggil Fungsi', 'description' => 'Selesaikan Challenge 1 Level 2: panggil semprot() sebagai aksi dalam kode.', 'earned' => $levels[2]['challenges'] >= 1],
+            ['key' => 'loop', 'title' => 'Pengguna for', 'description' => 'Selesaikan Challenge 2 Level 2 dengan for dan range(4).', 'earned' => $levels[2]['challenges'] >= 2],
+            ['key' => 'shield', 'title' => 'Ahli Perulangan', 'description' => 'Tuntaskan Level 2 dengan menggabungkan variabel dan perulangan.', 'earned' => $levels[2]['completed']],
+            ['key' => 'habitat', 'title' => 'Pembaca Kondisi', 'description' => 'Selesaikan Challenge 1 Level 3 dengan if dan else.', 'earned' => $levels[3]['challenges'] >= 1],
+            ['key' => 'branch', 'title' => 'Penyusun Percabangan', 'description' => 'Selesaikan Challenge 3 Level 3 dengan percabangan bersarang.', 'earned' => $levels[3]['challenges'] >= 3],
+            ['key' => 'rescue', 'title' => 'Arsitek Logika Python', 'description' => 'Tuntaskan Level 3 dengan kondisi, percabangan, dan perulangan.', 'earned' => $levels[3]['completed']],
         ];
         foreach ([1 => 2, 2 => 5, 3 => 8] as $number => $index) {
             $score = $levels[$number]['score'];

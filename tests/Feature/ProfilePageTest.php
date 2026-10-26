@@ -5,17 +5,19 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Models\UserLevelProgress;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
 
 class ProfilePageTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_home_about_section_introduces_developers_and_shows_the_new_footer(): void
+    public function test_home_links_to_the_developers_page_and_shows_the_footer(): void
     {
-        $this->get('/')->assertOk()->assertSee('Kenali Pengembang')
-            ->assertSee('Iqbal')->assertSee('Indra')->assertSee('class="site-footer"', false);
+        $this->get('/')->assertOk()->assertSee(route('developers'), false)
+            ->assertSee('class="site-footer"', false);
     }
 
     public function test_player_finds_progress_achievements_and_settings_in_profile_instead_of_menu(): void
@@ -27,6 +29,11 @@ class ProfilePageTest extends TestCase
             ->assertDontSee('id="progress"', false)->assertDontSee('id="pencapaian"', false);
         $this->get('/profile')->assertOk()->assertSee('Penjaga Hutan')
             ->assertSee('Progres Level')->assertSee('Pencapaian')
+            ->assertSee('Variabel Pertama')->assertSee('Operator Gabungan')
+            ->assertSee('Ahli Perulangan')->assertSee('Penyusun Percabangan')
+            ->assertSee('Karakter PyroRescue')->assertSee('Pemadam Perempuan')
+            ->assertSee('Penjaga Hutan')->assertSee('Teknisi Air')
+            ->assertDontSee('type="file"', false)
             ->assertSee('Musik')->assertSee('Efek suara')
             ->assertSee('Tampilan')->assertSee('Kenyamanan')
             ->assertSee('Hapus akun');
@@ -41,6 +48,9 @@ class ProfilePageTest extends TestCase
             ->assertSee('Profil terkunci');
         $this->get('/profile')->assertRedirect(route('register'));
         $this->patch('/profile', ['name' => 'Baru'])->assertForbidden();
+        $this->patch(route('profile.avatar.update'), [
+            'avatar_character' => 'pyro',
+        ])->assertForbidden();
         $this->delete('/profile', ['password' => 'password'])->assertForbidden();
     }
 
@@ -78,5 +88,39 @@ class ProfilePageTest extends TestCase
             'password_confirmation' => 'rahasia-baru',
         ])->assertRedirect(route('profile'));
         $this->assertTrue(Hash::check('rahasia-baru', $user->fresh()->password));
+    }
+
+    public function test_player_can_choose_each_new_character_avatar(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
+        foreach (['female-firefighter', 'forest-ranger', 'water-technician'] as $character) {
+            $this->patch(route('profile.avatar.update'), [
+                'avatar_character' => $character,
+            ])->assertRedirect(route('profile'));
+
+            $this->assertSame($character, $user->fresh()->avatar_character);
+            $this->get(route('main-menu'))->assertSee('player-avatar__art--'.$character);
+        }
+    }
+
+    public function test_avatar_upload_is_removed_and_unknown_characters_are_rejected(): void
+    {
+        Storage::fake('public');
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
+        $this->patch(route('profile.avatar.update'), [
+            'avatar_type' => 'photo',
+            'avatar_photo' => UploadedFile::fake()->image('pemain.jpg', 200, 200),
+        ])->assertSessionHasErrors('avatar_character');
+        $this->patch(route('profile.avatar.update'), [
+            'avatar_character' => 'tidak-ada',
+        ])->assertSessionHasErrors('avatar_character');
+
+        $this->assertSame('pyro', $user->fresh()->avatar_character);
+        $this->assertSame([], Storage::disk('public')->allFiles('avatars'));
+        $this->get('/profile/avatar')->assertStatus(405);
     }
 }

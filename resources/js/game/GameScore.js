@@ -1,7 +1,10 @@
 export const CODE_ERROR_PENALTY = 5;
 export const COLLISION_PENALTY = 10;
 
-export function getMistakePenalty(levelNumber, challengeNumber, collision = false) {
+export function getMistakePenalty(levelNumber, challengeNumber, collision = false, exceededWaterTarget = false) {
+    if (Number(levelNumber) === 1 && [1, 2].includes(Number(challengeNumber)) && exceededWaterTarget) {
+        return CODE_ERROR_PENALTY;
+    }
     if ([1, 2, 3].includes(Number(levelNumber)) && Number(challengeNumber) < 4) {
         return collision ? CODE_ERROR_PENALTY : 0;
     }
@@ -28,7 +31,7 @@ export function starsForFinish(score, missionComplete) {
 export function badgeForScore(levelNumber, score) {
     const stars = starsForScore(score, true);
     return {
-        title: { 1: 'Ahli Variabel', 2: 'Penjaga Hutan', 3: 'Sahabat Bekantan' }[levelNumber],
+        title: { 1: 'Ahli Penugasan', 2: 'Ahli Perulangan', 3: 'Arsitek Logika Python' }[levelNumber],
         tier: ['Tuntas', 'Perunggu', 'Perak', 'Emas'][stars],
         style: ['complete', 'bronze', 'silver', 'gold'][stars],
     };

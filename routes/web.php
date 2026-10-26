@@ -12,6 +12,8 @@ Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
+Route::view('/pengembang', 'developers')->name('developers');
+
 Route::get('/login', [LoginController::class, 'create'])->name('login');
 Route::post('/login', [LoginController::class, 'store'])->name('login.store');
 Route::post('/login/guest', [LoginController::class, 'guest'])->name('login.guest');
@@ -26,6 +28,7 @@ Route::middleware('player')->group(function () {
     Route::get('/main-menu', [MainMenuController::class, 'index'])->name('main-menu');
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::patch('/profile/avatar', [ProfileController::class, 'updateAvatar'])->name('profile.avatar.update');
     Route::patch('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::get('/download-modul', function () {

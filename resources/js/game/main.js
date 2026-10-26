@@ -794,7 +794,7 @@ async function runCode() {
         try {
             gameAudio.play('commandError');
             showCodeError(result.message);
-            const penalty = getMistakePenalty(levelNumber, currentChallenge, false);
+            const penalty = getMistakePenalty(levelNumber, currentChallenge, false, result.exceededWaterTarget);
             if (penalty > 0) await applyDamage(penalty);
         } finally {
             operationInProgress = false;

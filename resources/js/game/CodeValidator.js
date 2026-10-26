@@ -122,6 +122,7 @@ export default class CodeValidator {
             missionSuccess: false,
             message: '',
             actions: null,
+            exceededWaterTarget: false,
         };
         const lines = code.replace(/\r\n?/g, '\n').split('\n')
             .map((line) => line.split('#')[0].trimEnd())
@@ -167,7 +168,18 @@ export default class CodeValidator {
             const movementMatch = line.match(/^(atas|bawah|kanan|kiri)[ \t]*\([ \t]*(0|[1-9][0-9]*)[ \t]*\)$/);
 
             if (waterAddition || compoundAddition) {
-                if (challengeNumber !== 2 || hasAddition || Number((waterAddition || compoundAddition)[1]) !== 2) {
+                const addedWater = Number((waterAddition || compoundAddition)[1]);
+                if (challengeNumber === 2 && hasAddition) {
+                    result.exceededWaterTarget = true;
+                    result.message = 'Pos 1 cukup menambah air satu kali. Tangki sudah mencapai kapasitas 5 unit; tambahan lagi mengurangi nilai.';
+                    return result;
+                }
+                if (challengeNumber === 2 && addedWater > 2) {
+                    result.exceededWaterTarget = true;
+                    result.message = 'Pos 1 hanya menambah 2 unit ke tangki berisi 3. Tangki maksimal 5 unit; tambahan berlebih mengurangi nilai.';
+                    return result;
+                }
+                if (challengeNumber !== 2 || addedWater !== 2) {
                     result.message = 'Di Pos 1, tambahkan tepat 2 unit dengan isi_air += 2.';
                     return result;
                 }
@@ -188,18 +200,19 @@ export default class CodeValidator {
                         ? 'Pada evaluasi, gunakan perintah gerak menuju FINISH.'
                         : challengeNumber === 2
                             ? 'Gunakan isi_air += 2 agar nilai lama dibaca sebelum ditambah.'
-                            : 'Salin nilai ke air_pos dahulu, lalu kosongkan tangki dengan isi_air = 0.';
+                            : 'Di Pos 2, mulai dengan air_pos = 0, tambahkan isi_air, lalu kosongkan tangki dengan isi_air = 0.';
                     return result;
                 }
 
                 water = Number(waterAssignment[1]);
 
-                if (!Number.isSafeInteger(water)) {
-                    result.message = 'Jumlah air terlalu besar. Gunakan bilangan bulat yang lebih kecil.';
+                if (water > requiredWater) {
+                    result.exceededWaterTarget = true;
+                    result.message = `Di pompa, ambil tepat ${requiredWater} unit air. Tangki maksimal 5 unit; mengambil lebih dari target mengurangi nilai.`;
                     return result;
                 }
-                if (water > 5) {
-                    result.message = 'Kapasitas tangki Level 1 maksimal 5 unit air.';
+                if (!Number.isSafeInteger(water)) {
+                    result.message = 'Jumlah air terlalu besar. Gunakan bilangan bulat yang lebih kecil.';
                     return result;
                 }
 
@@ -215,7 +228,7 @@ export default class CodeValidator {
                 }
 
                 if (hasPostAssignment || hasPostInitialization || hasPostAddition || hasClearedWater) {
-                    result.message = 'Pilih satu cara: air_pos = isi_air, atau air_pos = 0 lalu air_pos += isi_air.';
+                    result.message = 'Di Pos 2, tulis air_pos = 0, air_pos += isi_air, lalu isi_air = 0.';
                     return result;
                 }
 
@@ -276,7 +289,7 @@ export default class CodeValidator {
             result.message = challengeNumber === 4
                 ? 'Pada evaluasi, gunakan perintah gerak untuk mencapai FINISH.'
                 : challengeNumber === 3
-                    ? 'Di Pos 2, salin air_pos = isi_air atau inisialisasi air_pos = 0 lalu gunakan air_pos += isi_air. Akhiri dengan isi_air = 0.'
+                    ? 'Di Pos 2, tulis air_pos = 0, air_pos += isi_air, lalu isi_air = 0.'
                     : challengeNumber === 2
                         ? 'Gunakan perintah gerak, lalu isi_air += 2 di Pos 1.'
                         : 'Gunakan hanya perintah gerak dan isi_air = angka.';
@@ -285,7 +298,7 @@ export default class CodeValidator {
 
         const hasPostTransfer = hasPostAssignment || hasPostAddition;
         if (challengeNumber === 3 && ((hasPostInitialization && !hasPostAddition) || hasPostTransfer !== hasClearedWater)) {
-            result.message = 'Di Pos 2, salin air_pos = isi_air lalu isi_air = 0, atau inisialisasi air_pos = 0, tambahkan air_pos += isi_air, lalu kosongkan isi_air = 0 dalam satu Run.';
+            result.message = 'Di Pos 2, jalankan tiga baris berurutan: air_pos = 0, air_pos += isi_air, lalu isi_air = 0.';
             return result;
         }
 

@@ -50,7 +50,7 @@ test('successful save reports earned achievements to the game', async t => {
     t.mock.method(globalThis, 'fetch', async () => ({
         ok: true,
         json: async () => ({ saved: true, achievements: [
-            { key: 'water', title: 'Pasokan Pertama', earned: true },
+            { key: 'water', title: 'Variabel Pertama', earned: true },
         ] }),
     }));
     const sync = new ProgressSync({

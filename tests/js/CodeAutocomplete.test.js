@@ -64,14 +64,14 @@ test('autocomplete can show every supported Level 1 command', () => {
     assert.equal(suggestions[0].parameter, 'angka');
 });
 
-test('Challenge 3 autocomplete offers copying and initialized compound assignment', () => {
+test('Challenge 3 autocomplete offers the three-step post delivery', () => {
     const suggestions = createLevel1Suggestions(5, 3);
 
-    assert.equal(suggestions.length, 8);
+    assert.equal(suggestions.length, 7);
     assert.deepEqual(suggestions.slice(4).map(({ value }) => value), [
-        'air_pos = isi_air', 'isi_air = 0', 'air_pos = 0', 'air_pos += isi_air',
+        'air_pos = 0', 'air_pos += isi_air', 'isi_air = 0',
     ]);
-    assert.equal(suggestions.at(-1).kind, 'Operator gabungan');
+    assert.equal(suggestions.at(-2).kind, 'Operator gabungan');
 });
 
 test('every movement keeps its direction, example and editable step number', () => {

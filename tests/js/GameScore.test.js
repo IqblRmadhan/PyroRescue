@@ -19,11 +19,19 @@ test('training challenges encourage experiments without full HP penalties', () =
     assert.equal(getMistakePenalty(3, 4, true), COLLISION_PENALTY);
 });
 
+test('taking more than the requested water in Level 1 costs five points', () => {
+    assert.equal(getMistakePenalty(1, 1, false, true), CODE_ERROR_PENALTY);
+    assert.equal(deductScore(100, getMistakePenalty(1, 1, false, true)), 95);
+    assert.equal(getMistakePenalty(1, 2, false, true), CODE_ERROR_PENALTY);
+    assert.equal(getMistakePenalty(1, 1, false), 0);
+    assert.equal(getMistakePenalty(2, 1, false, true), 0);
+});
+
 test('every completed level earns a badge, with quality determined only by score', () => {
     for (const [score, tier] of [[1, 'Tuntas'], [69, 'Tuntas'], [70, 'Perunggu'], [84, 'Perunggu'], [85, 'Perak'], [99, 'Perak'], [100, 'Emas']]) {
         assert.equal(badgeForScore(1, score).tier, tier);
     }
-    assert.equal(badgeForScore(3, 10).title, 'Sahabat Bekantan');
+    assert.equal(badgeForScore(3, 10).title, 'Arsitek Logika Python');
 });
 
 test('FINISH requires all training challenges and successful evaluation', () => {

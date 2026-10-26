@@ -36,8 +36,12 @@
   ditampilkan pada layar hasil beserta tombol coba lagi; tautan level berikutnya
   menunggu keberhasilan penyimpanan. Saat game dibuka kembali, checkpoint
   challenge dimuat dari server. Level yang sudah selesai dapat dimainkan ulang.
-- Pencapaian Pasokan Pertama, Ahli Variabel, Aksi Berulang, dan Penjaga Hutan
-  mengikuti penyelesaian tugas terkait, tanpa tabel atau sistem inventori baru.
+- Sembilan pencapaian memakai nama dan ikon konsep Python: variabel, operator
+  gabungan, pemanggilan fungsi, perulangan, dan percabangan. Syarat perolehannya
+  tetap mengikuti penyelesaian challenge dan level terkait.
+- Pemain yang masuk dapat memilih satu dari delapan avatar karakter PyroRescue.
+  Avatar tersimpan di akun dan tampil pada profil serta menu. Tiga avatar baru
+  menggunakan aset WebP ringan; pemain tidak mengunggah foto.
 
 ## Implementasi ruang belajar Level 1
 
@@ -48,21 +52,19 @@ Pemandu tampil sebagai dialog di bagian bawah layar, dengan karakter besar di
 kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuka.
 
 - `LearningPanel.js` membaca materi dari `Level*Challenges.js` untuk ketiga level. Pada Level 1: menyimpan 3 unit,
-  menambah 2 unit dengan `isi_air += 2` di Pos 1, lalu menyalin 5 unit dan mengosongkan tangki di Pos 2.
+  menambah 2 unit dengan `isi_air += 2` di Pos 1, lalu mengirim 5 unit dengan `air_pos += isi_air` dan mengosongkan tangki di Pos 2.
 - Setelah Run gerakan selesai tepat di penanda challenge Level 1, kode gerakan
-  diganti satu kali dengan `isi_air = ...`, `isi_air += ...`, atau dua baris `air_pos = ...` dan `isi_air = ...` sesuai challenge.
+  diganti satu kali dengan `isi_air = ...`, `isi_air += ...`, atau tiga baris `air_pos = ...`, `air_pos += ...`, dan `isi_air = ...` sesuai challenge.
   Melewati penanda biru atau merah tidak mengganti kode. Isian juga tidak menimpa
   kode baru yang sedang diketik pemain selama gerakan berjalan.
 - Kamus perintah tersedia di popup Baca Materi. Klik tombol
   perintah untuk mengganti penjelasan, termasuk dengan Enter atau Spasi lewat keyboard.
 - `atas()`, `bawah()`, `kanan()`, dan `kiri()` merupakan perintah yang disediakan
   game. Materi membedakannya dari assignment Python.
-- `air_pos = isi_air` menyalin nilai. Pengosongan tangki setelah penyerahan
-  adalah aturan game, bukan perilaku assignment Python; jika diperlukan,
-  `isi_air = 0` mengosongkan tangki secara eksplisit.
-- Di Pos 2, pemain dapat memakai alternatif `air_pos = 0`, `air_pos += isi_air`,
-  lalu `isi_air = 0` dalam satu Run. `+=` membaca nilai lama; tanpa inisialisasi
-  `air_pos`, validator menolaknya.
+- Di Pos 2, pemain menginisialisasi `air_pos = 0`, menjalankan `air_pos += isi_air`,
+  lalu mengosongkan tangki secara eksplisit dengan `isi_air = 0` dalam satu Run.
+  `+=` membaca nilai lama; tanpa inisialisasi `air_pos`, validator menolaknya.
+  Bentuk penyalinan lama masih diterima validator, tetapi tidak ditampilkan dalam kisi-kisi.
 - Tombol Lihat Tujuan, Setelan, dan Hint berada di kanan atas peta. Setelan membuka panel
   Musik, SFX, Ulangi Challenge, dan Keluar ke Menu; Hint tetap terpisah.
   Tombol Hapus di samping Run Code mengosongkan editor tanpa mengulang misi.
@@ -287,7 +289,7 @@ kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuk
   mengakhiri permainan. Kelulusan tidak bergantung pada persentase.
 - HUD bintang dihapus. Setiap level selesai memberikan badge yang masuk dari
   kanan layar; kualitasnya Tuntas (<70), Perunggu (70–84), Perak (85–99),
-  atau Emas (100). Badge Level 3 adalah Sahabat Bekantan. Tamu melihat badge
+  atau Emas (100). Badge Level 3 adalah Arsitek Logika Python. Tamu melihat badge
   sesi ini tanpa menulis progres ke database.
 - Layar kemenangan tetap menampilkan tiga slot bintang: 100% mendapat 3,
   85–99% mendapat 2, 70–84% mendapat 1, dan di bawah 70% mendapat 0.
@@ -554,7 +556,7 @@ button {
 /progress
 ```
 
-Jangan buat admin panel, leaderboard, shop, atau kustomisasi avatar dulu.
+Jangan buat admin panel, leaderboard, atau shop pada tahap ini.
 
 Pembaruan penanda: START Level 3 di (7,18), FINISH di (34,18), sesuai gambar pengguna. Penanda merah api yang belum padam tetap tampak; tujuan aktif lebih terang. Kamera semua level menyorot tujuan setelah challenge selesai, dan Level 3 setelah submisi selesai, lalu kembali mengikuti pemain setelah sekitar 1,4 detik. Potret dialog ditampilkan setengah badan.
 
@@ -585,7 +587,7 @@ Kisi-kisi PyroPad: ChallengeStarterCode.js menyediakan kerangka dengan ... untuk
 
 Penyempurnaan arahan: checklist submisi diberi nomor, papan MISI dihapus (marker merah tetap ada), grid Level 3 memakai garis 1,5 px beropasitas 0,48. Arahan perjalanan hanya menjelaskan lokasi dan tujuan; instruksi serta kerangka kode muncul setelah tiba pada penanda pengerjaan. Potongan kode dialog memakai blok pre/code dengan textContent. Pengisian pompa hanya menganimasikan tambahan air, bukan seluruh isi akhir. Habitat terakhir berada di lahan cokelat pulau kiri atas: penanda (20,4), checkpoint (19,4).
 
-Level 1 terbaru: isi 3 unit di pompa. Di Pos 1 tambahkan 2 dengan `isi_air += 2` atau bentuk panjang `isi_air = isi_air + 2`. Di Pos 2 salin 5 unit melalui `air_pos = isi_air`, atau inisialisasi `air_pos = 0` lalu gunakan `air_pos += isi_air`; keduanya diikuti `isi_air = 0` dalam satu Run. Evaluasi di FINISH hanya memakai gerakan karena nilai air telah diserahkan. Nilai akhir mengatur kualitas lencana; aturan membuka level berikutnya mengikuti syarat hasil yang diterapkan game.
+Level 1 terbaru: isi tepat 3 unit di pompa; pengisian berlebih ditolak dan mengurangi 5 poin, sedangkan kapasitas tangki tetap 5. Di Pos 1 tambahkan 2 dengan `isi_air += 2`. Di Pos 2 inisialisasi `air_pos = 0`, gunakan `air_pos += isi_air`, lalu kosongkan tangki dengan `isi_air = 0` dalam satu Run. Validator masih menerima bentuk kode lama untuk progres yang tersimpan. Evaluasi di FINISH hanya memakai gerakan karena nilai air telah diserahkan. Nilai akhir mengatur kualitas lencana; aturan membuka level berikutnya mengikuti syarat hasil yang diterapkan game.
 
 ## Alat Bantu Posisi Objek Level 3
 

@@ -18,9 +18,29 @@
         @if(session('status'))<p class="profile-notice" role="status">{{ session('status') }}</p>@endif
         @if($errors->any())<div class="profile-errors" role="alert"><strong>Periksa kembali isianmu:</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
         <section class="profile-hero" aria-labelledby="profile-title">
-            <div class="profile-avatar" aria-hidden="true">{{ mb_substr($player?->name ?? 'Pemain Tamu', 0, 1) }}</div>
+            <div class="profile-hero__avatar">@include('game.partials.player-avatar', ['player' => $player, 'class' => 'profile-avatar'])<a href="#avatar">Ganti avatar</a></div>
             <div><span class="adventure-eyebrow">IDENTITAS PENJAGA HUTAN</span><h1 id="profile-title">{{ $player?->name ?? 'Pemain Tamu' }}</h1><p>{{ $player?->email ?? 'Mode tamu · progres hanya berlaku selama sesi ini' }}</p></div>
             <div class="profile-hero__stats"><span><strong>{{ $completedLevels }}</strong> / 3 level selesai</span><span><strong>{{ $earnedAchievements }}</strong> / {{ count($achievements) }} pencapaian</span><span><strong>{{ $totalStars }}</strong> / 9 bintang</span></div>
+        </section>
+
+        <section class="profile-section profile-avatar-section" id="avatar" aria-labelledby="profile-avatar-title">
+            <div class="profile-section__heading"><span class="adventure-eyebrow">TAMPIL SEBAGAI DIRIMU</span><h2 id="profile-avatar-title">Pilih Avatar</h2><p>Pilih satu dari delapan karakter PyroRescue. Avatar pilihanmu tersimpan di akun.</p></div>
+            <div class="profile-avatar-options">
+                <form class="profile-card profile-avatar-form" method="POST" action="{{ route('profile.avatar.update') }}">
+                    @csrf @method('PATCH')
+                    <h3>Karakter PyroRescue</h3>
+                    <div class="profile-avatar-choices">
+                        @foreach($avatarCharacters as $key => $name)
+                            <label class="profile-avatar-choice">
+                                <input type="radio" name="avatar_character" value="{{ $key }}" @checked(old('avatar_character', $player->avatar_character ?? 'pyro') === $key)>
+                                <span class="player-avatar player-avatar--choice" aria-hidden="true"><span class="player-avatar__art player-avatar__art--{{ $key }}"></span></span>
+                                <span>{{ $name }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                    <button type="submit">Gunakan avatar ini</button>
+                </form>
+            </div>
         </section>
 
         <section class="profile-section" id="progres" aria-labelledby="profile-progress-title">
@@ -40,7 +60,7 @@
         </section>
 
         <section class="profile-section" id="pencapaian" aria-labelledby="profile-achievements-title">
-            <div class="profile-section__heading"><span class="adventure-eyebrow">KOLEKSI LENCANA</span><h2 id="profile-achievements-title">Pencapaian</h2><p>Lencana yang diraih mengikuti progres misi dan nilai terbaikmu.</p></div>
+            <div class="profile-section__heading"><span class="adventure-eyebrow">KOLEKSI LENCANA PYTHON</span><h2 id="profile-achievements-title">Pencapaian</h2><p>Setiap lencana menandai konsep Python yang kamu pelajari saat menyelesaikan tantangan.</p></div>
             <div class="menu-achievement-grid">
                 @foreach($achievements as $achievement)
                     @php $badgeStyle = ['Emas' => 'gold', 'Perak' => 'silver', 'Perunggu' => 'bronze', 'Tuntas' => 'complete'][$achievement['tier'] ?? 'Emas']; @endphp

@@ -31,7 +31,7 @@
             </nav>
             <div class="adventure-account">
                 <button class="menu-music-toggle" type="button" data-menu-music-toggle data-music-url="{{ asset('assets/audio/menu-action-loop.wav') }}" aria-label="Putar musik menu" aria-pressed="false"><span class="menu-music-toggle__icon" aria-hidden="true">♫</span><span data-menu-music-label>Putar Musik</span></button>
-                <a class="menu-player" href="{{ route($isGuest ? 'register' : 'profile') }}" aria-label="{{ $isGuest ? 'Profil pemain terkunci, buat akun' : 'Profil '.$playerName }}"><span class="menu-player__avatar" aria-hidden="true">{{ mb_substr($playerName, 0, 1) }}</span><span><span class="adventure-account__name" title="{{ $playerName }}">{{ $playerName }}</span><small>{{ $isGuest ? 'Profil terkunci' : 'Profil pemain' }}</small></span></a>
+                <a class="menu-player" href="{{ route($isGuest ? 'register' : 'profile') }}" aria-label="{{ $isGuest ? 'Profil pemain terkunci, buat akun' : 'Profil '.$playerName }}">@include('game.partials.player-avatar', ['player' => $player, 'class' => 'menu-player__avatar'])<span><span class="adventure-account__name" title="{{ $playerName }}">{{ $playerName }}</span><small>{{ $isGuest ? 'Profil terkunci' : 'Profil pemain' }}</small></span></a>
                 <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit">Keluar</button></form>
             </div>
         </header>

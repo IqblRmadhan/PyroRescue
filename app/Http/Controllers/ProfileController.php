@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Support\PlayerProgress;
+use App\Support\PlayerAvatar;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -19,8 +20,22 @@ class ProfileController extends Controller
 
         return view('game.profile', [
             'player' => $request->user(),
+            'avatarCharacters' => PlayerAvatar::CHARACTERS,
             ...PlayerProgress::summary($request->user()),
         ]);
+    }
+
+    public function updateAvatar(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        abort_unless($user, 403);
+
+        $data = $request->validate([
+            'avatar_character' => ['required', Rule::in(array_keys(PlayerAvatar::CHARACTERS))],
+        ]);
+        $user->update($data);
+
+        return redirect()->route('profile')->with('status', 'Avatar berhasil diperbarui.');
     }
 
     public function update(Request $request): RedirectResponse

@@ -478,14 +478,14 @@ export default class Level1Scene extends GameSceneBase {
             return `Bawa ${this.water} unit air ke penanda Pos 1 untuk melapor.`;
         }
 
-        return 'Pergi ke Pos 2. Serahkan isi_air ke air_pos, lalu kosongkan tangki dengan isi_air = 0.';
+        return 'Pergi ke Pos 2. Mulai air_pos = 0, jalankan air_pos += isi_air, lalu kosongkan tangki dengan isi_air = 0.';
     }
 
     addWaterAtPost(amount) {
         if (this.challengeNumber !== 2 || !isOnTile(this.playerColumn, this.playerRow, level1Map.post1Action)) {
             return { success: false, message: 'Berdirilah di penanda Pos 1 untuk menambah persediaan.' };
         }
-        if (this.water !== 3 || amount !== 2) {
+        if (this.water !== 3 || amount !== 2 || this.water + amount > 5) {
             return { success: false, message: 'Pos 1 menerima tangki berisi 3 unit, lalu menambah 2 unit menjadi 5.' };
         }
         this.setWater(this.water + amount);
@@ -494,6 +494,9 @@ export default class Level1Scene extends GameSceneBase {
     }
 
     async fillWater(amount) {
+        if (!Number.isSafeInteger(amount) || amount < 0 || amount > this.requiredWater || amount > 5) {
+            return { success: false, message: `Ambil tepat ${this.requiredWater} unit air. Kapasitas tangki maksimal 5 unit.` };
+        }
         if (!isOnTile(this.playerColumn, this.playerRow, level1Map.waterAction)) {
             return {
                 success: false,

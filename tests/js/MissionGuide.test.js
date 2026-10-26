@@ -39,11 +39,11 @@ test('Level 1 guidance follows the current location and delivered water', () => 
     assert.match(instruction(1, { atPump: true }), /Misi:/);
     assert.match(instruction(2, { water: 3 }), /Pergi ke Pos 1/);
     assert.match(instruction(2, { water: 3, atPost1: true }), /isi_air \+= 2/);
-    assert.match(instruction(2, { water: 3, atPost1: true }), /isi_air = isi_air \+ 2/);
+    assert.doesNotMatch(instruction(2, { water: 3, atPost1: true }), /setara|isi_air = isi_air \+ 2/);
     assert.match(instruction(2, { water: 3, atPost1: true }), /Misi:/);
     assert.match(instruction(2, { water: 5, atPost1: true }), /Penjumlahan selesai/);
     assert.match(instruction(3, { water: 5 }), /Pergi ke Pos 2/);
-    assert.match(instruction(3, { water: 5, atPost2: true }), /air_pos = isi_air/);
+    assert.match(instruction(3, { water: 5, atPost2: true }), /air_pos = 0.*air_pos \+= isi_air.*isi_air = 0/);
     assert.match(instruction(3, { water: 5, atPost2: true }), /Misi:/);
     assert.match(instruction(3, { water: 0, postWater: 5, hasDeliveredWater: true }), /FINISH/);
     // Visiting a marker earlier must not imply the player is still there.

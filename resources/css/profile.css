@@ -12,7 +12,32 @@
 .profile-notice, .profile-errors { margin: 0 0 20px; padding: 15px 18px; border: 1px solid #ebd28a; border-radius: 9px; background: #fff4d0; color: #423723; }
 .profile-errors ul { margin: 8px 0 0; }
 .profile-hero { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 25px; padding: 32px; border: 1px solid #9dc7b17d; border-radius: 16px; background: linear-gradient(115deg, #1d5360, #123246 75%); box-shadow: 0 15px 35px #03141d66; }
-.profile-avatar { display: grid; place-items: center; width: 90px; height: 90px; border: 3px solid #ffd48b; border-radius: 20px; background: #143247; color: #ffe0a0; font: 48px 'PixelFont', monospace; }
+.player-avatar { display: block; width: var(--avatar-size, 90px); height: var(--avatar-size, 90px); flex: 0 0 auto; overflow: hidden; border: 2px solid #ffd48b; border-radius: 20%; background: radial-gradient(circle at 50% 35%, #326b79, #102d42); }
+.player-avatar > img, .player-avatar__art { display: block; width: 100%; height: 100%; }
+.player-avatar > img { object-fit: cover; }
+.player-avatar__art { background-repeat: no-repeat; image-rendering: pixelated; }
+.player-avatar__art--pyro { background-image: url('/assets/characters/avatars/pyro.webp'); background-size: 125% auto; background-position: center 18%; }
+.player-avatar__art--commander { background-image: url('/assets/characters/avatars/komandan.webp'); background-size: 125% auto; background-position: center 3%; }
+.player-avatar__art--post-one { background-image: url('/assets/characters/avatars/petugas-pos-1.webp'); background-size: cover; background-position: center; }
+.player-avatar__art--post-two { background-image: url('/assets/characters/avatars/petugas-pos-2.webp'); background-size: cover; background-position: center; }
+.player-avatar__art--bekantan { background-image: url('/assets/characters/avatars/bekantan.webp'); background-size: cover; background-position: center; }
+.player-avatar__art--female-firefighter { background-image: url('/assets/characters/avatars/pemadam-perempuan.webp'); background-size: 125% auto; background-position: center 18%; }
+.player-avatar__art--forest-ranger { background-image: url('/assets/characters/avatars/penjaga-hutan.webp'); background-size: 125% auto; background-position: center 18%; }
+.player-avatar__art--water-technician { background-image: url('/assets/characters/avatars/teknisi-air.webp'); background-size: 125% auto; background-position: center 18%; }
+.profile-avatar { --avatar-size: 90px; }
+.profile-hero__avatar { display: grid; justify-items: center; gap: 8px; }
+.profile-hero__avatar a { color: #ffdb91; font-size: 11px; font-weight: 800; white-space: nowrap; }
+.profile-avatar-section { padding-top: 48px; }
+.profile-avatar-options { display: block; }
+.profile-avatar-form { display: flex; flex-direction: column; align-items: flex-start; }
+.profile-avatar-form h3 { margin-bottom: 14px; }
+.profile-avatar-choices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: 100%; }
+.profile-avatar-choice { display: grid; justify-items: center; align-content: start; gap: 8px; min-width: 0; padding: 11px 6px; border: 1px solid #90b3b563; border-radius: 10px; background: #0d293b; color: #e1eadd; font-size: 11px; font-weight: 700; text-align: center; cursor: pointer; }
+.profile-avatar-choice:has(input:checked) { border-color: #ffd48b; background: #285365; box-shadow: inset 0 0 0 1px #ffd48b; }
+.profile-avatar-choice:focus-within { outline: 3px solid #f8cc77; outline-offset: 3px; }
+.profile-avatar-choice input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.player-avatar--choice { --avatar-size: clamp(52px, 5vw, 72px); }
+.profile-avatar-form button { margin-top: 20px; padding: 11px 18px; border: 1px solid #ffdf96; border-radius: 7px; background: #efc06f; color: #1d3540; font: inherit; font-weight: 800; cursor: pointer; }
 .profile-hero h1 { margin: 7px 0; font-size: clamp(28px, 4vw, 42px); }
 .profile-hero p { margin: 0; color: #bcd7d4; overflow-wrap: anywhere; }
 .profile-hero__stats { display: grid; gap: 8px; color: #d7e9de; font-size: 13px; }
@@ -60,4 +85,5 @@ html.pref-large-text :is(.profile-page, .main-menu-page, .splash-page, .game-wor
 html.pref-high-contrast :is(.profile-page, .main-menu-page, .splash-page, .game-workspace) { --badge-edge: #ffe5a4; }
 html.pref-high-contrast :is(.profile-card, .profile-level, .menu-achievement, .adventure-level__copy, .learning-card) { border-color: #fce8ad !important; }
 @media (max-width: 900px) { .profile-hero { grid-template-columns: auto 1fr; } .profile-hero__stats { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 15px; } .profile-levels { grid-template-columns: 1fr; } }
-@media (max-width: 650px) { .profile-topbar { flex-wrap: wrap; gap: 12px; padding: 12px 20px; } .profile-topbar nav { order: 3; width: 100%; } .profile-main { width: calc(100% - 36px); padding-top: 25px; } .profile-hero { gap: 15px; padding: 20px; } .profile-avatar { width: 65px; height: 65px; font-size: 35px; } .profile-section { padding-top: 50px; } .profile-settings-grid, .profile-page .menu-achievement-grid { grid-template-columns: 1fr; } .site-footer { grid-template-columns: 1fr; } }
+@media (max-width: 1000px) { .profile-avatar-options { grid-template-columns: 1fr; } }
+@media (max-width: 650px) { .profile-topbar { flex-wrap: wrap; gap: 12px; padding: 12px 20px; } .profile-topbar nav { order: 3; width: 100%; } .profile-main { width: calc(100% - 36px); padding-top: 25px; } .profile-hero { gap: 15px; padding: 20px; } .profile-avatar { --avatar-size: 65px; } .profile-avatar-choices { grid-template-columns: repeat(auto-fit, minmax(94px, 1fr)); } .player-avatar--choice { --avatar-size: 68px; } .profile-section { padding-top: 50px; } .profile-settings-grid, .profile-page .menu-achievement-grid { grid-template-columns: 1fr; } .site-footer { grid-template-columns: 1fr; } }

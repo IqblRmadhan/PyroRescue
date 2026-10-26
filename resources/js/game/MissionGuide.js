@@ -25,11 +25,11 @@ const guideAnalogies = {
         },
         3: {
             title: 'Catatan Penyerahan Air',
-            intro: 'Bayangkan petugas membaca angka pada tangki lalu menyalinnya ke catatan milik pos.',
+            intro: 'Catatan pos dimulai dari 0, lalu menerima air yang dibawa dalam tangki.',
             rows: [
-                { label: 'Baca', text: 'Lihat nilai yang tersimpan dalam isi_air.', type: 'question' },
-                { label: 'Salin', text: 'Catat nilai yang sama ke air_pos.', type: 'answer' },
-                { label: 'Ubah sumber', text: 'Tulis isi_air = 0 untuk mengosongkan tangki.', type: 'yes' },
+                { label: 'Mulai', text: 'air_pos = 0 menyiapkan nilai awal.', type: 'question' },
+                { label: 'Tambahkan', text: 'air_pos += isi_air mencatat 0 + 5 = 5.', type: 'answer' },
+                { label: 'Kosongkan', text: 'isi_air = 0 menandai tangki kosong.', type: 'yes' },
             ],
         },
         4: {
@@ -103,22 +103,22 @@ const challengeBridges = {
     1: {
         1: bridge(
             'Tambahkan Persediaan',
-            'Tangki menyimpan 3 unit dalam isi_air. Di Pos 1, tulis isi_air += 2. Python membaca 3, menghitung 3 + 2 = 5, lalu menyimpan 5 kembali. Ini setara dengan isi_air = isi_air + 2. Variabel harus berisi nilai sebelum memakai +=.',
+            'Tangki menyimpan 3 unit dalam isi_air. Di Pos 1, tulis isi_air += 2. Operator += membaca 3 yang sudah ada, menghitung 3 + 2 = 5, lalu menyimpan 5 kembali. Tangki tidak dapat memuat lebih dari 5 unit.',
             'Menyimpan 3 unit air ke variabel isi_air.',
             'Bagaimana menambah 2 unit tanpa melupakan nilai lama?',
             'Baca isi_air, tambah 2, lalu simpan hasilnya ke isi_air.',
         ),
         2: bridge(
             'Gunakan Nilai yang Sudah Ada',
-            'Hasil penjumlahan 5 tersimpan dalam isi_air. Di Pos 2, air_pos = isi_air menyalin nilai itu. isi_air tetap 5 karena penyalinan tidak menghapus sumber. Lalu isi_air = 0 mengubah isi tangki. Jalankan kedua baris berurutan.',
+            'Tangki sekarang menyimpan 5 unit. Di Pos 2, tulis air_pos = 0 untuk menyiapkan catatan, lalu air_pos += isi_air untuk menambahkan 5 unit ke pos. Terakhir, tulis isi_air = 0 agar tangki kosong. Jalankan ketiga baris berurutan dalam satu Run.',
             'Menambah isi_air dari 3 menjadi 5.',
             'Bagaimana Pos 2 menerima 5 unit sambil mengosongkan tangki?',
-            'Salin ke air_pos, kemudian ubah isi_air menjadi 0.',
+            'Mulai air_pos dari 0, tambahkan isi_air, lalu kosongkan tangki.',
         ),
         3: bridge(
             'Pemeriksaan Misi',
             'Air sudah disimpan, dibawa, lalu diserahkan dengan variabel. Sekarang ikuti jalan menuju FINISH agar seluruh rangkaian misi diperiksa.',
-            'Menyimpan 5 unit dari isi_air ke air_pos lalu mengubah isi_air menjadi 0.',
+            'Menambahkan 5 unit dari isi_air ke air_pos lalu mengubah isi_air menjadi 0.',
             'Apakah seluruh urutan pengiriman sudah selesai?',
             'Capai FINISH untuk menjalankan evaluasi akhir.',
         ),
@@ -147,12 +147,12 @@ export function getGuideInstruction({ levelNumber, challengeNumber, state = {} }
         if (challengeNumber === 2) {
             if (state.water === 5) return 'Penjumlahan selesai. isi_air sekarang 5. Lanjutkan pengiriman ke Pos 2.';
             return state.atPost1
-                ? 'Kamu sudah berada di Pos 1. Nilai lama dalam isi_air dapat dihitung lalu disimpan kembali. Misi: gunakan isi_air += 2 agar tangki menjadi 5 unit. Bentuk ini setara dengan isi_air = isi_air + 2.'
+                ? 'Kamu sudah berada di Pos 1. isi_air berisi 3 unit. Misi: gunakan isi_air += 2 agar tangki menjadi 5 unit.'
                 : 'Pergi ke Pos 1 sambil membawa 3 unit air dari pompa. Di sana kamu akan menambah 2 unit.';
         }
         if (state.hasDeliveredWater) return 'Air diterima Pos 2, tangki kosong. Lanjutkan evaluasi dengan menuju FINISH.';
         return state.atPost2
-            ? 'Kamu sudah berada di Pos 2. Misi: salin air_pos = isi_air lalu isi_air = 0. Pilihan lainnya adalah menulis air_pos = 0, air_pos += isi_air, lalu isi_air = 0. Jalankan satu urutan lengkap.'
+            ? 'Kamu sudah berada di Pos 2. Misi: tulis air_pos = 0, air_pos += isi_air, lalu isi_air = 0. Jalankan ketiga baris berurutan dalam satu Run.'
             : 'Pergi ke Pos 2. Bawa 5 unit air untuk diserahkan kepada penjaga pos.';
     }
 

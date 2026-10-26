@@ -11,6 +11,7 @@ class MainMenuController extends Controller
     public function index(): View
     {
         return view('game.main-menu', [
+            'player' => Auth::user(),
             'playerName' => Auth::user()?->name ?? 'Pemain Tamu',
             'isGuest' => !Auth::check(),
             ...PlayerProgress::summary(Auth::user()),

@@ -376,12 +376,12 @@
                     <p>Di pompa, <code>isi_air = 6</code> mengisi tangki untuk enam semprotan. Setiap <code>semprot()</code> memakai satu unit. Gunakan <code>for</code> dan <code>range()</code> untuk mengulang aksi sesuai kebutuhan api.</p>
                     @else
                     <h2>Variabel &amp; persediaan air</h2>
-                    <p>Variabel adalah nama untuk menyimpan nilai. Di pompa, <code>isi_air = 3</code> mengisi tangki. Di Pos 1, <code>isi_air += 2</code> membaca nilai lama 3, menambah 2, lalu menyimpan 5. Bentuk ini setara dengan <code>isi_air = isi_air + 2</code>. Di Pos 2, salin nilai dengan <code>air_pos = isi_air</code>, atau mulai dari <code>air_pos = 0</code> lalu tambahkan dengan <code>air_pos += isi_air</code>. Setelah itu kosongkan tangki dengan <code>isi_air = 0</code>.</p>
+                    <p>Variabel menyimpan angka yang dipakai game. Di penanda biru pompa, <code>isi_air = 3</code> mengisi tangki dengan tepat 3 unit. Mengambil lebih dari target membatalkan pengisian dan mengurangi nilai; kapasitas tangki maksimal 5 unit. Di Pos 1, <code>isi_air += 2</code> menambah nilai 3 menjadi 5. Di Pos 2, tulis <code>air_pos = 0</code>, lalu <code>air_pos += isi_air</code> untuk mengirim 5 unit. Terakhir, <code>isi_air = 0</code> mengosongkan tangki.</p>
                     @endif
                     <ol class="learning-steps" aria-label="Tahapan materi">
                         <li data-lesson-step="1">1. {{ $isLevel3 ? 'if / else' : ($isLevel2 ? 'Semprot' : 'Simpan') }}</li>
                         <li data-lesson-step="2">2. {{ $isLevel3 ? 'Perbandingan' : ($isLevel2 ? 'Ulangi' : 'Tambah') }}</li>
-                        <li data-lesson-step="3">3. {{ $isLevel3 ? 'if bersarang' : ($isLevel2 ? 'Variabel + for' : 'Gunakan') }}</li>
+                        <li data-lesson-step="3">3. {{ $isLevel3 ? 'if bersarang' : ($isLevel2 ? 'Variabel + for' : 'Kirim') }}</li>
                     </ol>
                     <h3 id="lesson-title"></h3>
                     <code id="lesson-code" class="lesson-code"></code>

@@ -1,20 +1,20 @@
 <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" focusable="false">
     @if($kind === 'water')
-        <path d="M24 5C20 12 11 20 11 29a13 13 0 0 0 26 0C37 20 28 12 24 5Z"/><path d="M17 29a7 7 0 0 0 7 7"/>
+        <path d="M10 10h28v28H10zM10 17h28M16 23h7m-7 6h16m-16 5h10"/><path d="M15 14h.1m4 0h.1"/>
     @elseif($kind === 'post')
-        <path d="M8 39h32M13 39V17l11-8 11 8v22M18 39V27h12v12M13 20h22M24 14v7M21 18h6"/>
+        <path d="M7 24h13m-6-6v12m13-9h14m-14 7h14"/>
     @elseif($kind === 'spark')
-        <path d="M24 5c3 8 10 12 10 21a10 10 0 0 1-20 0c0-5 3-10 8-14 0 5 1 8 2 9 3-5 2-10 0-16Z"/><path d="m9 38 30-30"/>
+        <path d="M17 11h-5v26h5m14-26h5v26h-5M23 19c-3 2-4 5-4 6s1 4 4 6m2-12c3 2 4 5 4 6s-1 4-4 6"/>
     @elseif($kind === 'supply')
-        <path d="m8 15 16-8 16 8v21l-16 8-16-8Z"/><path d="m8 15 16 8 16-8M24 23v21M16 11l16 8"/>
+        <path d="M19 8c-5 0-7 2-7 7v5c0 3-2 4-5 4 3 0 5 1 5 4v5c0 5 2 7 7 7m10-32c5 0 7 2 7 7v5c0 3 2 4 5 4-3 0-5 1-5 4v5c0 5-2 7-7 7M21 21h6m-6 6h6"/>
     @elseif($kind === 'loop')
         <path d="M39 20A16 16 0 0 0 12 12l-5 5M7 7v10h10M9 28a16 16 0 0 0 27 8l5-5M41 41V31H31"/><path d="m21 19-5 5 5 5m6-10 5 5-5 5"/>
+    @elseif($kind === 'shield')
+        <path d="M10 9h28v30H10zM10 17h28M16 23h6m-6 7h6m9-8 4 4-4 4m-4-8-4 4 4 4"/>
     @elseif($kind === 'rescue')
-        <path d="M13 18c-9-5-11 11-3 13m25-13c9-5 11 11 3 13" fill="currentColor" fill-opacity=".15"/>
-        <path d="M11 23C11 11 17 7 24 7s13 4 13 16v8c0 9-7 13-13 13S11 40 11 31Z" fill="currentColor" fill-opacity=".12"/>
-        <path d="M17 20h1m12 0h1M22 20c-1 5-5 12-3 15 2 3 8 3 10 0 2-3-2-10-3-15M18 39c4 2 8 2 12 0"/>
+        <path d="M8 10h32v28H8zM8 17h32M16 25l-4 4 4 4m16-8 4 4-4 4m-11 0 6-9"/>
     @elseif($kind === 'habitat')
-        <path d="M8 39h32M24 39V20M24 29 13 18M24 25l11-12M11 24c-5-8 1-17 9-17 4 0 7 2 8 5M32 9c7 0 11 7 8 13-2 4-5 6-9 6"/>
+        <path d="m24 6 14 14-14 14-14-14L24 6Zm0 28v9m-9 0h18M19 20h10"/>
     @elseif($kind === 'branch')
         <path d="M9 9h11v8H9zM28 9h11v8H28zM19 31h11v8H19zM14 17v8h10v6m10-14v8H24"/>
     @else

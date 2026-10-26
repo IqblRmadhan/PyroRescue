@@ -26,7 +26,7 @@ export function createLevel1Suggestions(requiredWater = 5, challengeNumber = 1) 
             label: value, value,
             selectionStart: value.length - 1, selectionLength: 1,
             kind: 'Operator gabungan',
-            description: 'Di Pos 1, isi_air sudah bernilai 3. += 2 menambahkannya menjadi 5. Bentuk ini setara dengan isi_air = isi_air + 2.',
+            description: 'Di Pos 1, isi_air sudah bernilai 3. += 2 menambah nilai lama sehingga tangki berisi 5 unit.',
             example: value, parameter: '2', parameterDescription: 'Tambahan dua unit di Pos 1.',
         }];
     }
@@ -34,24 +34,6 @@ export function createLevel1Suggestions(requiredWater = 5, challengeNumber = 1) 
     if (challengeNumber === 3) {
         return [
             ...movementSuggestions,
-            {
-                label: 'air_pos = isi_air',
-                value: 'air_pos = isi_air',
-                selectionStart: 17,
-                selectionLength: 0,
-                kind: 'Assignment variabel',
-                description: 'Menyalin nilai 5 dari isi_air ke air_pos. Nilai asal tetap 5 sampai kamu menjalankan isi_air = 0 pada baris berikutnya.',
-                example: 'air_pos = isi_air',
-                parameter: 'isi_air',
-                parameterDescription: 'Variabel berisi jumlah air yang sedang dibawa pemain.',
-            },
-            {
-                label: 'isi_air = 0', value: 'isi_air = 0',
-                selectionStart: 10, selectionLength: 1,
-                kind: 'Mengubah variabel',
-                description: 'Setelah air_pos = isi_air, simpan 0 ke isi_air untuk mengosongkan tangki.',
-                example: 'isi_air = 0', parameter: '0', parameterDescription: 'Tangki kosong setelah penyerahan.',
-            },
             {
                 label: 'air_pos = 0', value: 'air_pos = 0',
                 selectionStart: 10, selectionLength: 1,
@@ -65,6 +47,13 @@ export function createLevel1Suggestions(requiredWater = 5, challengeNumber = 1) 
                 kind: 'Operator gabungan',
                 description: 'Setelah air_pos = 0, tambahkan 5 unit dari isi_air. Kemudian kosongkan isi_air = 0.',
                 example: 'air_pos += isi_air', parameter: 'isi_air', parameterDescription: 'Nilai 5 yang dibawa di tangki.',
+            },
+            {
+                label: 'isi_air = 0', value: 'isi_air = 0',
+                selectionStart: 10, selectionLength: 1,
+                kind: 'Mengubah variabel',
+                description: 'Setelah air_pos += isi_air, simpan 0 ke isi_air untuk mengosongkan tangki.',
+                example: 'isi_air = 0', parameter: '0', parameterDescription: 'Tangki kosong setelah penyerahan.',
             },
         ];
     }

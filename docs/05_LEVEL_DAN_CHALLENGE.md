@@ -2,7 +2,7 @@
 
 # Level 1 - Variabel Persediaan Air
 
-Level 1 mengajarkan assignment, operator gabungan `+=`, pertambahan, penyalinan, dan perubahan nilai variabel. Kapasitas tangki 5 unit. Semua kode diperiksa oleh validator terbatas, tanpa menjalankan Python bebas.
+Level 1 mengajarkan assignment, operator gabungan `+=`, pertambahan, dan perubahan nilai variabel. Kapasitas tangki 5 unit. Semua kode diperiksa oleh validator terbatas, tanpa menjalankan Python bebas.
 
 ### Challenge 1 - Mengambil Air
 
@@ -13,6 +13,7 @@ isi_air = 3
 ```
 
 Kisi-kisi PyroPad menampilkan isi_air = ... untuk dilengkapi pemain.
+Target pompa adalah tepat 3 unit. Percobaan mengambil lebih dari 3 unit ditolak sebelum aksi dijalankan dan mengurangi nilai misi 5 poin. Air yang sudah ada tidak berubah; kapasitas tangki tetap maksimal 5 unit.
 
 ### Challenge 2 - Menambah Air di Pos 1
 
@@ -22,18 +23,11 @@ Bawa tiga unit ke penanda Pos 1, lalu jalankan:
 isi_air += 2
 ```
 
-`+=` membaca nilai lama 3, menambah 2, kemudian menyimpan hasil 5 kembali. Bentuk `isi_air = isi_air + 2` setara dan tetap diterima. Ini berbeda dari `isi_air = 2`, yang mengganti nilainya menjadi 2. Variabel harus berisi nilai sebelum `+=` digunakan. Operator gabungan Python lain seperti `-=`, `*=`, `/=`, `//=`, dan `%=` dijelaskan sebagai perluasan materi, tetapi PyroPad Level 1 hanya menerima penambahan 2 unit di Pos 1. Kedatangan di Pos 1 saja belum menyelesaikan challenge.
+`+=` membaca nilai lama 3, menambah 2, kemudian menyimpan hasil 5 kembali. Variabel harus berisi nilai sebelum `+=` digunakan. Tambahan lebih dari 2 ditolak dan mengurangi 5 poin agar tangki tidak melewati 5 unit. PyroPad Level 1 menampilkan bentuk ini sebagai cara utama; validator masih menerima bentuk panjang `isi_air = isi_air + 2` untuk kode lama. Kedatangan di Pos 1 saja belum menyelesaikan challenge.
 
 ### Challenge 3 - Pasok Air ke Pos 2
 
-Bawa lima unit ke penanda Pos 2 dan jalankan kedua baris berurutan dalam satu Run:
-
-```python
-air_pos = isi_air
-isi_air = 0
-```
-
-Baris pertama menyalin nilai 5 ke `air_pos`; nilai `isi_air` masih 5. Baris kedua mengubah `isi_air` menjadi 0. Sebagai alternatif yang mempraktikkan operator gabungan, pemain dapat menjalankan urutan berikut dalam satu Run:
+Bawa lima unit ke penanda Pos 2 dan jalankan tiga baris berurutan dalam satu Run:
 
 ```python
 air_pos = 0
@@ -41,15 +35,17 @@ air_pos += isi_air
 isi_air = 0
 ```
 
-`air_pos += isi_air` menambahkan 5 ke nilai awal 0, menghasilkan 5. Tanpa `air_pos = 0` terlebih dahulu, operator `+=` tidak memiliki nilai lama untuk dibaca. Pos 2 menerima lima unit setelah salah satu urutan berhasil.
+`air_pos += isi_air` menambahkan 5 ke nilai awal 0, menghasilkan 5. Tanpa `air_pos = 0` terlebih dahulu, operator `+=` tidak memiliki nilai lama untuk dibaca. Penambahan tidak mengosongkan `isi_air`, sehingga baris terakhir diperlukan. Validator masih menerima urutan lama `air_pos = isi_air` diikuti `isi_air = 0` untuk kode tersimpan, tetapi kisi-kisi dan materi pemain hanya menampilkan urutan tiga baris.
 
 ### Evaluasi
 
 Capai FINISH setelah tiga challenge selesai. Evaluasi memeriksa hasil aksi sebelumnya, sehingga pemain memakai perintah gerak dan tidak menulis ulang assignment air di FINISH. Tidak ada kisi-kisi pada evaluasi.
 Checkpoint C2 membawa 3 unit dari pompa; checkpoint C3 membawa 5 unit dari Pos 1.
 Alur evaluasi Level 1 tetap berupa pemeriksaan seluruh challenge di FINISH.
-Selama Challenge 1–3, kesalahan kode tidak mengurangi HP dan tabrakan mengurangi
-5 HP. Marker merah hanya menampilkan tujuan challenge aktif; marker pompa tetap
+Selama Challenge 1–3, kesalahan kode biasa tidak mengurangi nilai, kecuali
+percobaan mengambil lebih dari 3 unit pada Challenge 1 atau menambahkan lebih
+dari 2 unit pada Challenge 2. Tabrakan mengurangi
+5 poin. Marker merah hanya menampilkan tujuan challenge aktif; marker pompa tetap
 tersedia.
 
 # Level 2 — Hutan Gambut Berasap
