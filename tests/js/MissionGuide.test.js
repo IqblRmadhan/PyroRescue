@@ -158,19 +158,23 @@ test('branch feedback explains boolean meaning and the selected block', () => {
     assert.ok(messages[0].length < 240);
 });
 
-test('comparison feedback explains both values and >= in plain language', () => {
+test('Level 3 water feedback explains the comparison and loop in beginner language', () => {
     const [message] = explainExecutedCommands({
         levelNumber: 3, challengeNumber: 2,
-        commands: [{
-            type: 'branch', condition: 'isi_air >= kebutuhan_air', result: false,
-            leftValue: 2, rightValue: 3, operator: '>=',
-        }],
+        code: 'if isi_air >= kebutuhan_air:\n    for i in range(kebutuhan_air):\n        semprot()\nelse:\n    kiri(1)',
+        initialWater: 5,
+        commands: [
+            { type: 'branch', condition: 'isi_air >= kebutuhan_air', result: true,
+                leftValue: 5, rightValue: 3, operator: '>=' },
+            { type: 'spray' }, { type: 'spray' }, { type: 'spray' },
+        ],
     });
-    assert.match(message, /isi_air = 2/);
-    assert.match(message, /kebutuhan_air = 3/);
-    assert.match(message, /lebih besar atau sama dengan/i);
-    assert.match(message, /False.*blok else/i);
-    assert.ok(message.length < 200);
+    assert.match(message, /Air di tangki: isi_air = 5/i);
+    assert.match(message, /Api perlu: kebutuhan_air = 3/i);
+    assert.match(message, /5 cukup untuk 3, hasilnya True/i);
+    assert.match(message, /semprot\(\) dilakukan 3 kali/i);
+    assert.match(message, /5 menjadi 2/i);
+    assert.doesNotMatch(message, /operator|bagian ini|setiap pengulangan/i);
 });
 
 test('dialogue waits for every explanation before advancing the challenge', () => {

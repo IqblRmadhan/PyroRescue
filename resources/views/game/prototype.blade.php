@@ -300,29 +300,37 @@
             </aside>
         </main>
 
-        @if($levelNumber === 1)
         <footer class="game-tutorial-footer">
-            <button id="tutorial-open" class="game-tutorial-open" type="button" aria-controls="level1-tutorial">
+            <button id="tutorial-open" class="game-tutorial-open" type="button" aria-controls="game-tutorial">
                 <span aria-hidden="true">?</span> Cara Bermain
             </button>
+        </footer>
+
+        @if(config('app.debug'))
+        <footer class="game-debug-footer" aria-label="Kontrol debug Level {{ $levelNumber }}">
+            <span>Debug Level {{ $levelNumber }} · progres tidak disimpan</span>
+            <div>
+                <button id="debug-previous-mission" type="button" disabled>Sebelumnya</button>
+                <button id="debug-skip-mission" type="button" disabled>Berikutnya</button>
+                <button id="debug-skip-challenge" type="button" disabled>Lewati Challenge</button>
+            </div>
         </footer>
         @endif
 
         <noscript>Aktifkan JavaScript untuk menampilkan area game.</noscript>
     </div>
 
-    @if($levelNumber === 1)
-    <div id="level1-tutorial" class="level1-tutorial" role="dialog" aria-modal="true" aria-labelledby="level1-tutorial-title" hidden>
+    <div id="game-tutorial" class="level1-tutorial" role="dialog" aria-modal="true" aria-labelledby="level1-tutorial-title" hidden>
         <div class="level1-tutorial__spotlight" aria-hidden="true"></div>
         <div class="level1-tutorial__card">
             <div class="level1-tutorial__topline"><span>CARA BERMAIN</span><button type="button" data-tutorial-skip aria-label="Lewati cara bermain">Lewati ×</button></div>
             <div class="level1-tutorial__heading"><span class="level1-tutorial__mascot" aria-hidden="true"></span><div><span data-tutorial-eyebrow></span><h2 id="level1-tutorial-title" data-tutorial-title></h2></div></div>
             <p data-tutorial-text></p>
+            <div class="level1-tutorial__commands" data-tutorial-commands hidden></div>
             <div class="level1-tutorial__note"><span aria-hidden="true">✦</span><span data-tutorial-note></span></div>
             <div class="level1-tutorial__footer"><span data-tutorial-progress></span><div><button type="button" data-tutorial-back>Sebelumnya</button><button type="button" data-tutorial-next>Lanjut</button></div></div>
         </div>
     </div>
-    @endif
 
     <dialog id="feedback" class="mission-guide{{ $isLevel3 ? ' mission-guide--level3' : '' }}" data-state="instruction" @if($isLevel3) data-speaker="commander" @endif
             aria-labelledby="guide-title" aria-describedby="feedback-message">
@@ -387,7 +395,7 @@
                     <code id="lesson-code" class="lesson-code"></code>
                     <p id="lesson-explanation"></p>
                     <p id="lesson-effect" class="lesson-effect"></p>
-                    <p class="learning-note">@if($isLevel3) <code>True</code> dan <code>False</code> ditulis tanpa tanda petik. Header <code>if</code> dan <code>else</code> diakhiri <code>:</code>. Bloknya menjorok dengan indentasi konsisten. Bandingkan <code>isi_air &gt;= kebutuhan_air</code> untuk memeriksa kecukupan air. Gunakan percabangan bersarang untuk memeriksa satwa, api, dan jalur sebelum <code>selamatkan_bekantan()</code>. Kondisi <code>api_padam</code>, <code>jalur_aman</code>, <code>hewan_terjebak</code>, dan <code>kebutuhan_air</code> disediakan game. Kamu tidak dapat mengubahnya lewat assignment. @elseif($isLevel2) Tanda <code>=</code> menyimpan nilai air. Berkurangnya air saat <code>semprot()</code> adalah aturan game. Akhiri header <code>for</code> dengan <code>:</code> dan beri empat spasi sebelum <code>semprot()</code>. @else Tanda <code>=</code> mengganti nilai. <code>+=</code> menambah ke nilai yang sudah ada. Jangan gunakan <code>+=</code> sebelum variabel memiliki nilai. Python juga punya <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>//=</code>, dan <code>%=</code>. PyroPad Level 1 menerima <code>isi_air += 2</code> di Pos 1 serta <code>air_pos += isi_air</code> setelah <code>air_pos = 0</code> di Pos 2. Di FINISH, gunakan perintah gerak karena penyerahan air sudah dilakukan. @endif</p>
+                    <p class="learning-note">@if($isLevel3) <code>True</code> dan <code>False</code> ditulis tanpa tanda petik. Header <code>if</code> dan <code>else</code> diakhiri <code>:</code>. Bloknya menjorok dengan indentasi konsisten. Bandingkan <code>isi_air &gt;= kebutuhan_air</code> untuk memeriksa kecukupan air. Gunakan percabangan bersarang untuk memeriksa satwa, api, dan jalur sebelum <code>selamatkan_bekantan()</code>. Kondisi <code>api_padam</code>, <code>jalur_aman</code>, <code>bekantan_terjebak</code>, dan <code>kebutuhan_air</code> disediakan game. Kamu tidak dapat mengubahnya lewat assignment. @elseif($isLevel2) Tanda <code>=</code> menyimpan nilai air. Berkurangnya air saat <code>semprot()</code> adalah aturan game. Akhiri header <code>for</code> dengan <code>:</code> dan beri empat spasi sebelum <code>semprot()</code>. @else Tanda <code>=</code> mengganti nilai. <code>+=</code> menambah ke nilai yang sudah ada. Jangan gunakan <code>+=</code> sebelum variabel memiliki nilai. Python juga punya <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>//=</code>, dan <code>%=</code>. PyroPad Level 1 menerima <code>isi_air += 2</code> di Pos 1 serta <code>air_pos += isi_air</code> setelah <code>air_pos = 0</code> di Pos 2. Di FINISH, gunakan perintah gerak karena penyerahan air sudah dilakukan. @endif</p>
                 </section>
 
                 <section class="command-reference learning-card" aria-labelledby="command-reference-title">

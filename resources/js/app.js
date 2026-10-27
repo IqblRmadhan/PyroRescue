@@ -4,6 +4,7 @@ import '../css/auth-refresh.css';
 import '../css/menu-dashboard.css';
 import '../css/level1-tutorial.css';
 import '../css/profile.css';
+import '../css/site-footer.css';
 import { initPageLoader, waitForStoryImages } from './PageLoader.js';
 import { initMenuMusic } from './game/MenuMusic.js';
 import { initPlayerPreferences } from './game/PlayerPreferences.js';
@@ -16,8 +17,8 @@ const pageLoader = document.body.matches('.splash-page, .auth-page, .main-menu-p
 if (document.body.matches('.auth-page')) {
     import('./AuthPassword.js').then(({ initAuthPassword }) => initAuthPassword());
 }
+initMenuMusic(document.querySelector('[data-menu-music-toggle]'));
 if (document.body.matches('.main-menu-page')) {
-    initMenuMusic(document.querySelector('[data-menu-music-toggle]'));
     window.addEventListener('pageshow', event => {
         if (event.persisted) location.reload();
     });

@@ -173,12 +173,15 @@ Dokumen ini menggantikan alur lama satu habitat dan assignment status_bekantan.
 - C1: pos, pompa, keputusan jalur, pemadaman, keputusan penyelamatan, antar ke pos.
 - C2: menara, pemeriksaan air kurang/cukup/sama, isi ulang, pemadaman dengan
   percabangan dan for, if bersarang untuk satwa, antar ke pos.
-- C3: titik pemeriksaan, keputusan jalan mendatar, pemeriksaan habitat dengan
-  kondisi bersarang, isi ulang, checkpoint evaluasi. Ketika api habitat
+- C3: satu titik pemeriksaan di persimpangan, keputusan `if/elif/else`,
+  pemeriksaan habitat dengan kondisi bersarang, isi ulang, checkpoint evaluasi.
+  Kabut bawah disorot lalu menghilang sebelum kabut atas dan kanan muncul.
+  Pusat persimpangan berbentuk tanda tambah di (24,12) tetap aman, sedangkan
+  kabut menutup jalan di utara dan timurnya. `jalur_atas_aman` bernilai False dan
+  `jalur_kiri_aman` bernilai True, sehingga `kiri(2)` langsung melanjutkan
+  pemain ke misi habitat tanpa titik pemeriksaan tambahan. Ketika api habitat
   masih aktif, pemain memakai `kiri(1)` menuju checkpoint aman di (19,4).
-  Pada keputusan jalan, `jalur_aman` True memakai `kanan(2)` menuju penanda
-  di jalan yang sama; False memakai `kiri(2)` untuk kembali. Di habitat,
-  `hewan_terjebak`, `jalur_aman`, lalu `api_padam` diperiksa berurutan. Kondisi
+  Di habitat, `bekantan_terjebak`, `jalur_aman`, lalu `api_padam` diperiksa berurutan. Kondisi
   berbahaya memakai `kiri(1)` menuju checkpoint yang sama. Bekantan ketiga belum
   dievakuasi.
 - Evaluasi: uji jalur berbahaya, satwa bebas, air kurang, air cukup, dan api
@@ -191,8 +194,8 @@ Dokumen ini menggantikan alur lama satu habitat dan assignment status_bekantan.
 
 Gerakan Level 3 memakai arah peta yang jelas: `atas(n)`, `bawah(n)`,
 `kanan(n)`, dan `kiri(n)`. Perintah `mundur()` tidak didukung. Pada pemeriksaan
-air, cabang air kurang memakai `bawah(1)` karena hanya satu petak aman tersedia
-di selatan api kedua. `>=` dijelaskan sebagai "lebih besar atau sama dengan",
+air, cabang air kurang memakai `kiri(1)` menuju jalan aman di sebelah api kedua.
+`>=` dijelaskan sebagai "lebih besar atau sama dengan",
 sehingga air yang tepat sama dengan kebutuhan tetap masuk ke blok `if`.
 
 Checkpoint disimpan ketika submisi berganti. Reset memulihkan posisi, air,
@@ -218,7 +221,7 @@ lokasi latihan, tetapi tidak diulang di dialog. Shortcut editor Level 3 hanya
 menyediakan empat arah gerak. Bantuan evaluasi tidak memuat solusi lengkap.
 
 Setiap misi coding menyebut variabel yang dipakai sebelum pemain menulis kode:
-`isi_air`, `kebutuhan_air`, `jalur_aman`, `api_padam`, dan `hewan_terjebak`
+`isi_air`, `kebutuhan_air`, `jalur_aman`, `api_padam`, dan `bekantan_terjebak`
 sesuai konteks. Dialog menjelaskan apa yang disimpan variabel, arti True/False,
 serta aksi pada blok if dan else tanpa memberikan jawaban evaluasi lengkap.
 Story pembuka membangun keadaan darurat, jalur terputus, bekantan yang terpisah,

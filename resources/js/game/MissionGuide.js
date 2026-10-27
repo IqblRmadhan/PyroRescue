@@ -197,10 +197,23 @@ export function getGuidePresentation({ levelNumber, challengeNumber, state = {} 
         ...state,
         atLocation,
     });
+    const level1Topics = {
+        1: state.atPump && state.water !== 3 ? 'MATERI BARU · MEMBUAT VARIABEL' : '',
+        2: state.atPost1 && state.water !== 5 ? 'OPERATOR PENAMBAHAN VARIABEL' : '',
+        3: state.atPost2 && !state.hasDeliveredWater ? 'MENGGUNAKAN NILAI VARIABEL' : '',
+    };
+    const level2Topics = {
+        2: 'MATERI BARU · PERULANGAN FOR DAN RANGE',
+        3: 'VARIABEL DALAM PERULANGAN',
+    };
 
     return {
         message: getGuideInstruction({ levelNumber, challengeNumber, state }),
-        code: levelNumber === 2 ? '' : starter?.code ?? '',
+        // Kisi-kisi tetap ditulis otomatis di editor, tidak perlu diduplikasi di dialog Level 1/2.
+        code: levelNumber === 1 || levelNumber === 2 ? '' : starter?.code ?? '',
+        topic: levelNumber === 2 && state.atFire
+            ? level2Topics[challengeNumber] ?? ''
+            : level1Topics[challengeNumber] ?? '',
         analogy: levelNumber === 2
             ? challengeNumber < 4 && state.atFire
                 ? guideAnalogies[levelNumber]?.[challengeNumber] ?? null
@@ -238,12 +251,17 @@ export function explainExecutedCommands({ levelNumber, challengeNumber, commands
             if (command.operator) {
                 const [leftName, rightName] = command.condition.split(command.operator).map(part => part.trim());
                 const operatorMeaning = command.operator === '>=' ? 'lebih besar atau sama dengan' : command.operator;
-                messages.push(`${leftName} = ${command.leftValue}, ${rightName} = ${command.rightValue}. ${command.operator} berarti ${operatorMeaning}. Hasil pemeriksaan ${command.result ? 'benar (True)' : 'salah (False)'}, sehingga kode di dalam blok ${selectedBlock} dijalankan.`);
+                if (levelNumber === 3 && challengeNumber === 2
+                    && leftName === 'isi_air' && rightName === 'kebutuhan_air') {
+                    messages.push(`Air di tangki: isi_air = ${command.leftValue}. Api perlu: kebutuhan_air = ${command.rightValue}. Karena ${command.leftValue} ${command.result ? 'cukup untuk' : 'belum cukup untuk'} ${command.rightValue}, hasilnya ${command.result ? 'True' : 'False'}. Jadi kode ${selectedBlock} dijalankan.`);
+                } else {
+                    messages.push(`${leftName} = ${command.leftValue}, ${rightName} = ${command.rightValue}. ${command.operator} berarti ${operatorMeaning}. Hasil pemeriksaan ${command.result ? 'benar (True)' : 'salah (False)'}, sehingga kode di dalam blok ${selectedBlock} dijalankan.`);
+                }
             } else {
                 const meanings = {
                     jalur_aman: command.result ? 'jalur yang diperiksa aman' : 'jalur yang diperiksa belum aman',
                     api_padam: command.result ? 'api sudah padam' : 'api masih menyala',
-                    hewan_terjebak: command.result ? 'bekantan perlu diselamatkan' : 'bekantan tidak terjebak',
+                    bekantan_terjebak: command.result ? 'bekantan perlu diselamatkan' : 'bekantan tidak terjebak',
                 };
                 const meaning = meanings[command.condition] ?? `kondisi bernilai ${command.result ? 'benar' : 'salah'}`;
                 messages.push(`Pemeriksaan ${command.condition} menghasilkan ${command.result ? 'benar (True)' : 'salah (False)'}: ${meaning}. Karena itu, kode di dalam blok ${selectedBlock} dijalankan.`);
@@ -278,12 +296,17 @@ export function explainExecutedCommands({ levelNumber, challengeNumber, commands
             let concept = 'semprot() memanggil aksi menyemprot satu kali.';
             if (/range\s*\(\s*jumlah_semprot\s*\)/.test(source)) {
                 concept = 'Variabel jumlah_semprot menyimpan banyaknya pengulangan. range(jumlah_semprot) membaca nilai itu, dan for mengulang blok semprot() sebanyak nilai tersebut.';
+            } else if (levelNumber === 3 && challengeNumber === 2
+                && /range\s*\(\s*kebutuhan_air\s*\)/.test(source)) {
+                concept = 'range(kebutuhan_air) berarti ulangi semprot() sesuai jumlah air yang dibutuhkan api.';
             } else if (/^\s*for\s+/m.test(source)) {
                 concept = 'for mengulang blok di bawahnya. range(angka) menentukan banyaknya pengulangan. Tiap semprot() dalam blok dijalankan pada setiap pengulangan.';
             }
             const result = levelNumber === 2
                 ? `${concept} Setelah kode dijalankan, ${count} semprotan berhasil. Air di dalam tangki berkurang otomatis dari ${water} menjadi ${water - count}.`
-                : `${concept} Pada Run ini, ${count} semprotan berhasil di bagian ini. Setiap semprotan memakai 1 unit air menurut aturan game, sehingga air berubah dari ${water} menjadi ${water - count}.`;
+                : levelNumber === 3 && challengeNumber === 2
+                    ? `${concept} semprot() dilakukan ${count} kali. Setiap semprotan memakai 1 unit air, jadi air berubah dari ${water} menjadi ${water - count}.`
+                    : `${concept} Pada Run ini, ${count} semprotan berhasil di bagian ini. Setiap semprotan memakai 1 unit air menurut aturan game, sehingga air berubah dari ${water} menjadi ${water - count}.`;
             messages.push(result);
             water -= count;
         }

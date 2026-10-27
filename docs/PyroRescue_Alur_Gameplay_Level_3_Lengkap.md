@@ -357,28 +357,28 @@ api_padam = True
 
 ## Misi 5/6 — Memeriksa satwa kedua
 
-Di area ini terdapat bekantan terancam dan satwa lain yang berada pada tempat aman. Game menyediakan kondisi `hewan_terjebak` dan `api_padam`.
+Di area ini terdapat bekantan terancam dan satwa lain yang berada pada tempat aman. Game menyediakan kondisi `bekantan_terjebak` dan `api_padam`.
 
 Instruksi:
 
-> Jika `hewan_terjebak` True, periksa `api_padam`. Selamatkan ketika True atau gunakan `bawah(1)` ketika False. Jika `hewan_terjebak` False, lanjutkan patroli.
+> Jika `bekantan_terjebak` True, periksa `api_padam`. Selamatkan ketika True atau gunakan `kiri(1)` ketika False. Jika `bekantan_terjebak` False, lanjutkan patroli.
 
 ```python
-if hewan_terjebak:
+if bekantan_terjebak:
     if api_padam:
         selamatkan_bekantan()
     else:
-        bawah(1)
+        kiri(1)
 else:
     lanjut_patroli()
 ```
 
 **Kondisi yang harus lulus:**
 
-| `hewan_terjebak` | `api_padam` | Tindakan |
+| `bekantan_terjebak` | `api_padam` | Tindakan |
 |---|---|---|
 | `True` | `True` | Selamatkan hewan |
-| `True` | `False` | Turun 1 petak |
+| `True` | `False` | Kiri 1 petak menuju jalan aman |
 | `False` | Apa pun | Lanjut patroli |
 
 **Contoh kesalahan:**
@@ -413,52 +413,52 @@ Checkpoint 2         : tersimpan
 
 **Lokasi:** Persimpangan tengah → jembatan utara → pulau kiri atas.
 **Konsep:** Percabangan bersarang dengan pemeriksaan keselamatan hewan, api, dan akses.  
-**Jumlah submisi:** 6.
+**Jumlah submisi:** 5.
 
-## Misi 1/6 — Menuju titik pemeriksaan
+## Misi 1/5 — Menuju titik pemeriksaan
 
-Pemain berangkat dari pos menuju persimpangan tengah. Marker menunjukkan titik
-pemeriksaan jalan mendatar sebelum perjalanan dilanjutkan ke habitat.
+Setelah Challenge 2 selesai, kamera menyorot kabut bawah sampai menghilang, lalu
+menyorot persimpangan ketika kabut atas dan kanan muncul. Pemain berangkat dari
+pos menuju satu marker merah di pusat persimpangan berbentuk tanda tambah pada
+(24,12). Kabut berada di utara dan timur; marker serta jalur kiri tetap aman.
 
-## Misi 2/6 — Memeriksa jalan mendatar
+## Misi 2/5 — Memeriksa jalur di persimpangan
 
-Pemain memeriksa `jalur_aman` pada jalan mendatar. Penanda berikutnya berada
-dua petak di kanan pada jalan yang sama.
+Pemain memeriksa jalur atas terlebih dahulu, kemudian jalur kiri. Pada keadaan
+ini `jalur_atas_aman` bernilai False dan `jalur_kiri_aman` bernilai True.
 
 ```python
-if jalur_aman:
-    kanan(2)
-else:
+if jalur_atas_aman:
+    atas(3)
+elif jalur_kiri_aman:
     kiri(2)
+else:
+    bawah(1)
 ```
 
-**Catatan state:** `jalur_aman` menggambarkan jalur yang sedang diperiksa, bukan status seluruh map. Ketika pemain mencapai jalur berikutnya, game dapat memberikan kondisi baru.
+Cabang `kiri(2)` langsung menyelesaikan pemeriksaan jalur dan membuka misi
+habitat. Tidak ada marker pemeriksaan tambahan setelah keputusan ini.
 
-## Misi 3/6 — Mencapai titik pemeriksaan kanan
-
-Ketika `jalur_aman` True, karakter bergerak ke kanan menuju penanda berikutnya.
-Ketika False, karakter kembali dua petak ke kiri dan berhenti di posisi aman.
-
-## Misi 4/6 — Memeriksa kondisi bekantan ketiga
+## Misi 3/5 — Memeriksa kondisi bekantan ketiga
 
 Di habitat pulau kiri atas, bekantan ketiga terlihat terjebak dekat api dan akses jalur sebagian terhalang.
 
 Contoh keadaan:
 
 ```text
-hewan_terjebak = True
+bekantan_terjebak = True
 jalur_aman     = True
 api_padam      = False
 ```
 
 Instruksi:
 
-> Jika `hewan_terjebak` True, periksa `jalur_aman`, lalu `api_padam`. Jika jalur
+> Jika `bekantan_terjebak` True, periksa `jalur_aman`, lalu `api_padam`. Jika jalur
 > atau api belum aman, gunakan `kiri(1)` menuju checkpoint yang sama. Jika semua
 > kondisi True, selamatkan bekantan.
 
 ```python
-if hewan_terjebak:
+if bekantan_terjebak:
     if jalur_aman:
         if api_padam:
             selamatkan_bekantan()
@@ -473,7 +473,7 @@ else:
 **Contoh kesalahan logika:**
 
 ```python
-if hewan_terjebak:
+if bekantan_terjebak:
     selamatkan_bekantan()
 ```
 
@@ -488,7 +488,7 @@ if hewan_terjebak:
 3. Hewan terjebak, jalur aman, api menyala → `kiri(1)` menuju checkpoint aman.
 4. Hewan terjebak, jalur aman, api padam → selamatkan.
 
-## Misi 5/6 — Menyiapkan air untuk operasi akhir
+## Misi 4/5 — Menyiapkan air untuk operasi akhir
 
 Pemain memperoleh informasi bahwa api terakhir membutuhkan 4 kali semprotan, sedangkan sisa air dari Challenge 2 tidak cukup.
 
@@ -500,7 +500,7 @@ isi_air = 5
 
 Setelah berhasil, pemain kembali menuju checkpoint aman di dekat habitat terakhir.
 
-## Misi 6/6 — Mencapai checkpoint evaluasi
+## Misi 5/5 — Mencapai checkpoint evaluasi
 
 Marker checkpoint berada di sisi aman sebelum titik api terakhir. Setelah marker dicapai, Challenge 3 selesai.
 
@@ -812,9 +812,7 @@ LEVEL 3
 │
 ├── CHALLENGE 3 — HABITAT TERISOLASI
 │   ├── Menuju titik pemeriksaan
-│   ├── Memeriksa jalan mendatar
-│   ├── Mencapai titik pemeriksaan kanan
-│   ├── Menemukan bekantan ketiga
+│   ├── Memilih jalur dengan if-elif-else
 │   ├── Memeriksa kondisi satwa, jalur, dan api
 │   ├── Mengisi ulang air untuk operasi akhir
 │   └── Mencapai checkpoint evaluasi

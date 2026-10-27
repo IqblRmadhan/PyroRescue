@@ -108,7 +108,7 @@ else:
     bawah(1)
 ```
 
-Kondisi yang disediakan game ialah `api_padam`, `hewan_terjebak`,
+Kondisi yang disediakan game ialah `api_padam`, `bekantan_terjebak`,
 `jalur_aman`, `isi_air`, dan `kebutuhan_air`. Perbandingan `>=` menerima jumlah
 yang lebih besar maupun tepat sama. Header dan indentasi diperiksa pada seluruh
 program, termasuk cabang yang tidak dijalankan. Assignment terhadap kondisi

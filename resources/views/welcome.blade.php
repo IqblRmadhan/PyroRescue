@@ -10,11 +10,7 @@
 </head>
 <body class="splash-page">
     <a class="splash-skip" href="#beranda">Lewati navigasi</a>
-    <header class="splash-nav">
-        <a href="#beranda" aria-label="PyroRescue, ke beranda"><img class="splash-brand" src="{{ asset('assets/ui/logo-pyrorescue.png') }}" alt="PyroRescue" width="220" height="62"></a>
-        <nav aria-label="Navigasi utama"><a href="#beranda" aria-current="page">Beranda</a><a href="#tentang">Tentang</a><a href="#materi">Materi</a><a href="{{ route('developers') }}">Pengembang</a></nav>
-        <div class="splash-nav__actions"><a class="splash-register" href="{{ route('register') }}" data-no-page-loader>Daftar</a><a class="splash-login" href="{{ route('login') }}" data-no-page-loader>Masuk <span aria-hidden="true">↗</span></a></div>
-    </header>
+    @include('partials.public-navbar', ['activePublicNav' => 'home'])
     <main id="beranda">
         <section class="splash-hero" aria-labelledby="hero-title">
             <div class="splash-container splash-hero__grid">
@@ -58,6 +54,6 @@
         </div>
         <section class="splash-invite splash-container" aria-labelledby="invite-title"><div><span class="splash-kicker">GILIRANMU MENGAMBIL PERAN</span><h2 id="invite-title">Hutan menunggu pahlawan berikutnya.</h2><p>Mulai dari satu misi, satu baris kode, dan rasa ingin tahu.</p></div><a class="splash-button" href="{{ route('login') }}" data-no-page-loader>Mulai Petualangan →</a></section>
     </main>
-    <footer class="site-footer"><div><a href="#beranda"><img src="{{ asset('assets/ui/logo-pyrorescue.png') }}" alt="PyroRescue" width="165" height="48"></a><p>Belajar Python sambil menjaga hutan Kalimantan.</p></div><nav aria-label="Navigasi footer"><a href="#tentang">Tentang</a><a href="{{ route('developers') }}">Pengembang</a><a href="#materi">Materi</a><a href="#beranda">Kembali ke atas ↑</a></nav><small>© {{ date('Y') }} PyroRescue · Iqbal &amp; Indra</small></footer>
+    @include('partials.site-footer')
 </body>
 </html>

@@ -22,6 +22,7 @@ import {
     getOpeningMissionCameraTarget,
     shouldFocusLevel2ObjectiveAfterWaterChange,
 } from './MissionCamera.js';
+import { stabilizeMapCamera } from './MapCameraControls.js';
 import { renderFireStatus } from './FireStatusHud.js';
 import { gameAudio, initGameAudioControls } from './GameAudio.js';
 import { shouldPlayTargetCue, playCollisionFeedback } from './GameFeedback.js';
@@ -33,7 +34,13 @@ import {
     explainExecutedCommands,
     GuideDialogue,
 } from './MissionGuide.js';
-import { Level1Tutorial, level1SequenceStarterCode } from './Level1Tutorial.js';
+import {
+    Level1Tutorial,
+    level1SequenceStarterCode,
+    level1TutorialSteps,
+    level2TutorialSteps,
+    level3TutorialSteps,
+} from './Level1Tutorial.js';
 import { deductScore, getMistakePenalty, starsForFinish, badgeForScore, canFinishLevel, getLevelCompletionMessage } from './GameScore.js';
 
 // 1. Ambil elemen halaman dan siapkan data challenge yang sedang dimainkan.
@@ -54,6 +61,9 @@ const hintButton = document.getElementById('hint');
 const hintButtonLabel = hintButton.querySelector('.hint-button__label');
 const missionFocusButton = document.getElementById('mission-focus');
 const missionCheckButton = document.getElementById('mission-check');
+const debugPreviousMissionButton = document.getElementById('debug-previous-mission');
+const debugSkipMissionButton = document.getElementById('debug-skip-mission');
+const debugSkipChallengeButton = document.getElementById('debug-skip-challenge');
 const materialButton = document.getElementById('material-open');
 const feedback = document.getElementById('feedback');
 const feedbackMessage = document.getElementById('feedback-message');
@@ -87,8 +97,9 @@ const resultSubtitle = document.getElementById('result-subtitle');
 const nextLevelLink = document.getElementById('next-level-link');
 const resultReplay = document.getElementById('result-replay');
 const prototypePage = document.getElementById('prototype-page');
-const level1Tutorial = levelNumber === 1
-    ? new Level1Tutorial(document.getElementById('level1-tutorial')) : null;
+const tutorialSteps = levelNumber === 1 ? level1TutorialSteps
+    : levelNumber === 2 ? level2TutorialSteps : level3TutorialSteps;
+const gameTutorial = new Level1Tutorial(document.getElementById('game-tutorial'));
 const defaultHint = 'Susun instruksi dari atas ke bawah.';
 const gameContainer = document.getElementById('game-container');
 const earnedAchievementKeys = new Set(JSON.parse(gameContainer.dataset.earnedAchievements || '[]'));
@@ -106,6 +117,8 @@ let resultCanAdvance = false;
 let sceneReady = false;
 let operationInProgress = false;
 let cameraFocusInProgress = false;
+let debugProgressActive = false;
+const debugHistory = [];
 const progressStatus = document.getElementById('progress-sync-status');
 const progressRetry = document.getElementById('progress-sync-retry');
 const saveWarning = document.getElementById('game-sync-warning');
@@ -143,6 +156,7 @@ progressRetry.addEventListener('click', () => { void progressSync?.flush(); });
 let pendingLevel3Checkpoint = null;
 let checkpointSaving = false;
 async function saveLevel3Checkpoint(checkpoint = pendingLevel3Checkpoint) {
+    if (debugProgressActive) return;
     if (!gameContainer.dataset.checkpointUrl || !checkpoint) return;
     pendingLevel3Checkpoint = structuredClone(checkpoint);
     if (checkpointSaving) return;
@@ -197,6 +211,11 @@ function afterStoryTransition(callback) {
     window.addEventListener('pyro:story-transition-complete', callback, { once: true });
 }
 
+function afterGameLayoutSettles(callback) {
+    // Dua frame memberi Phaser waktu menerima resize terakhir setelah story ditutup.
+    requestAnimationFrame(() => requestAnimationFrame(callback));
+}
+
 function hideFeedback() {
     guideDialogue.reset();
     feedback.close();
@@ -231,6 +250,7 @@ function renderGuide(showInstruction = false) {
         message,
         entry?.code ?? presentation?.code ?? '',
         entry?.analogy ?? presentation?.analogy ?? null,
+        entry?.topic ?? presentation?.topic ?? '',
     );
     guideNextLabel.textContent = entry ? 'Lanjut' : 'Mengerti, ayo mulai';
     guideCopy.scrollTop = 0;
@@ -266,7 +286,7 @@ async function nextGuideMessage() {
         if (hasExplanation) {
             const challengeBefore = currentChallenge;
             guideDialogue.next();
-            if (isLevel2 && currentChallenge !== challengeBefore) hideFeedback();
+            if (cameraFocusInProgress || (isLevel2 && currentChallenge !== challengeBefore)) hideFeedback();
             else renderGuide(true);
         } else {
             hideFeedback();
@@ -283,7 +303,7 @@ async function nextGuideMessage() {
 // Tombol aksi dikunci selama animasi dan selama penjelasan masih dibaca.
 function areControlsLocked() {
     return operationInProgress || cameraFocusInProgress || levelCompleted || !sceneReady || feedback.open
-        || Boolean(guideDialogue.current) || Boolean(level1Tutorial?.opened);
+        || Boolean(guideDialogue.current) || Boolean(gameTutorial?.opened);
 }
 
 function updateControls() {
@@ -292,6 +312,9 @@ function updateControls() {
     resetButton.disabled = locked;
     clearButton.disabled = locked;
     missionFocusButton.disabled = locked;
+    if (debugPreviousMissionButton) debugPreviousMissionButton.disabled = locked || debugHistory.length === 0;
+    if (debugSkipMissionButton) debugSkipMissionButton.disabled = locked;
+    if (debugSkipChallengeButton) debugSkipChallengeButton.disabled = locked;
     if (missionCheckButton) {
         const missionCheckAvailable = canOpenMissionCheck(levelNumber, latestState);
         missionCheckButton.disabled = locked;
@@ -637,15 +660,21 @@ function showLevelResult(missionComplete = true) {
     document.getElementById('progress-sync-status').hidden = !missionComplete;
     if (nextLevelLink) nextLevelLink.hidden = !resultCanAdvance;
     levelResult.hidden = false;
-    if (progressSync) showSaveStatus(savingState);
+    if (debugProgressActive) {
+        progressStatus.hidden = false;
+        progressStatus.textContent = 'Mode debug aktif. Hasil sesi ini tidak disimpan ke akun.';
+        resultReplay.disabled = false;
+    } else if (progressSync) showSaveStatus(savingState);
     prototypePage.inert = true;
     (resultReplay.disabled ? resultTitle : resultReplay).focus();
     if (missionComplete) showBadge(badge);
 }
 
-function advanceChallenge() {
+function advanceChallenge({ focusTarget = true, saveProgress = true } = {}) {
     completedChallenges.add(currentChallenge);
-    if (progressSync) void progressSync.save(currentChallenge, currentChallenge === 4 ? score : null);
+    if (progressSync && saveProgress && !debugProgressActive) {
+        void progressSync.save(currentChallenge, currentChallenge === 4 ? score : null);
+    }
 
     if (currentChallenge === 4) {
         gameAudio.play('levelComplete');
@@ -656,7 +685,7 @@ function advanceChallenge() {
     if (!hasEvaluation) gameAudio.play('challengeComplete');
     currentChallenge += 1;
     configureChallenge();
-    showMissionTarget();
+    if (focusTarget) showMissionTarget();
 }
 
 // 3. Hubungkan panel HTML dengan scene Phaser dan bantuan penulisan kode.
@@ -704,13 +733,15 @@ const scene = new Scene({
         sceneReady = true;
         configureChallenge();
         window.dispatchEvent(new Event('pyro:game-ready'));
-        afterStoryTransition(() => {
-            if (level1Tutorial && currentChallenge === 1) {
+        afterStoryTransition(() => afterGameLayoutSettles(() => {
+            stabilizeMapCamera(scene);
+
+            if (levelNumber === 1 && currentChallenge === 1) {
                 editor.value = level1SequenceStarterCode;
                 updateLineNumbers();
                 const placeholderStart = editor.value.indexOf('...');
                 editor.setSelectionRange(placeholderStart, placeholderStart + 3);
-                level1Tutorial.openSequence((reason) => {
+                gameTutorial.openSequence((reason) => {
                     updateControls();
                     if (reason === 'skipped') {
                         renderGuide(true);
@@ -726,7 +757,7 @@ const scene = new Scene({
             } else {
                 renderGuide(true);
             }
-        });
+        }));
     },
     onLoadError() {
         window.dispatchEvent(new Event('pyro:game-load-error'));
@@ -736,11 +767,11 @@ const scene = new Scene({
     onStateChange: renderMissionState,
     onAudio: (cue) => gameAudio.play(cue),
 });
-level1Tutorial?.setMapScene(scene);
+gameTutorial.setMapScene(scene);
 document.getElementById('tutorial-open')?.addEventListener('click', () => {
     if (areControlsLocked()) return;
     gameAudio.play('uiClick');
-    level1Tutorial.open(updateControls);
+    gameTutorial.open(updateControls, { steps: tutorialSteps });
     updateControls();
 });
 missionFocusButton.addEventListener('click', () => {
@@ -755,6 +786,80 @@ missionCheckButton?.addEventListener('click', () => {
     hideHint();
     renderGuide(true);
 });
+
+function enableDebugProgress() {
+    debugProgressActive = true;
+    pendingLevel3Checkpoint = null;
+    scene.enableDebugProgress?.();
+    document.getElementById('editor-action-status').textContent = 'Mode debug aktif. Progres skip tidak disimpan ke akun.';
+}
+
+function playLevel3RouteFogTransition() {
+    cameraFocusInProgress = true;
+    updateControls();
+    scene.transitionRouteFogToUpperRight(reducedMotion.matches, () => {
+        cameraFocusInProgress = false;
+        updateControls();
+    });
+}
+
+function skipDebug({ wholeChallenge = false } = {}) {
+    if (areControlsLocked()) return;
+
+    hideFeedback();
+    showCodeError();
+    enableDebugProgress();
+    debugHistory.push({
+        mission: scene.debugSnapshot(),
+        completedChallenges: [...completedChallenges],
+    });
+    operationInProgress = true;
+    updateControls();
+
+    try {
+        let outcome;
+        do {
+            outcome = scene.debugSkipMission();
+        } while (wholeChallenge && !outcome.challengeComplete);
+
+        if (outcome.challengeComplete) {
+            const completedChallenge = currentChallenge;
+            scene.markChallengeComplete();
+            advanceChallenge({ focusTarget: false, saveProgress: false });
+            if (isLevel3 && !levelCompleted && completedChallenge === 2) playLevel3RouteFogTransition();
+        }
+
+    } finally {
+        operationInProgress = false;
+        updateControls();
+    }
+}
+
+function restorePreviousDebugMission() {
+    if (areControlsLocked() || debugHistory.length === 0) return;
+    const previous = debugHistory.pop();
+
+    hideFeedback();
+    showCodeError();
+    enableDebugProgress();
+    operationInProgress = true;
+    updateControls();
+
+    try {
+        currentChallenge = previous.mission.challenge;
+        completedChallenges.clear();
+        for (const challenge of previous.completedChallenges) completedChallenges.add(challenge);
+        configureChallenge({ updateScene: false });
+        scene.debugRestoreMission(previous.mission);
+    } finally {
+        operationInProgress = false;
+        updateControls();
+    }
+}
+
+debugPreviousMissionButton?.addEventListener('click', restorePreviousDebugMission);
+debugSkipMissionButton?.addEventListener('click', () => skipDebug());
+debugSkipChallengeButton?.addEventListener('click', () => skipDebug({ wholeChallenge: true }));
 const autocomplete = new CodeAutocomplete(
     editor,
     document.getElementById('code-suggestions'),
@@ -812,11 +917,12 @@ async function runCode() {
     try {
         const completedCommands = [];
         const outcome = await scene.runCommands(result.actions.commands, (command) => completedCommands.push(command));
-        if (isLevel3 && latestState.step !== stepBeforeRun && !outcome.missionSuccess) {
+        let deferredMissionTarget = null;
+        if (isLevel3 && latestState.step !== stepBeforeRun && !outcome.missionSuccess && !outcome.routeTransition) {
             if (shouldRevealLevel3ObservedFire(currentChallenge, stepBeforeRun, latestState.step)) {
                 scene.revealObservedFire(reducedMotion.matches);
             }
-            showMissionTarget(scene.activeStep?.target);
+            deferredMissionTarget = scene.activeStep?.target ?? null;
         }
         if (isLevel2 && shouldFocusLevel2ObjectiveAfterWaterChange(
             currentChallenge,
@@ -825,7 +931,7 @@ async function runCode() {
             latestState.sprays,
             challengeDefinitions,
         ) && !outcome.missionSuccess) {
-            showMissionTarget();
+            deferredMissionTarget = getMissionCameraTarget(levelNumber, currentChallenge, scene, latestState);
         }
         if (outcome.status === 'error') {
             if (!outcome.collision) {
@@ -874,8 +980,11 @@ async function runCode() {
                 ? getChallengeBridge(levelNumber, currentChallenge) : null;
             if (bridgeMessage) messages.push({ ...bridgeMessage, state: 'instruction' });
         }
+        if (outcome.fogCleared) messages.push({ message: outcome.message, state: 'success' });
         const shouldOpenGuide = guideDialogue.start(messages, () => {
-            if (outcome.missionSuccess) advanceChallenge();
+            if (outcome.missionSuccess) advanceChallenge({ focusTarget: !outcome.routeTransition });
+            if (outcome.routeTransition) playLevel3RouteFogTransition();
+            if (deferredMissionTarget && !outcome.routeTransition) showMissionTarget(deferredMissionTarget);
             if (outcome.reachedFinish && !levelCompleted) {
                 if (levelNumber === 1 && currentChallenge === 4 && outcome.missionSuccess) advanceChallenge();
             }

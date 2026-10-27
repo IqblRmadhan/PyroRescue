@@ -21,6 +21,7 @@ import {
 import {
     createLevel3RouteFog,
     isLevel3RouteFogTile,
+    level3RouteFogCameraTargets,
     shouldBlockLevel3RouteFog,
 } from '../Level3RouteFog.js';
 import {
@@ -28,6 +29,7 @@ import {
     revealLevel3ObservationSmoke,
     shouldShowLevel3ObservationSmoke,
 } from '../Level3ObservationSmoke.js';
+import { skipLevel3Mission } from '../Level3Debug.js';
 
 
 export default class Level3Scene extends Level2Scene {
@@ -47,6 +49,10 @@ export default class Level3Scene extends Level2Scene {
         this.onBranch = options.onBranch ?? (() => {});
         this.onDebugTeleport = options.onDebugTeleport ?? (() => {});
         this.savedCheckpoint = options.savedCheckpoint;
+        this.routeFogCleared = false;
+        this.finalRescueDialogueShown = false;
+        this.routeFogTransitionActive = false;
+        this.debugProgressActive = false;
     }
 
     createAnimations() {
@@ -132,8 +138,7 @@ export default class Level3Scene extends Level2Scene {
         this.locationLabels = [
             [this.map.tower, 'MENARA PENGAMATAN'],
             [this.map.crossing, 'PERSIMPANGAN'],
-            [this.map.northWatch, 'POS PEMERIKSAAN'],
-            [this.map.alternative, 'JALUR AMAN'],
+            [this.map.northCrossing, 'PERSIMPANGAN'],
             [this.map.evaluationStart, 'CHECKPOINT AMAN'],
             [this.map.finish, 'FINISH'],
         ].map(([target, text]) => {
@@ -148,18 +153,21 @@ export default class Level3Scene extends Level2Scene {
 
 
     isRouteFogTile(column, row) {
-        return isLevel3RouteFogTile(column, row);
+        const phase = Number(this.mission?.challenge) >= 3 ? 'upper-right' : 'lower';
+        return isLevel3RouteFogTile(column, row, phase);
     }
 
     isRouteFogLocked() {
-        return shouldBlockLevel3RouteFog(this.mission?.challenge);
+        const challenge = this.mission?.challenge;
+        const phase = Number(challenge) >= 3 ? 'upper-right' : 'lower';
+        return !this.routeFogCleared && shouldBlockLevel3RouteFog(challenge, phase);
     }
 
     update() {
         super.update();
         this.postLabel?.setZoom(this.cameras.main.zoom);
         for (const label of this.locationLabels ?? []) label.setZoom(this.cameras.main.zoom);
-        this.routeFog?.setVisible(this.isRouteFogLocked());
+        if (!this.routeFogTransitionActive) this.routeFog?.setVisible(this.isRouteFogLocked());
         this.updateFollowingBekantan();
     }
 
@@ -258,7 +266,7 @@ export default class Level3Scene extends Level2Scene {
             this.mission = new Level3Mission(challengeNumber);
             Object.assign(this.mission, { attempts, hintsUsed, column: this.playerColumn, row: this.playerRow });
             this.mission.saveCheckpoint();
-            this.onCheckpoint(this.mission.checkpoint);
+            if (!this.debugProgressActive) this.onCheckpoint(this.mission.checkpoint);
         }
         this.challengeNumber = challengeNumber;
         this.requiredWater = this.mission.requiredWater;
@@ -304,15 +312,19 @@ export default class Level3Scene extends Level2Scene {
                 }
             }
             const isPump = target.column === this.map.pump.action.column && target.row === this.map.pump.action.row;
-            const isCrossing = target.column === this.map.crossing.column && target.row === this.map.crossing.row;
+            const isCrossing = [this.map.crossing, this.map.northCrossing]
+                .some(crossing => target.column === crossing.column && target.row === crossing.row);
             const point = level3TileToWorld(target.column, target.row);
             this.objectiveMarker.setPosition(point.x, point.y).setVisible(!isPump && !isCrossing);
         } else {
             this.objectiveMarker?.setVisible(false);
         }
         this.pumpMarker?.setVisible(true).setAlpha(1);
-        this.routeMarker?.setVisible(shouldShowLevel3RouteMarker(m.challenge, m.step));
-        this.routeFog?.setVisible(this.isRouteFogLocked());
+        const routeTarget = m.challenge === 3 ? this.map.northCrossing : this.map.crossing;
+        const routePoint = level3TileToWorld(routeTarget.column, routeTarget.row);
+        this.routeMarker?.setPosition(routePoint.x, routePoint.y)
+            .setVisible(shouldShowLevel3RouteMarker(m.challenge, m.step));
+        if (!this.routeFogTransitionActive) this.routeFog?.setVisible(this.isRouteFogLocked());
         this.finishTile?.setAlpha(m.canFinish() ? 1 : 0.35);
     }
 
@@ -329,7 +341,7 @@ export default class Level3Scene extends Level2Scene {
             atPump: this.isAt(this.map.pump.action) || this.isAt(this.map.evaluationPump.action),
             atFire: this.isAt(this.map.fires[m.fireNumber].action), atFinish: this.isAt(this.map.finish),
             fireOut: world.api_padam, apiPadam: world.api_padam, routeSafe: m.routeSafe,
-            animalTrapped: world.hewan_terjebak, rescuedCount: m.rescued.length,
+            animalTrapped: world.bekantan_terjebak, rescuedCount: m.rescued.length,
             extinguishedCount: [1, 2, 4].filter(n => m.sprays[n] === challenges[n].requiredWater).length,
             bekantanStatus: m.following ? 'mengikuti' : m.rescued.includes(m.fireNumber) ? 'di pos' : 'terjebak',
             step: m.step, totalSteps: definition.steps.length,
@@ -348,7 +360,7 @@ export default class Level3Scene extends Level2Scene {
     // Satu-satunya pintu perpindahan submisi: state checkpoint diambil setelah aksi nyata selesai.
     completeStep() {
         this.mission.step += 1;
-        if (this.challengeNumber === 3 && this.mission.step === 3) this.mission.routeSafe = true;
+        if (this.challengeNumber === 3 && this.mission.step === 2) this.mission.routeSafe = true;
         this.publishState();
         if (this.activeStep) {
             this.mission.saveCheckpoint();
@@ -358,12 +370,83 @@ export default class Level3Scene extends Level2Scene {
         this.onAudio('target');
     }
 
+    transitionRouteFogToUpperRight(reducedMotion = false, onComplete = () => {}) {
+        const camera = this.cameras.main;
+        const fog = this.routeFog;
+        const panDuration = reducedMotion ? 0 : 700;
+        const holdDuration = reducedMotion ? 0 : 650;
+        const fadeDuration = reducedMotion ? 0 : 350;
+        const lowerTarget = level3TileToWorld(
+            level3RouteFogCameraTargets.lower.column,
+            level3RouteFogCameraTargets.lower.row,
+        );
+        const crossingTarget = level3TileToWorld(
+            level3RouteFogCameraTargets.upperRight.column,
+            level3RouteFogCameraTargets.upperRight.row,
+        );
+
+        this.routeFogTransitionEvent?.remove(false);
+        this.routeFogTransitionEvent = null;
+        this.routeFogTransitionActive = true;
+        this.missionCameraActive = true;
+        camera.stopFollow();
+        camera.panEffect.reset();
+        fog?.setAlpha(1).setVisible(true).setPhase?.('lower');
+
+        const wait = (duration, callback) => {
+            if (duration <= 0) {
+                callback();
+                return;
+            }
+            this.routeFogTransitionEvent = this.time.delayedCall(duration, callback);
+        };
+        const panTo = (target, callback) => {
+            camera.panEffect.reset();
+            if (panDuration <= 0) {
+                camera.centerOn(target.x, target.y);
+                callback();
+                return;
+            }
+            camera.pan(target.x, target.y, panDuration, 'Sine.easeInOut', true);
+            wait(panDuration, callback);
+        };
+        const finish = () => panTo({ x: this.player.x, y: this.player.y }, () => {
+            this.routeFogTransitionEvent = null;
+            this.routeFogTransitionActive = false;
+            this.missionCameraActive = false;
+            this.followPlayer();
+            onComplete();
+        });
+        const revealUpperRightFog = () => {
+            fog?.setPhase?.('upper-right');
+            panTo(crossingTarget, () => {
+                if (!fog?.fadeIn) {
+                    wait(holdDuration, finish);
+                    return;
+                }
+                fog.fadeIn(fadeDuration, () => wait(holdDuration, finish));
+            });
+        };
+
+        panTo(lowerTarget, () => wait(holdDuration, () => {
+            if (!fog) {
+                revealUpperRightFog();
+                return;
+            }
+            fog.fadeOut(fadeDuration, revealUpperRightFog);
+        }));
+    }
+
     checkArrival() {
         const m = this.mission;
         const c = m.challenge, s = m.step;
         if (this.isAt(this.map.post) && m.following) m.deliver();
+        if (m.rescued.length === 3 && !this.routeFogCleared) {
+            this.routeFogCleared = true;
+            this.routeFog?.fadeOut?.(450);
+        }
         const arrival = (c === 1 && s === 0) || (c === 2 && s === 0)
-            || (c === 3 && [0, 2, 5].includes(s)) || (c === 4 && [0, 3].includes(s));
+            || (c === 3 && [0, 4].includes(s)) || (c === 4 && [0, 3].includes(s));
         const delivery = ((c === 1 || c === 2) && s === 5) || (c === 4 && s === 2);
         if (this.activeStep && this.isAt(this.activeStep.target)
             && ((arrival && (c !== 4 || s !== 3 || m.canFinish()))
@@ -394,9 +477,6 @@ export default class Level3Scene extends Level2Scene {
                     this.onBranch(command);
                     await new Promise(resolve => this.time.delayedCall(140, resolve));
                 } else if (command.type === 'move') {
-                    if (m.challenge === 3 && m.step <= 2 && this.isAt(this.map.northWatch) && command.direction === 'north') {
-                        throw new Error('Keputusan jalur berada di jalan mendatar. Periksa jalur_aman lalu pilih kanan atau kiri.');
-                    }
                     if (!await this.move(command.direction)) {
                         const error = new Error('Jalur di depan tidak dapat dilewati. Jika tertutup kabut, gunakan cabang else dan pilih jalan alternatif.');
                         error.collision = true;
@@ -407,7 +487,7 @@ export default class Level3Scene extends Level2Scene {
                         : this.isAt(this.map.evaluationPump.action) ? this.evaluationPump : null;
                     if (!pump) throw new Error('Pengisian air hanya boleh dilakukan di penanda pompa.');
                     if (!((m.challenge === 1 && m.step === 1) || (m.challenge === 2 && m.step === 2)
-                        || (m.challenge === 3 && m.step === 4))) throw new Error('Ikuti urutan submisi sebelum mengisi air kembali.');
+                        || (m.challenge === 3 && m.step === 3))) throw new Error('Ikuti urutan submisi sebelum mengisi air kembali.');
                     await this.fillWater(command.amount, pump);
                     m.water = this.water;
                 } else if (command.type === 'spray') {
@@ -428,7 +508,7 @@ export default class Level3Scene extends Level2Scene {
                     m.following = m.fireNumber;
                     this.onAudio('target');
                 } else if (command.type === 'patrol') {
-                    if (m.world.hewan_terjebak) throw new Error('Masih ada bekantan terjebak. Periksa kondisi sebelum melanjutkan patroli.');
+                    if (m.world.bekantan_terjebak) throw new Error('Masih ada bekantan terjebak. Periksa kondisi sebelum melanjutkan patroli.');
                 }
                 Object.assign(world, m.world, { sisa_api: m.requiredWater - m.sprays[m.fireNumber] });
                 this.updateFires();
@@ -437,17 +517,25 @@ export default class Level3Scene extends Level2Scene {
             });
             if (decision && stage.behavior === 'evaluation') m.evaluationPassed = true;
             // Setiap Run menyelesaikan paling banyak satu keputusan; marker kedatangan boleh berantai.
-            if (decision || (m.challenge === 1 && startStep === 1 && m.water === 4)
+            const evaluationDecisionComplete = stage.behavior !== 'evaluation' || m.following !== null;
+            if ((decision && evaluationDecisionComplete) || (m.challenge === 1 && startStep === 1 && m.water === 4)
                 || (m.challenge === 2 && startStep === 2 && m.water === 5)
-                || (m.challenge === 3 && startStep === 4 && m.water === 5)
+                || (m.challenge === 3 && startStep === 3 && m.water === 5)
                 || (m.challenge === 1 && startStep === 3 && m.world.api_padam)) this.completeStep();
             this.checkArrival();
             this.updateFires();
             this.publishState();
             const missionSuccess = m.step === challenges[m.challenge].steps.length;
+            const routeTransition = this.challengeNumber === 2 && missionSuccess;
+            const fogCleared = this.routeFogCleared && m.rescued.length === 3 && !this.finalRescueDialogueShown;
+            if (fogCleared) this.finalRescueDialogueShown = true;
             return { status: missionSuccess ? 'success' : 'progress', missionSuccess,
                 reachedFinish: missionSuccess && m.challenge === 4,
-                message: missionSuccess ? m.challenge === 4
+                routeTransition,
+                fogCleared,
+                message: fogCleared
+                    ? 'Selamat, bekantan ketiga berhasil diselamatkan. Semua kebakaran hutan telah padam dan seluruh bekantan sudah berada di Pos Evakuasi.'
+                    : missionSuccess ? m.challenge === 4
                     ? 'Tiga api padam, tiga bekantan tiba di pos, dan evaluasi lulus. PyroRescue selesai!'
                     : `Challenge ${m.challenge} selesai. Checkpoint tersimpan.` : this.activeStep.instruction };
         } catch (error) { return this.commandError(error.message, error.collision); }
@@ -476,14 +564,69 @@ export default class Level3Scene extends Level2Scene {
         } else if (this.mission.challenge === challengeNumber) this.mission.restoreCheckpoint();
         else this.mission = new Level3Mission(challengeNumber);
         const m = this.mission;
+        this.routeFogCleared = m.rescued.length === 3;
+        this.finalRescueDialogueShown = this.routeFogCleared;
         this.playerColumn = m.column;
         this.playerRow = m.row;
         this.pump.stop().setFrame('idle');
         this.evaluationPump.stop().setFrame('idle');
         const position = this.positionPlayer(m.column, m.row);
         this.setChallenge(challengeNumber);
+        if (!this.routeFogCleared) {
+            this.routeFog?.setAlpha(1).setVisible(this.isRouteFogLocked());
+            this.routeFog?.transitionTo?.(challengeNumber >= 3 ? 'upper-right' : 'lower', 0);
+        }
+        if (this.routeFogCleared) this.routeFog?.setAlpha(0).setVisible(false);
         this.followPlayer(position);
         await this.playPlayerAnimation('spawn');
         this.setPlayerIdle(this.isAt(this.map.start) ? this.map.start.direction : 'north');
+    }
+
+    enableDebugProgress() {
+        this.debugProgressActive = true;
+    }
+
+    debugSnapshot() {
+        return this.mission.snapshot();
+    }
+
+    debugSkipMission() {
+        this.enableDebugProgress();
+        const result = skipLevel3Mission(this.mission);
+        const m = this.mission;
+        this.playerColumn = m.column;
+        this.playerRow = m.row;
+        this.water = m.water;
+        this.sprays = m.sprays[m.fireNumber];
+        const position = this.positionPlayer(m.column, m.row);
+        this.routeFogCleared = m.rescued.length === 3;
+        if (this.routeFogCleared) this.routeFog?.setAlpha(0).setVisible(false);
+        this.updateFires();
+        this.publishState();
+        this.followPlayer(position);
+        return result;
+    }
+
+    debugRestoreMission(snapshot) {
+        this.enableDebugProgress();
+        this.mission = new Level3Mission(snapshot.challenge, snapshot);
+        const m = this.mission;
+        this.playerColumn = m.column;
+        this.playerRow = m.row;
+        this.water = m.water;
+        this.sprays = m.sprays[m.fireNumber];
+        this.routeFogCleared = m.rescued.length === 3;
+        this.finalRescueDialogueShown = this.routeFogCleared;
+        const position = this.positionPlayer(m.column, m.row);
+        this.setChallenge(m.challenge);
+        if (this.routeFogCleared) {
+            this.routeFog?.setAlpha(0).setVisible(false);
+        } else {
+            this.routeFog?.setAlpha(1).setVisible(this.isRouteFogLocked());
+            this.routeFog?.transitionTo?.(m.challenge >= 3 ? 'upper-right' : 'lower', 0);
+        }
+        this.updateFires();
+        this.publishState();
+        this.followPlayer(position);
     }
 }

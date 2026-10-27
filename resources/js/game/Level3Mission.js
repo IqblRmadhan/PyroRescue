@@ -31,8 +31,10 @@ export class Level3Mission {
         return {
             isi_air: this.water, kebutuhan_air: this.requiredWater,
             api_padam: this.sprays[this.fireNumber] >= this.requiredWater,
-            hewan_terjebak: !this.rescued.includes(this.fireNumber) && this.following !== this.fireNumber,
+            bekantan_terjebak: !this.rescued.includes(this.fireNumber) && this.following !== this.fireNumber,
             jalur_aman: this.routeSafe,
+            jalur_atas_aman: this.challenge === 3 ? false : this.routeSafe,
+            jalur_kiri_aman: this.challenge === 3 ? true : this.routeSafe,
         };
     }
 

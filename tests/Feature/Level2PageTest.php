@@ -31,6 +31,8 @@ class Level2PageTest extends TestCase
             ->assertSee('id="prototype-page" class="prototype-page" inert', false)
             ->assertSee('data-level="2"', false)
             ->assertSee('id="code-editor"', false)
+            ->assertSee('id="tutorial-open"', false)
+            ->assertSee('id="game-tutorial"', false)
             ->assertSee('id="mission-check"', false)
             ->assertSee('Cek Misi')
             ->assertSee(asset('assets/ui/control-mission-pixel.png'), false)
@@ -43,5 +45,21 @@ class Level2PageTest extends TestCase
             ->assertDontSee('id="code-explanation-title"', false)
             ->assertDontSee('id="study-tips-title"', false)
             ->assertDontSee('Air sampai di Pos 2');
+    }
+
+    public function test_level_two_debug_controls_follow_app_debug_setting(): void
+    {
+        $this->post(route('login.guest'));
+
+        config()->set('app.debug', false);
+        $this->get('/game/2')->assertOk()
+            ->assertDontSee('id="debug-skip-mission"', false);
+
+        config()->set('app.debug', true);
+        $this->get('/game/2')->assertOk()
+            ->assertSee('Debug Level 2')
+            ->assertSee('id="debug-previous-mission"', false)
+            ->assertSee('id="debug-skip-mission"', false)
+            ->assertSee('id="debug-skip-challenge"', false);
     }
 }

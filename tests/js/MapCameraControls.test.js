@@ -6,6 +6,7 @@ import {
     isMapPanGesture,
     MAP_CAMERA_FOLLOW_LERP,
     MAP_CAMERA_ZOOM,
+    stabilizeMapCamera,
 } from '../../resources/js/game/MapCameraControls.js';
 
 test('zoom-out limit keeps a wide map filling the game viewport', () => {
@@ -40,5 +41,46 @@ test('all levels use the same camera zoom and follow behavior', () => {
     assert.deepEqual(calls, [
         ['follow', scene.player, true, 0.09, 0.09],
         ['center', 80, 120],
+    ]);
+});
+
+test('camera is stabilized after story layout finishes', () => {
+    const calls = [];
+    const camera = {
+        panEffect: { reset() { calls.push(['reset-pan']); } },
+        stopFollow() { calls.push(['stop']); },
+        setBounds(...args) { calls.push(['bounds', ...args]); },
+        setZoom(...args) { calls.push(['zoom', ...args]); },
+        setRoundPixels(...args) { calls.push(['pixels', ...args]); },
+        startFollow(...args) { calls.push(['follow', ...args]); },
+        centerOn(...args) { calls.push(['center', ...args]); },
+    };
+    const returnEvent = { remove(value) { calls.push(['remove-return', value]); } };
+    const followEvent = { remove(value) { calls.push(['remove-follow', value]); } };
+    const scene = {
+        map: { width: 1360, height: 1200 },
+        player: { x: 240, y: 360 },
+        cameras: { main: camera },
+        missionCameraReturnEvent: returnEvent,
+        missionCameraFollowEvent: followEvent,
+        missionCameraFocusToken: {},
+        missionCameraActive: true,
+    };
+
+    assert.equal(stabilizeMapCamera(scene), camera);
+    assert.equal(scene.missionCameraActive, false);
+    assert.equal(scene.missionCameraFocusToken, null);
+    assert.equal(scene.missionCameraReturnEvent, null);
+    assert.equal(scene.missionCameraFollowEvent, null);
+    assert.deepEqual(calls, [
+        ['remove-return', false],
+        ['remove-follow', false],
+        ['reset-pan'],
+        ['stop'],
+        ['bounds', 0, 0, 1360, 1200],
+        ['zoom', 1.15],
+        ['pixels', true],
+        ['follow', scene.player, true, 0.09, 0.09],
+        ['center', 240, 360],
     ]);
 });

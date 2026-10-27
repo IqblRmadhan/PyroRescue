@@ -1,6 +1,6 @@
 // Parser subset Python: seluruh cabang dibaca tanpa menjalankan kode pemain.
 const LIMIT = 120;
-const WORLD = ['isi_air', 'kebutuhan_air', 'api_padam', 'hewan_terjebak', 'jalur_aman'];
+const WORLD = ['isi_air', 'kebutuhan_air', 'api_padam', 'bekantan_terjebak', 'jalur_aman', 'jalur_atas_aman', 'jalur_kiri_aman'];
 const BOOLEANS = WORLD.slice(2);
 const RESERVED = new Set('False True None and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield range semprot selamatkan_bekantan lanjut_patroli maju atas bawah kanan kiri'.split(' '));
 const DIRECTIONS = { maju: 'north', atas: 'north', bawah: 'south', kanan: 'east', kiri: 'west' };
@@ -47,7 +47,7 @@ export function validateLevel3(code, requiredCount, challengeNumber = 1) {
             while (cursor < lines.length && lines[cursor].indent >= indent) {
                 const entry = lines[cursor];
                 if (entry.indent !== indent) fail(`Baris ${entry.line}: indentasi tidak sejajar.`);
-                if (entry.text === 'else:') break;
+                if (entry.text === 'else:' || /^elif\s+.+\s*:\s*$/.test(entry.text)) break;
                 cursor += 1;
                 const child = () => {
                     if (!lines[cursor] || lines[cursor].indent <= indent) fail(`Baris ${entry.line}: blok membutuhkan perintah berindentasi.`);
@@ -61,11 +61,22 @@ export function validateLevel3(code, requiredCount, challengeNumber = 1) {
                     const yes = child();
                     let no = { nodes: [], cost: 0 };
                     let elseLine = null;
+                    const branches = [{ condition: check, conditionText: match[1].trim(), body: yes.nodes, line: entry.line }];
+                    while (lines[cursor]?.indent === indent && /^elif\s+.+\s*:\s*$/.test(lines[cursor].text)) {
+                        const elifEntry = lines[cursor++];
+                        const elifMatch = elifEntry.text.match(/^elif\s+(.+)\s*:\s*$/);
+                        const elifBody = child();
+                        branches.push({ condition: condition(elifMatch[1].trim()), conditionText: elifMatch[1].trim(), body: elifBody.nodes, line: elifEntry.line });
+                    }
                     if (lines[cursor]?.indent === indent && lines[cursor].text === 'else:') {
                         elseLine = lines[cursor++].line;
                         no = child();
                     }
-                    node = { type: 'if', condition: check, conditionText: match[1].trim(), body: yes.nodes, otherwise: no.nodes, elseLine };
+                    for (let index = branches.length - 1; index > 0; index -= 1) {
+                        const branch = branches[index];
+                        no = { nodes: [{ type: 'if', isElif: true, condition: branch.condition, conditionText: branch.conditionText, body: branch.body, otherwise: no.nodes, elseLine: index === branches.length - 1 ? elseLine : null, line: branch.line }], cost: Math.max(branch.body.length, no.cost) };
+                    }
+                    node = { type: 'if', condition: branches[0].condition, conditionText: branches[0].conditionText, body: branches[0].body, otherwise: no.nodes, elseLine };
                     nodeCost = Math.max(yes.cost, no.cost);
                 } else if ((match = entry.text.match(/^for\s+([A-Za-z_]\w*)\s+in\s+range\s*\(\s*(\w+)\s*\)\s*:\s*$/))) {
                     localName(match[1]);
@@ -107,12 +118,13 @@ export function validateLevel3(code, requiredCount, challengeNumber = 1) {
 }
 
 export function getLevel3Features(commands) {
-    const features = { hasLoop: false, hasIf: false, hasElse: false, maxIfDepth: 0 };
+    const features = { hasLoop: false, hasIf: false, hasElse: false, hasElif: false, maxIfDepth: 0 };
     function visit(nodes, depth) {
         for (const node of nodes) {
             if (node.type === 'for') { features.hasLoop = true; visit(node.body, depth); }
             if (node.type === 'if') {
                 features.hasIf = true;
+                features.hasElif ||= Boolean(node.isElif);
                 features.hasElse ||= node.otherwise.length > 0;
                 features.maxIfDepth = Math.max(features.maxIfDepth, depth + 1);
                 visit(node.body, depth + 1);
@@ -122,6 +134,17 @@ export function getLevel3Features(commands) {
     }
     visit(commands, 0);
     return features;
+}
+
+function hasLoopUsingVariable(commands, variable) {
+    return commands.some((node) => {
+        if (node.type === 'for') return node.count === variable || hasLoopUsingVariable(node.body, variable);
+        if (node.type === 'if') {
+            return hasLoopUsingVariable(node.body, variable)
+                || hasLoopUsingVariable(node.otherwise, variable);
+        }
+        return false;
+    });
 }
 
 // Generator berbagi logika antara simulasi sinkron dan animasi scene asinkron.
@@ -230,37 +253,38 @@ function describeActions(actions) {
 
 export function validateLevel3Behavior(commands, kind) {
     const features = getLevel3Features(commands);
-    if (!features.hasIf || !features.hasElse) return { valid: false, message: 'Gunakan if dan else untuk memeriksa kedua keadaan.' };
+    if (!features.hasIf || (kind === 'evaluation' ? !features.hasElif : !features.hasElse)) return { valid: false, message: kind === 'evaluation' ? 'Gunakan if dan elif untuk memilih pemadaman atau penyelamatan.' : 'Gunakan if dan else untuk memeriksa kedua keadaan.' };
     if (['nested', 'habitat', 'evaluation'].includes(kind) && features.maxIfDepth < 2) return { valid: false, message: 'Gunakan percabangan bersarang untuk memeriksa keselamatan.' };
+    if (kind === 'water' && !hasLoopUsingVariable(commands, 'kebutuhan_air')) return { valid: false, message: 'Gunakan range(kebutuhan_air), bukan angka langsung. kebutuhan_air menyimpan jumlah semprotan yang diperlukan.' };
     if (kind === 'evaluation' && !features.hasLoop) return { valid: false, message: 'Gunakan for untuk pemadaman pada evaluasi.' };
     const move = (direction, count) => Array.from({ length: count }, () => `move:${direction}`);
     const scenarios = [];
-    for (const jalur_aman of [false, true]) for (const hewan_terjebak of [false, true]) for (const api_padam of [false, true]) {
+    for (const jalur_aman of [false, true]) for (const bekantan_terjebak of [false, true]) for (const api_padam of [false, true]) {
         for (const isi_air of [2, 4, 5]) {
-            const state = { jalur_aman, hewan_terjebak, api_padam, isi_air, kebutuhan_air: 4 };
+            const state = { jalur_aman, bekantan_terjebak, api_padam, isi_air, kebutuhan_air: 4, jalur_atas_aman: false, jalur_kiri_aman: true };
             let expected;
             let label = '';
             switch (kind) {
                 case 'route': expected = jalur_aman ? move('north', 3) : move('east', 2); break;
-                case 'routeHorizontal': expected = jalur_aman ? move('east', 2) : move('west', 2); break;
+                case 'routeHorizontal': expected = state.jalur_atas_aman ? move('north', 3) : state.jalur_kiri_aman ? move('west', 2) : move('south', 1); break;
                 case 'water':
                     state.api_padam = false;
                     state.kebutuhan_air = 3;
                     state.isi_air = isi_air === 4 ? 3 : isi_air;
-                    expected = state.isi_air >= 3 ? Array(3).fill('spray') : move('south', 1); break;
+                    expected = state.isi_air >= 3 ? Array(3).fill('spray') : move('west', 1); break;
                 case 'rescue': expected = api_padam ? ['rescue'] : move('south', 1); break;
-                case 'nested': expected = !hewan_terjebak ? ['patrol'] : api_padam ? ['rescue'] : move('south', 1); break;
-                case 'habitat': expected = !hewan_terjebak ? ['patrol'] : !jalur_aman || !api_padam ? move('west', 1) : ['rescue']; break;
+                case 'nested': expected = !bekantan_terjebak ? ['patrol'] : api_padam ? ['rescue'] : move('west', 1); break;
+                case 'habitat': expected = !bekantan_terjebak ? ['patrol'] : !jalur_aman || !api_padam ? move('west', 1) : ['rescue']; break;
                 case 'evaluation':
-                    label = !jalur_aman ? 'A' : !hewan_terjebak ? 'B' : api_padam ? 'E' : isi_air < 4 ? 'C' : 'D';
-                    expected = !jalur_aman ? move('west', 1) : !hewan_terjebak ? ['patrol'] : api_padam ? ['rescue'] : isi_air < 4 ? move('west', 1) : [...Array(4).fill('spray'), 'rescue']; break;
+                    label = api_padam ? 'A' : isi_air < 4 ? 'B' : 'C';
+                    expected = api_padam ? ['rescue'] : isi_air < 4 ? [] : [...Array(4).fill('spray')]; break;
                 default: return { valid: false, message: 'Jenis pengujian tidak dikenal.' };
             }
             scenarios.push({ state, expected, label });
         }
     }
     for (const { state, expected, label } of scenarios) {
-        const description = `jalur_aman=${state.jalur_aman}, hewan_terjebak=${state.hewan_terjebak}, api_padam=${state.api_padam}, air=${state.isi_air}/${state.kebutuhan_air}`;
+        const description = `jalur_aman=${state.jalur_aman}, bekantan_terjebak=${state.bekantan_terjebak}, api_padam=${state.api_padam}, air=${state.isi_air}/${state.kebutuhan_air}`;
         try {
             const actual = [];
             for (const action of program(commands, state)) {

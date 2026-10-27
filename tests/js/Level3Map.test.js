@@ -36,7 +36,7 @@ test('every Level 3 interaction and checkpoint is reachable from the start', () 
     }
     for (const target of [level3Map.pump.action, level3Map.evaluationPump.action, level3Map.habitat,
         ...Object.values(level3Map.fires).map(fire => fire.action), level3Map.post,
-        level3Map.tower, level3Map.crossing, level3Map.northWatch, level3Map.alternative,
+        level3Map.tower, level3Map.crossing, level3Map.northCrossing,
         level3Map.evaluationStart, level3Map.finish]) {
         assert.equal(visited.has(`${target.column},${target.row}`), true);
     }
@@ -82,6 +82,7 @@ test('final rescue encounter is grouped on the upper-left brown clearing', () =>
     assert.deepEqual({ x: fire.x, y: fire.y }, { x: 755, y: 244 });
     assert.equal(fire.size, 220);
     assert.equal(fire.flipX, true);
+    assert.deepEqual(fire.label, { x: 755, y: 80, placement: 'above' });
     assert.deepEqual(fire.action, { column: 20, row: 5 });
     assert.deepEqual(level3Map.habitat, fire.action);
     assert.deepEqual(level3Map.evaluationStart, { column: 19, row: 5, direction: 'east' });
@@ -112,10 +113,10 @@ test('second fire sits to the right of the road without moving its interaction t
     assert.deepEqual(fire.action, { column: 22, row: 24 });
 });
 
-test('the low-water fallback below the second fire is a walkable safe tile', () => {
+test('the low-water fallback left of the second fire stays on the road', () => {
     const fire = level3Map.fires[2].action;
     assert.equal(isLevel3Walkable(fire.column, fire.row), true);
-    assert.equal(isLevel3Walkable(fire.column, fire.row + 1), true);
+    assert.equal(isLevel3Walkable(fire.column - 1, fire.row), true);
     assert.equal(fire.column, 22);
     assert.equal(fire.row, 24);
 });

@@ -56,3 +56,9 @@ test('live route decisions demonstrate False in Challenge 1 and True in Challeng
     assert.equal(new Level3Mission(1, { routeSafe: true }).world.jalur_aman, false);
     assert.equal(new Level3Mission(3, { routeSafe: false }).world.jalur_aman, true);
 });
+
+test('Challenge 3 exposes separate upper and left route conditions', () => {
+    const mission = new Level3Mission(3);
+    assert.equal(mission.world.jalur_atas_aman, false);
+    assert.equal(mission.world.jalur_kiri_aman, true);
+});

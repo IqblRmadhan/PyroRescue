@@ -4,6 +4,8 @@ import {
     level1SequenceStarterCode,
     level1SequenceTutorialSteps,
     level1TutorialSteps,
+    level2TutorialSteps,
+    level3TutorialSteps,
 } from '../../resources/js/game/Level1Tutorial.js';
 
 test('opening tutorial teaches movement sequences before the first mission', () => {
@@ -21,4 +23,13 @@ test('full help remains available after onboarding', () => {
     assert.ok(level1TutorialSteps.length > level1SequenceTutorialSteps.length);
     assert.ok(level1TutorialSteps.some(step => step.target === '.game-hud'));
     assert.ok(level1TutorialSteps.some(step => step.mapFocus === 'finish'));
+});
+
+test('every level tutorial clearly lists the four movement commands', () => {
+    for (const steps of [level1TutorialSteps, level2TutorialSteps, level3TutorialSteps]) {
+        const movement = steps.find(step => step.commands);
+        assert.deepEqual(movement.commands.map(([command]) => command), [
+            'atas(angka)', 'bawah(angka)', 'kiri(angka)', 'kanan(angka)',
+        ]);
+    }
 });

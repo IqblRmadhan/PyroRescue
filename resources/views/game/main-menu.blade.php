@@ -22,19 +22,7 @@
 </head>
 <body class="main-menu-page">
     <div class="main-menu">
-        <header class="adventure-topbar">
-            <a class="adventure-brand" href="{{ route('home') }}" aria-label="PyroRescue, ke beranda"><img src="{{ asset('assets/ui/logo-pyrorescue.png') }}" alt="PyroRescue"></a>
-            <nav class="adventure-topbar__links" aria-label="Navigasi utama">
-                <a class="is-current" href="#petualangan">Petualangan</a>
-                <a href="{{ route($isGuest ? 'register' : 'profile') }}" @if($isGuest) aria-label="Profil pemain terkunci, buat akun" @endif>Profil pemain @if($isGuest)<span class="menu-profile-lock" aria-hidden="true">🔒</span>@endif</a>
-                <a href="#modul">Modul</a>
-            </nav>
-            <div class="adventure-account">
-                <button class="menu-music-toggle" type="button" data-menu-music-toggle data-music-url="{{ asset('assets/audio/menu-action-loop.wav') }}" aria-label="Putar musik menu" aria-pressed="false"><span class="menu-music-toggle__icon" aria-hidden="true">♫</span><span data-menu-music-label>Putar Musik</span></button>
-                <a class="menu-player" href="{{ route($isGuest ? 'register' : 'profile') }}" aria-label="{{ $isGuest ? 'Profil pemain terkunci, buat akun' : 'Profil '.$playerName }}">@include('game.partials.player-avatar', ['player' => $player, 'class' => 'menu-player__avatar'])<span><span class="adventure-account__name" title="{{ $playerName }}">{{ $playerName }}</span><small>{{ $isGuest ? 'Profil terkunci' : 'Profil pemain' }}</small></span></a>
-                <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit">Keluar</button></form>
-            </div>
-        </header>
+        @include('game.partials.player-navbar', ['currentNav' => 'adventure'])
         <main>
             @if(session('status'))<p class="menu-flash" role="status">{{ session('status') }}</p>@endif
             <section class="adventure-world" id="petualangan" aria-labelledby="adventure-heading">
@@ -87,7 +75,7 @@
                 <section class="menu-resources" id="modul" aria-labelledby="module-heading"><div><span class="adventure-eyebrow">BEKAL BELAJARMU</span><h2 id="module-heading">Butuh panduan sebelum beraksi?</h2><p>Pelajari variabel, perulangan, dan percabangan dalam modul PyroRescue. Buka lagi kapan pun kamu membutuhkan penjelasan.</p></div><a class="menu-button" href="{{ route('module.download') }}" download>↓ Unduh Modul PDF</a></section>
             </div>
         </main>
-        <footer class="site-footer"><div><a href="{{ route('home') }}"><img src="{{ asset('assets/ui/logo-pyrorescue.png') }}" alt="PyroRescue" width="165" height="48"></a><p>Belajar Python sambil menjaga hutan Kalimantan.</p></div><nav aria-label="Navigasi footer"><a href="{{ route('home') }}#tentang">Tentang</a><a href="#modul">Modul</a><a href="#petualangan">Kembali ke atas ↑</a></nav><small>© {{ date('Y') }} PyroRescue · Iqbal &amp; Indra</small></footer>
+        @include('partials.site-footer')
     </div>
 </body>
 </html>

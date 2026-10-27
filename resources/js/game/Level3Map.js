@@ -24,9 +24,6 @@ road(32, 12, 32, 18);
 road(14, 18, 14, 24);
 road(14, 24, 23, 24);
 road(23, 18, 23, 24);
-// Petak aman di selatan api kedua dipakai cabang else bawah(1) ketika air kurang.
-walkableTiles.add('22,25');
-
 export const level3Map = {
     ...STANDARD_MAP_SIZE,
     start: { column: 7, row: 18, direction: 'east' },
@@ -37,14 +34,21 @@ export const level3Map = {
     post: { column: 17, row: 13 },
     tower: { column: 23, row: 18 },
     crossing: { column: 24, row: 18 },
-    northWatch: { column: 24, row: 12 },
-    alternative: { column: 26, row: 12 },
+    northCrossing: { column: 24, row: 12 },
     habitat: { column: 20, row: 5 },
     finish: { column: 34, row: 18 },
     fires: {
         1: { x: 1315, y: 529, size: 170, action: { column: 32, row: 12 }, direction: 'east' },
         2: { x: 984, y: 1086, size: 170, action: { column: 22, row: 24 }, direction: 'east', flipX: true },
-        4: { x: 755, y: 244, size: 220, action: { column: 20, row: 5 }, direction: 'south', flipX: true },
+        4: {
+            x: 755,
+            y: 244,
+            size: 220,
+            action: { column: 20, row: 5 },
+            direction: 'south',
+            flipX: true,
+            label: { x: 755, y: 80, placement: 'above' },
+        },
     },
     bekantan: {
         1: { x: 1279, y: 481, size: 22, sheetSize: 29, flipX: true,

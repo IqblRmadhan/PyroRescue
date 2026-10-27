@@ -18,8 +18,11 @@ class Level3CheckpointController extends Controller
         $data = $request->validate([
             'checkpoint' => ['required', 'array:challenge,step,column,row,water,sprays,rescued,following,routeSafe,evaluationPassed,attempts,hintsUsed'],
             'checkpoint.challenge' => ['required', 'integer', 'between:1,4'],
-            'checkpoint.step' => ['required', 'integer', 'min:0',
-                'max:'.($request->integer('checkpoint.challenge') === 4 ? 3 : 5)],
+            'checkpoint.step' => ['required', 'integer', 'min:0', 'max:'.match ($request->integer('checkpoint.challenge')) {
+                3 => 4,
+                4 => 3,
+                default => 5,
+            }],
             'checkpoint.column' => ['required', 'integer', 'between:0,39'],
             'checkpoint.row' => ['required', 'integer', 'between:0,29'],
             'checkpoint.water' => ['required', 'integer', 'between:0,5'],

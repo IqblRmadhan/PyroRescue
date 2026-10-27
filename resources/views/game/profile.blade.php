@@ -9,12 +9,9 @@
     @include('partials.favicon')
 </head>
 <body class="profile-page">
-    <header class="profile-topbar">
-        <a href="{{ route('main-menu') }}" class="profile-brand"><img src="{{ asset('assets/ui/logo-pyrorescue.png') }}" alt="PyroRescue" width="170" height="48"></a>
-        <nav aria-label="Navigasi profil"><a href="{{ route('main-menu') }}">← Petualangan</a><a href="#progres">Progres</a><a href="#pencapaian">Pencapaian</a><a href="#pengaturan">Pengaturan</a></nav>
-        <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit">Keluar</button></form>
-    </header>
+    @include('game.partials.player-navbar', ['currentNav' => 'profile', 'isGuest' => false, 'playerName' => $player->name])
     <main class="profile-main">
+        <a class="profile-back-link" href="{{ route('main-menu') }}"><span aria-hidden="true">←</span> Kembali ke Petualangan</a>
         @if(session('status'))<p class="profile-notice" role="status">{{ session('status') }}</p>@endif
         @if($errors->any())<div class="profile-errors" role="alert"><strong>Periksa kembali isianmu:</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
         <section class="profile-hero" aria-labelledby="profile-title">
@@ -93,6 +90,6 @@
             @endif
         </section>
     </main>
-    <footer class="site-footer"><div><img src="{{ asset('assets/ui/logo-pyrorescue.png') }}" alt="PyroRescue" width="165" height="48"><p>Belajar Python sambil menjaga hutan Kalimantan.</p></div><nav aria-label="Navigasi footer"><a href="{{ route('home') }}">Beranda</a><a href="{{ route('main-menu') }}">Petualangan</a><a href="#profile-title">Kembali ke atas ↑</a></nav><small>© {{ date('Y') }} PyroRescue · Iqbal &amp; Indra</small></footer>
+    @include('partials.site-footer')
 </body>
 </html>

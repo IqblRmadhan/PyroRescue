@@ -27,6 +27,7 @@ import {
     tileToWorld,
     worldToTile,
 } from '../Level1Map.js';
+import { skipLevel1Mission } from '../GameDebug.js';
 
 const npcPost1Scale = 0.37;
 const npcPost2Scale = 0.4;
@@ -627,5 +628,40 @@ export default class Level1Scene extends GameSceneBase {
         this.followPlayer(checkpointPosition);
         await this.playPlayerAnimation('spawn');
         this.setPlayerIdle(this.direction);
+    }
+
+    debugSnapshot() {
+        return structuredClone({
+            challenge: this.challengeNumber,
+            column: this.playerColumn,
+            row: this.playerRow,
+            direction: this.direction,
+            water: this.water,
+            postWater: this.postWater,
+            hasDeliveredWater: this.hasDeliveredWater,
+        });
+    }
+
+    debugSkipMission() {
+        const result = skipLevel1Mission(this);
+        const position = this.positionPlayer(this.playerColumn, this.playerRow);
+        this.setPlayerIdle(this.direction);
+        this.setChallenge(this.challengeNumber);
+        this.followPlayer(position);
+        return result;
+    }
+
+    debugRestoreMission(snapshot) {
+        this.challengeNumber = snapshot.challenge;
+        this.playerColumn = snapshot.column;
+        this.playerRow = snapshot.row;
+        this.direction = snapshot.direction;
+        this.water = snapshot.water;
+        this.postWater = snapshot.postWater;
+        this.hasDeliveredWater = snapshot.hasDeliveredWater;
+        const position = this.positionPlayer(snapshot.column, snapshot.row);
+        this.setChallenge(snapshot.challenge);
+        this.setPlayerIdle(snapshot.direction);
+        this.followPlayer(position);
     }
 }

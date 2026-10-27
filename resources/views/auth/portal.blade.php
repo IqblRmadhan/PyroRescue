@@ -99,6 +99,8 @@
         </div>
     </main>
 
+    @include('partials.site-footer')
+
     <script>
         (() => {
             const stage = document.querySelector('[data-auth-stage]');

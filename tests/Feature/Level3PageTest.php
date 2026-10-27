@@ -32,6 +32,7 @@ class Level3PageTest extends TestCase
             ->assertDontSee('assets/maps/level3-map.webp')->assertDontSee('assets/story/level2/')
             ->assertDontSee('Beberapa bekantan masih terjebak. Sebagian jalur tertutup asap.')
             ->assertSee('assets/characters/komandan.png')->assertSee('assets/characters/mission-guide.png')
+            ->assertSee('id="tutorial-open"', false)->assertSee('id="game-tutorial"', false)
             ->assertDontSee('story-portrait--commander')->assertDontSee('story-portrait--player')
             ->assertSee('data-guide-portrait="commander"', false)->assertSee('data-guide-portrait="player"', false)
             ->assertSee('data-guide-speaker-name', false)->assertSee('api_padam')
@@ -86,5 +87,26 @@ class Level3PageTest extends TestCase
             ->assertSee('Lihat Tujuan')
             ->assertSee('id="mission-check"', false)
             ->assertSee('Cek Misi');
+    }
+
+    public function test_level_three_debug_skip_controls_only_exist_when_app_debug_is_enabled(): void
+    {
+        $this->post(route('login.guest'));
+
+        config()->set('app.debug', false);
+        $this->get('/game/3')->assertOk()
+            ->assertDontSee('id="debug-previous-mission"', false)
+            ->assertDontSee('id="debug-skip-mission"', false)
+            ->assertDontSee('id="debug-skip-challenge"', false);
+
+        config()->set('app.debug', true);
+        $this->get('/game/3')->assertOk()
+            ->assertSee('id="debug-previous-mission"', false)
+            ->assertSee('Sebelumnya')
+            ->assertSee('id="debug-skip-mission"', false)
+            ->assertSee('Berikutnya')
+            ->assertSee('id="debug-skip-challenge"', false)
+            ->assertSee('Lewati Challenge')
+            ->assertSee('progres tidak disimpan');
     }
 }

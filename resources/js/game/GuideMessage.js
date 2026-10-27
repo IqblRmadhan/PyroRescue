@@ -18,7 +18,7 @@ function appendAnalogy(root, analogy) {
         label.className = 'guide-analogy__label';
         label.textContent = item.label;
         const text = document.createElement('span');
-        text.textContent = item.text;
+        appendTokenizedText(text, item.text);
         row.append(label, text);
         rows.append(row);
     }
@@ -27,7 +27,14 @@ function appendAnalogy(root, analogy) {
 }
 
 export function tokenizeGuideMessage(message) {
-    const pattern = /(?:\b(?:isi_air|air_pos|jumlah_semprot|status_bekantan)\s*\+?=\s*(?:\d+|isi_air(?:\s*\+\s*\d+)?|"[^"]*"))|(?:\b(?:if|else|for)\b)|(?:\b[a-z_]+\([^\n()]*\))|(?:\b(?:api_padam|hewan_terjebak|jalur_aman|isi_air|kebutuhan_air)\s*(?:>=|<=|==|>|<)\s*\w+)/g;
+    const variables = 'isi_air|air_pos|jumlah_semprot|status_bekantan|kebutuhan_air|api_padam|bekantan_terjebak|jalur_aman|jalur_atas_aman|jalur_kiri_aman';
+    const pattern = new RegExp([
+        `\\b(?:${variables})\\s*\\+?=\\s*(?:\\d+|isi_air(?:\\s*\\+\\s*\\d+)?|"[^"]*")`,
+        `\\b(?:${variables})\\s*(?:>=|<=|==|>|<)\\s*(?:\\w+|\\d+)`,
+        '\\b[a-z_]+\\([^\\n()]*\\)',
+        '\\b(?:if|elif|else|for|in|True|False)\\b',
+        `\\b(?:${variables})\\b`,
+    ].join('|'), 'g');
     const parts = [];
     let offset = 0;
     for (const match of String(message).matchAll(pattern)) {
@@ -61,8 +68,14 @@ function appendTokenizedText(root, message) {
 }
 
 // Semua konten dimasukkan sebagai textContent, termasuk potongan kode pemain.
-export function renderGuideMessage(root, message, code = '', analogy = null) {
+export function renderGuideMessage(root, message, code = '', analogy = null, topic = '') {
     root.replaceChildren();
+    if (topic) {
+        const topicTitle = document.createElement('strong');
+        topicTitle.className = 'guide-message__topic';
+        topicTitle.textContent = topic;
+        root.append(topicTitle);
+    }
     const { explanation, mission } = splitGuideMission(message);
     if (explanation) {
         const sentence = document.createElement('p');

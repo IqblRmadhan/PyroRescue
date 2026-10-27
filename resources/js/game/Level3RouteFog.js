@@ -2,12 +2,18 @@ import { createDriftingEffectSprites } from './DriftingEffect.js';
 
 export const level3RouteFogTextureKey = 'level3-route-fog-cloud';
 
-export function isLevel3RouteFogTile(column, row) {
+export function isLevel3RouteFogTile(column, row, phase = 'lower') {
+    if (phase === 'upper-right') {
+        return (column === 24 && row >= 8 && row <= 11)
+            || (row === 12 && column >= 25 && column <= 32);
+    }
     return column === 24 && row >= 15 && row <= 17;
 }
 
-export function shouldBlockLevel3RouteFog(challenge) {
-    return Number(challenge) === 1;
+export function shouldBlockLevel3RouteFog(challenge, phase = Number(challenge) >= 3 ? 'upper-right' : 'lower') {
+    const challengeNumber = Number(challenge);
+    return ([1, 2].includes(challengeNumber) && phase === 'lower')
+        || ([3, 4].includes(challengeNumber) && phase === 'upper-right');
 }
 
 // Kabut dibuat rendah dan memanjang agar terasa menutup jalan, bukan menjadi
@@ -22,6 +28,23 @@ export const level3RouteFogLayout = Object.freeze([
     { layer: 'wisp', x: 890, y: 724, scaleX: 0.68, scaleY: 0.34, alpha: 0.30, tint: 0x91acad, driftX: 18, driftY: -3, duration: 5200, delay: 900, flipX: false },
     { layer: 'wisp', x: 1080, y: 718, scaleX: 0.74, scaleY: 0.38, alpha: 0.28, tint: 0x9db5b5, driftX: -17, driftY: 3, duration: 5600, delay: 1200, flipX: true },
 ]);
+
+// Dua kelompok baru menutup jalur atas dan sisi kanan persimpangan setelah C2.
+export const level3RouteFogUpperRightLayout = Object.freeze([
+    { ...level3RouteFogLayout[0], x: 940, y: 350 },
+    { ...level3RouteFogLayout[1], x: 990, y: 390 },
+    { ...level3RouteFogLayout[2], x: 950, y: 430 },
+    { ...level3RouteFogLayout[3], x: 1010, y: 465 },
+    { ...level3RouteFogLayout[4], x: 1050, y: 490 },
+    { ...level3RouteFogLayout[5], x: 1130, y: 510 },
+    { ...level3RouteFogLayout[6], x: 1210, y: 490 },
+    { ...level3RouteFogLayout[7], x: 1290, y: 515 },
+]);
+
+export const level3RouteFogCameraTargets = Object.freeze({
+    lower: { column: 24, row: 16 },
+    upperRight: { column: 24, row: 12 },
+});
 
 function createRouteFogTexture(scene) {
     if (scene.textures.exists(level3RouteFogTextureKey)) return;
@@ -54,12 +77,61 @@ function createRouteFogTexture(scene) {
 
 export function createLevel3RouteFog(scene) {
     createRouteFogTexture(scene);
-    const sprites = createDriftingEffectSprites(
+    const lowerSprites = createDriftingEffectSprites(
         scene,
         level3RouteFogLayout,
         level3RouteFogTextureKey,
         (sprite, puff) => { sprite.routeFogLayer = puff.layer; },
     );
-
-    return scene.add.container(0, 0, sprites).setDepth(11);
+    const upperRightSprites = createDriftingEffectSprites(
+        scene,
+        level3RouteFogUpperRightLayout,
+        level3RouteFogTextureKey,
+        (sprite, puff) => { sprite.routeFogLayer = puff.layer; },
+    );
+    const lower = scene.add.container(0, 0, lowerSprites);
+    const upperRight = scene.add.container(0, 0, upperRightSprites).setVisible(false);
+    const container = scene.add.container(0, 0, [lower, upperRight]).setDepth(11);
+    container.routeFogPhase = 'lower';
+    container.setPhase = (phase) => {
+        container.routeFogPhase = phase;
+        lower.setVisible(phase === 'lower');
+        upperRight.setVisible(phase === 'upper-right');
+        return container;
+    };
+    container.transitionTo = (phase, duration = 900) => {
+        if (duration <= 0) return container.setAlpha(1).setVisible(true).setPhase(phase);
+        return container.fadeOut(Math.floor(duration / 2), () => {
+            container.setPhase(phase);
+            container.fadeIn(Math.ceil(duration / 2));
+        });
+    };
+    container.fadeOut = (duration = 500, onComplete = () => {}) => {
+        if (duration <= 0) {
+            container.setAlpha(0).setVisible(false);
+            onComplete();
+            return container;
+        }
+        scene.tweens.add({
+            targets: container, alpha: 0, duration, ease: 'Sine.inOut',
+            onComplete: () => {
+                container.setVisible(false);
+                onComplete();
+            },
+        });
+        return container;
+    };
+    container.fadeIn = (duration = 500, onComplete = () => {}) => {
+        container.setAlpha(0).setVisible(true);
+        if (duration <= 0) {
+            container.setAlpha(1);
+            onComplete();
+            return container;
+        }
+        scene.tweens.add({
+            targets: container, alpha: 1, duration, ease: 'Sine.inOut', onComplete,
+        });
+        return container;
+    };
+    return container;
 }

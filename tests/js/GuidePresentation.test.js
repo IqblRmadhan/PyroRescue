@@ -20,6 +20,26 @@ test('Pos 1 compound assignment stays together as one readable code snippet', ()
     assert.deepEqual(parts.filter(part => part.type === 'code').map(part => part.text), ['isi_air += 2']);
 });
 
+test('the Level 3 water requirement value stays in one readable code snippet', () => {
+    const parts = tokenizeGuideMessage('isi_air = 2, kebutuhan_air = 3.');
+    assert.deepEqual(parts.filter(part => part.type === 'code').map(part => part.text), [
+        'isi_air = 2',
+        'kebutuhan_air = 3',
+    ]);
+});
+
+test('Level 3 condition names and elif receive the same code-chip styling', () => {
+    const parts = tokenizeGuideMessage(
+        'Jika api_padam salah, gunakan elif isi_air >= kebutuhan_air dan range(kebutuhan_air).',
+    );
+    assert.deepEqual(parts.filter(part => part.type === 'code').map(part => part.text), [
+        'api_padam',
+        'elif',
+        'isi_air >= kebutuhan_air',
+        'range(kebutuhan_air)',
+    ]);
+});
+
 test('mission text is separated from the dialogue explanation', () => {
     assert.deepEqual(
         splitGuideMission('semprot() menjalankan satu aksi. Misi: lakukan dua kali penyemprotan.'),
@@ -34,23 +54,23 @@ test('mission text is separated from the dialogue explanation', () => {
     });
 });
 
-test('Level 1 challenges receive field analogies and marker scaffolds', () => {
+test('Level 1 challenges receive field analogies without duplicating editor scaffolds', () => {
     const variable = getGuidePresentation({
         levelNumber: 1, challengeNumber: 1, state: { atPump: true, water: 0 },
     });
     assert.match(variable.analogy.title, /Tangki/);
-    assert.equal(variable.code, 'isi_air = ...');
+    assert.equal(variable.code, '');
 
     const addition = getGuidePresentation({
         levelNumber: 1, challengeNumber: 2, state: { atPost1: true, water: 3 },
     });
     assert.match(addition.analogy.title, /Pertambahan/);
-    assert.equal(addition.code, 'isi_air += ...');
+    assert.equal(addition.code, '');
 
     const delivery = getGuidePresentation({
         levelNumber: 1, challengeNumber: 3, state: { atPost2: true, water: 5 },
     });
-    assert.equal(delivery.code, 'air_pos = ...\nair_pos += ...\nisi_air = ...');
+    assert.equal(delivery.code, '');
 });
 
 test('Level 2 loop challenges explain repetition with boxed steps', () => {

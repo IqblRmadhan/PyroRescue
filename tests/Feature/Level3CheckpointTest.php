@@ -103,7 +103,11 @@ class Level3CheckpointTest extends TestCase
     {
         $this->actingAs($this->unlockedUser());
         foreach ([1, 2, 3, 4] as $challenge) {
-            $invalidStep = $challenge === 4 ? 4 : 6;
+            $invalidStep = match ($challenge) {
+                3 => 5,
+                4 => 4,
+                default => 6,
+            };
             $snapshot = array_replace($this->checkpoint(), ['challenge' => $challenge, 'step' => $invalidStep]);
             $this->postJson('/progress/level3-checkpoint', ['checkpoint' => $snapshot])->assertUnprocessable();
             $snapshot['step'] = $invalidStep - 1;

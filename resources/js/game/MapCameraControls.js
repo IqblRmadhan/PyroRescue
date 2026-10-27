@@ -29,6 +29,29 @@ export function configureMapCamera(scene, map, zoom = MAP_CAMERA_ZOOM) {
     return camera;
 }
 
+// Sinkronkan ulang kamera setelah overlay story mengubah layout halaman.
+// Fungsi ini hanya dipanggil sekali saat game mulai agar zoom pilihan pemain
+// tidak terus-menerus direset selama permainan.
+export function stabilizeMapCamera(scene, map = scene.map, zoom = MAP_CAMERA_ZOOM) {
+    const camera = scene.cameras.main;
+
+    scene.missionCameraReturnEvent?.remove(false);
+    scene.missionCameraFollowEvent?.remove(false);
+    scene.missionCameraReturnEvent = null;
+    scene.missionCameraFollowEvent = null;
+    scene.missionCameraFocusToken = null;
+    scene.missionCameraActive = false;
+
+    camera.panEffect?.reset();
+    camera.stopFollow();
+    camera.setBounds(0, 0, map.width, map.height);
+    camera.setZoom(zoom);
+    camera.setRoundPixels(true);
+    followMapPlayer(scene, { x: scene.player.x, y: scene.player.y });
+
+    return camera;
+}
+
 // Gesture hanya ditangani di canvas agar scroll pada editor tetap normal.
 export function enableMapCameraControls(scene, map) {
     const camera = scene.cameras.main;

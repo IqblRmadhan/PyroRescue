@@ -31,6 +31,7 @@ import challenges, {
     getPumpAnimationCycleCount,
     isPlayerNearBurningFire,
 } from '../Level2Challenges.js';
+import { skipLevel2Mission } from '../GameDebug.js';
 
 export default class Level2Scene extends GameSceneBase {
     constructor({
@@ -381,5 +382,39 @@ export default class Level2Scene extends GameSceneBase {
         this.followPlayer(position);
         await this.playPlayerAnimation('spawn');
         this.setPlayerIdle(checkpoint.direction ?? 'east');
+    }
+
+    debugSnapshot() {
+        return structuredClone({
+            challenge: this.challengeNumber,
+            column: this.playerColumn,
+            row: this.playerRow,
+            direction: this.direction,
+            water: this.water,
+            sprays: this.sprays,
+        });
+    }
+
+    debugSkipMission() {
+        const result = skipLevel2Mission(this, this.definitions, this.map);
+        const position = this.positionPlayer(this.playerColumn, this.playerRow);
+        this.updateFires();
+        this.publishState();
+        this.followPlayer(position);
+        return result;
+    }
+
+    debugRestoreMission(snapshot) {
+        this.setChallenge(snapshot.challenge);
+        this.playerColumn = snapshot.column;
+        this.playerRow = snapshot.row;
+        this.direction = snapshot.direction;
+        this.water = snapshot.water;
+        this.sprays = snapshot.sprays;
+        const position = this.positionPlayer(snapshot.column, snapshot.row);
+        this.updateFires();
+        this.publishState();
+        this.setPlayerIdle(snapshot.direction);
+        this.followPlayer(position);
     }
 }

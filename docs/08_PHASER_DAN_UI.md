@@ -260,9 +260,19 @@ kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuk
   Teleport ke petak biasa tidak membuka dialog perjalanan. Jika pemain mendarat
   tepat pada titik interaksi aktif, game tetap memberikan respons titik tersebut;
   Pos 1 Level 1 hanya menyelesaikan Challenge 2 setelah kode pertambahan yang benar dijalankan.
-- Kabut menutup jembatan utara dari persimpangan selama keputusan jalur C1
-  belum diselesaikan. Gerakan biasa tertahan; program keputusan yang benar
-  dapat melewatinya dan menghilangkan kabut secara otomatis. Kabut memakai
+- Saat `APP_DEBUG=true`, footer Level 3 menampilkan **Sebelumnya**, **Berikutnya**,
+  dan **Lewati Challenge**. Navigasi debug menerapkan atau memulihkan hasil dunia seperti air,
+  api, dan bekantan agar alur berikutnya tetap konsisten. Setelah dipakai, progres
+  debug hanya berlaku pada sesi halaman dan tidak disimpan ke akun.
+- Kabut bawah menutup jembatan dari persimpangan selama Challenge 1 dan 2.
+  Setelah bekantan kedua diantar, kamera menyorot kabut bawah sampai kabut itu
+  menghilang. Kamera kemudian menyorot persimpangan saat dua kelompok kabut
+  muncul di jalur utara dan timur dari persimpangan berbentuk tanda tambah
+  di (24,12) selama Challenge 3 dan evaluasi. Titik merah di pusat persimpangan
+  dan dua petak ke kirinya tidak menjadi collision kabut.
+  Keputusan `jalur_kiri_aman` langsung melanjutkan misi habitat tanpa marker perantara.
+  Kabut baru hilang setelah bekantan ketiga diantar ke Pos Evakuasi. Gerakan
+  yang mengenai kabut tertahan dan menerima penalti tabrakan sesuai fase. Kabut memakai
   delapan gumpalan pixel-art yang rendah dan memanjang dalam lapisan belakang,
   depan, serta sulur tipis. Siluetnya terinspirasi atmosfer Level 1, tetapi
   memakai warna asap biru-abu, celah pixel, dan gerakan Sine lambat agar tetap
