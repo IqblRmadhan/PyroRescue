@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class Level1PageTest extends TestCase
 {
+    use RefreshDatabase;
     public function test_level_one_and_the_prototype_route_show_the_editor(): void
     {
         $this->get('/game/1')->assertRedirect(route('login'));
@@ -101,19 +104,24 @@ class Level1PageTest extends TestCase
         $this->get('/game-test')->assertOk();
     }
 
-    public function test_level_one_debug_controls_follow_app_debug_setting(): void
+    public function test_level_one_debug_controls_require_admin_account(): void
     {
         $this->post(route('login.guest'));
-
-        config()->set('app.debug', false);
+        config()->set('app.debug', true);
+        $this->get('/game/1')->assertOk()
+            ->assertDontSee('id="debug-skip-mission"', false);
+        $this->actingAs(User::factory()->create());
         $this->get('/game/1')->assertOk()
             ->assertDontSee('id="debug-skip-mission"', false);
 
-        config()->set('app.debug', true);
+        $this->seed();
+        $this->actingAs(User::where('email', 'admin@admin.com')->firstOrFail());
+        config()->set('app.debug', false);
         $this->get('/game/1')->assertOk()
             ->assertSee('Debug Level 1')
             ->assertSee('id="debug-previous-mission"', false)
             ->assertSee('id="debug-skip-mission"', false)
-            ->assertSee('id="debug-skip-challenge"', false);
+            ->assertSee('id="debug-skip-challenge"', false)
+            ->assertSee('id="debug-answer"', false);
     }
 }

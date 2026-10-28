@@ -3,6 +3,7 @@ import ProgressSync from './core/ProgressSync.js';
 import CodeAutocomplete, { createLevel1Suggestions, createLevel2Suggestions, createLevel3Suggestions } from './ui/CodeAutocomplete.js';
 import CodeValidator from './core/CodeValidator.js';
 import { isDebugInteractionTarget } from './world/DebugTeleport.js';
+import { getDebugAnswer } from './core/DebugAnswers.js';
 import Level1Scene from './scenes/Level1Scene.js';
 import LearningPanel from './ui/LearningPanel.js';
 import level1Challenges from './levels/level1/Level1Challenges.js';
@@ -64,6 +65,7 @@ const missionCheckButton = document.getElementById('mission-check');
 const debugPreviousMissionButton = document.getElementById('debug-previous-mission');
 const debugSkipMissionButton = document.getElementById('debug-skip-mission');
 const debugSkipChallengeButton = document.getElementById('debug-skip-challenge');
+const debugAnswerButton = document.getElementById('debug-answer');
 const materialButton = document.getElementById('material-open');
 const feedback = document.getElementById('feedback');
 const feedbackMessage = document.getElementById('feedback-message');
@@ -103,6 +105,7 @@ const gameTutorial = new Level1Tutorial(document.getElementById('game-tutorial')
 const defaultHint = 'Susun instruksi dari atas ke bawah.';
 const gameContainer = document.getElementById('game-container');
 const hasAccount = gameContainer.dataset.hasAccount === 'true';
+const isDebugAdmin = gameContainer.dataset.debugAdmin === 'true';
 const earnedAchievementKeys = new Set(JSON.parse(gameContainer.dataset.earnedAchievements || '[]'));
 const achievementQueue = [];
 let achievementToastOpen = false;
@@ -118,7 +121,7 @@ let resultCanAdvance = false;
 let sceneReady = false;
 let operationInProgress = false;
 let cameraFocusInProgress = false;
-let debugProgressActive = false;
+let debugProgressActive = isDebugAdmin;
 const debugHistory = [];
 const progressStatus = document.getElementById('progress-sync-status');
 const progressRetry = document.getElementById('progress-sync-retry');
@@ -316,6 +319,7 @@ function updateControls() {
     if (debugPreviousMissionButton) debugPreviousMissionButton.disabled = locked || debugHistory.length === 0;
     if (debugSkipMissionButton) debugSkipMissionButton.disabled = locked;
     if (debugSkipChallengeButton) debugSkipChallengeButton.disabled = locked;
+    if (debugAnswerButton) debugAnswerButton.disabled = locked || !getDebugAnswer(levelNumber, currentChallenge, latestState);
     if (missionCheckButton) {
         const missionCheckAvailable = canOpenMissionCheck(levelNumber, latestState);
         missionCheckButton.disabled = locked;
@@ -692,6 +696,7 @@ function advanceChallenge({ focusTarget = true, saveProgress = true } = {}) {
 // 3. Hubungkan panel HTML dengan scene Phaser dan bantuan penulisan kode.
 const Scene = isLevel3 ? Level3Scene : isLevel2 ? Level2Scene : Level1Scene;
 const scene = new Scene({
+    debugTeleportEnabled: isDebugAdmin,
     assetBaseUrl: document.getElementById('game-container').dataset.assetBaseUrl,
     savedCheckpoint: isLevel3 ? JSON.parse(gameContainer.dataset.level3Checkpoint || 'null') : null,
     onCheckpoint: checkpoint => { if (isLevel3) void saveLevel3Checkpoint(checkpoint); },
@@ -805,7 +810,7 @@ function playLevel3RouteFogTransition() {
 }
 
 function skipDebug({ wholeChallenge = false } = {}) {
-    if (areControlsLocked()) return;
+    if (!isDebugAdmin || areControlsLocked()) return;
 
     hideFeedback();
     showCodeError();
@@ -837,7 +842,7 @@ function skipDebug({ wholeChallenge = false } = {}) {
 }
 
 function restorePreviousDebugMission() {
-    if (areControlsLocked() || debugHistory.length === 0) return;
+    if (!isDebugAdmin || areControlsLocked() || debugHistory.length === 0) return;
     const previous = debugHistory.pop();
 
     hideFeedback();
@@ -861,6 +866,15 @@ function restorePreviousDebugMission() {
 debugPreviousMissionButton?.addEventListener('click', restorePreviousDebugMission);
 debugSkipMissionButton?.addEventListener('click', () => skipDebug());
 debugSkipChallengeButton?.addEventListener('click', () => skipDebug({ wholeChallenge: true }));
+debugAnswerButton?.addEventListener('click', () => {
+    if (!isDebugAdmin || areControlsLocked()) return;
+    const answer = getDebugAnswer(levelNumber, currentChallenge, latestState);
+    if (!answer) return;
+    editor.value = answer;
+    editor.dispatchEvent(new Event('input', { bubbles: true }));
+    editor.focus({ preventScroll: true });
+    document.getElementById('editor-action-status').textContent = 'Jawaban contoh misi aktif terisi. Tekan Run Code untuk mengujinya.';
+});
 const autocomplete = new CodeAutocomplete(
     editor,
     document.getElementById('code-suggestions'),
@@ -946,7 +960,7 @@ async function runCode() {
         if (outcome.reachedFinish && !canFinishLevel(completedChallenges, currentChallenge, outcome, levelNumber)) {
             if (outcome.missionSuccess && currentChallenge < 4) {
                 completedChallenges.add(currentChallenge);
-                if (progressSync) void progressSync.save(currentChallenge);
+                if (progressSync && !debugProgressActive) void progressSync.save(currentChallenge);
             }
             const reminder = 'FINISH belum dapat menyelesaikan level. Selesaikan challenge dan evaluasi aktif, lalu kembali ke FINISH.';
             guideDialogue.start([{ message: reminder, state: 'instruction' }]);

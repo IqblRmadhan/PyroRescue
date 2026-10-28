@@ -41,6 +41,7 @@ export default class Level2Scene extends GameSceneBase {
         onStateChange = () => {},
         onAudio = () => {},
         onDebugTeleport = () => {},
+        debugTeleportEnabled = false,
     }, settings = {}) {
         const sceneKey = settings.sceneKey ?? 'Level2Scene';
         const map = settings.map ?? level2Map;
@@ -59,6 +60,7 @@ export default class Level2Scene extends GameSceneBase {
             onStateChange,
             onAudio,
             onDebugTeleport,
+            debugTeleportEnabled,
         });
         // Level 3 memakai kembali rendering, gerakan, pompa, dan animasi Level 2.
         this.definitions = settings.challenges ?? challenges;
@@ -96,7 +98,7 @@ export default class Level2Scene extends GameSceneBase {
         this.drawMap();
         this.drawMissionObjects();
         this.configureCamera();
-        enableDebugTeleport(this, {
+        if (this.debugTeleportEnabled) enableDebugTeleport(this, {
             worldToTile: this.debugWorldToTile,
             isWalkable: this.debugIsWalkable,
             teleport: (column, row) => this.teleportForTesting(column, row),

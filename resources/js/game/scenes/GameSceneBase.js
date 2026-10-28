@@ -34,6 +34,7 @@ export default class GameSceneBase extends Phaser.Scene {
         onStateChange = () => {},
         onAudio = () => {},
         onDebugTeleport = () => {},
+        debugTeleportEnabled = false,
     } = {}) {
         super(sceneKey);
         this.map = map;
@@ -47,6 +48,7 @@ export default class GameSceneBase extends Phaser.Scene {
         this.onStateChange = onStateChange;
         this.onAudio = onAudio;
         this.onDebugTeleport = onDebugTeleport;
+        this.debugTeleportEnabled = debugTeleportEnabled;
     }
 
     registerAssetFrames(assets) {

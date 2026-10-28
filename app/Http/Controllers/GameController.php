@@ -15,16 +15,17 @@ class GameController extends Controller
                 ->guest(route('login'))
                 ->with('status', 'Masuk atau buat akun untuk melanjutkan ke Level 2 dan Level 3.');
         }
-        if ($request->user() && !PlayerProgress::canPlay($request->user(), $number)) {
+        if ($request->user() && !$request->user()->isDebugAdmin() && !PlayerProgress::canPlay($request->user(), $number)) {
             return redirect()->route('main-menu')->with('status', 'Selesaikan level sebelumnya untuk membuka misi ini.');
         }
+        $isDebugAdmin = (bool) $request->user()?->isDebugAdmin();
         $summary = PlayerProgress::summary($request->user());
         $progress = $summary['levels'][$number];
-        $resumeChallenge = $request->boolean('replay') || $progress['completed']
+        $resumeChallenge = $isDebugAdmin || $request->boolean('replay') || $progress['completed']
             || $progress['challenges'] >= $progress['total_challenges'] ? 1
             : $progress['challenges'] + 1;
         $level3Checkpoint = null;
-        if ($number === 3 && $request->user() && !$request->boolean('replay') && !$progress['completed']) {
+        if ($number === 3 && $request->user() && !$isDebugAdmin && !$request->boolean('replay') && !$progress['completed']) {
             $level3Checkpoint = $request->user()->userLevelProgress()
                 ->whereHas('level', fn ($query) => $query->where('level_number', 3))
                 ->first()?->level3_checkpoint;
@@ -33,6 +34,7 @@ class GameController extends Controller
             }
         }
         return view('game.prototype', [
+            'isDebugAdmin' => $isDebugAdmin,
             'levelNumber' => $number,
             'level3Checkpoint' => $level3Checkpoint,
             'resumeChallenge' => $resumeChallenge,

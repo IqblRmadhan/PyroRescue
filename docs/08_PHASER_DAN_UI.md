@@ -255,15 +255,18 @@ kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuk
 - Level 3 memakai satu pompa di persimpangan tengah. Pompa dekat pos evakuasi
   beserta label dan penandanya tidak dirender. Pompa berada di (22,18) dengan
   penanda biru; pemeriksaan persimpangan tetap memakai penanda merah di (24,18).
-- Shortcut pengujian `Ctrl + klik` tersedia pada Level 1, 2, dan 3. Shortcut
+- Shortcut pengujian `Ctrl + klik` hanya tersedia untuk akun admin debug pada Level 1, 2, dan 3. Shortcut
   memindahkan pemain ke petak jalan serta menolak petak yang tidak dapat diinjak.
   Teleport ke petak biasa tidak membuka dialog perjalanan. Jika pemain mendarat
   tepat pada titik interaksi aktif, game tetap memberikan respons titik tersebut;
   Pos 1 Level 1 hanya menyelesaikan Challenge 2 setelah kode pertambahan yang benar dijalankan.
-- Saat `APP_DEBUG=true`, footer Level 3 menampilkan **Sebelumnya**, **Berikutnya**,
-  dan **Lewati Challenge**. Navigasi debug menerapkan atau memulihkan hasil dunia seperti air,
-  api, dan bekantan agar alur berikutnya tetap konsisten. Setelah dipakai, progres
-  debug hanya berlaku pada sesi halaman dan tidak disimpan ke akun.
+- Akun admin debug menampilkan **Sebelumnya**, **Berikutnya**, **Lewati Challenge**,
+  dan **Jawab** pada setiap level, terlepas dari `APP_DEBUG`. Tombol Jawab mengisi
+  PyroPad dengan jawaban contoh untuk tahap kode aktif; admin tetap menekan Run Code.
+  Navigasi debug menerapkan atau memulihkan hasil dunia seperti air, api, dan
+  bekantan agar alur berikutnya tetap konsisten. Progres admin debug hanya berlaku
+  pada sesi halaman dan tidak disimpan ke akun. Akun lain tidak mendapat kontrol
+  maupun shortcut teleport meskipun `APP_DEBUG=true`.
 - Kabut bawah menutup jembatan dari persimpangan selama Challenge 1 dan 2.
   Setelah bekantan kedua diantar, kamera menyorot kabut bawah sampai kabut itu
   menghilang. Kamera kemudian menyorot persimpangan saat dua kelompok kabut
@@ -599,12 +602,12 @@ Penyempurnaan arahan: checklist submisi diberi nomor, papan MISI dihapus (marker
 
 Level 1 terbaru: isi tepat 3 unit di pompa; pengisian berlebih ditolak dan mengurangi 5 poin, sedangkan kapasitas tangki tetap 5. Di Pos 1 tambahkan 2 dengan `isi_air += 2`. Di Pos 2 inisialisasi `air_pos = 0`, gunakan `air_pos += isi_air`, lalu kosongkan tangki dengan `isi_air = 0` dalam satu Run. Validator masih menerima bentuk kode lama untuk progres yang tersimpan. Evaluasi di FINISH hanya memakai gerakan karena nilai air telah diserahkan. Nilai akhir mengatur kualitas lencana; aturan membuka level berikutnya mengikuti syarat hasil yang diterapkan game.
 
-## Alat Bantu Posisi Objek Level 3
+## Akun pengujian
 
-Saat `APP_DEBUG=true`, Level 3 menampilkan alat bantu posisi objek. Tahan Shift
-dan seret api atau bekantan dengan tombol kiri mouse untuk melihat koordinat dunia
-Phaser yang sudah dibulatkan. Tombol **Salin koordinat** menyalin nilai `x` dan `y`
-untuk dipindahkan secara manual ke `game/levels/level3/Level3Map.js`.
+Jalankan migrasi dan seeder sebelum memakai akun `admin@admin.com` dengan kata
+sandi `admin123`. Akun ini dapat membuka semua level tanpa mengubah progres pemain.
 
-Perubahan posisi pada layar hanya sementara dan hilang setelah halaman dimuat
-ulang. Alat ini tidak dirender pada level lain atau ketika mode debug dimatikan.
+```bash
+php artisan migrate --force
+php artisan db:seed --class=DebugAdminSeeder
+```

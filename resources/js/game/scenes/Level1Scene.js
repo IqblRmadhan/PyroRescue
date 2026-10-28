@@ -41,6 +41,7 @@ export default class Level1Scene extends GameSceneBase {
         onStateChange = () => {},
         onAudio = () => {},
         onDebugTeleport = () => {},
+        debugTeleportEnabled = false,
     }) {
         super('Level1Scene', {
             map: level1Map,
@@ -55,6 +56,7 @@ export default class Level1Scene extends GameSceneBase {
             onStateChange,
             onAudio,
             onDebugTeleport,
+            debugTeleportEnabled,
         });
         this.challengeNumber = 1;
         this.requiredWater = 3;
@@ -90,7 +92,7 @@ export default class Level1Scene extends GameSceneBase {
         this.drawMissionObjects();
         this.atmosphere = createLevel1Atmosphere(this);
         this.configureCamera();
-        enableDebugTeleport(this, {
+        if (this.debugTeleportEnabled) enableDebugTeleport(this, {
             worldToTile,
             isWalkable,
             teleport: (column, row) => this.teleportForTesting(column, row),

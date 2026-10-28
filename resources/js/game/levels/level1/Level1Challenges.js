@@ -28,7 +28,8 @@ export default {
             { key: 'water', label: 'Ambil 3 unit air' },
         ],
         hints: [
-            'Dari posisi awal, susun perintah gerak menuju pompa. Di penanda biru, isi isi_air dengan 3. Tekan Run Code untuk menjalankannya.',
+            'Datangi penanda biru di pompa. Variabel isi_air menyimpan banyak air di tangki; gunakan tanda = untuk memberinya nilai.',
+            'Di pompa, lengkapi isi_air = ... dengan angka 3, lalu tekan Run Code. Jika belum sampai, gunakan perintah gerak terlebih dahulu.',
         ],
         nextMessage: 'Kamu membawa 3 unit air. Pergi ke Pos 1 untuk menambah persediaan.',
     },
@@ -41,7 +42,10 @@ export default {
         description: 'Bawa 3 unit air ke Pos 1. Tambah 2 unit melalui kode agar tangki berisi 5.',
         requiredWater: 5,
         targets: [{ key: 'location', label: 'Capai Pos 1 dengan 3 unit air' }, { key: 'water', label: 'Tambah 2 unit sehingga menjadi 5' }],
-        hints: ['Bawa 3 unit dari pompa ke penanda merah Pos 1. Tulis isi_air += 2 agar 3 unit yang ada bertambah menjadi 5.'],
+        hints: [
+            'Bawa 3 unit dari pompa ke Pos 1. Operator += menambah nilai lama isi_air tanpa menggantinya dari awal.',
+            'Di penanda merah Pos 1, gunakan isi_air += 2 agar nilai 3 menjadi 5.',
+        ],
         nextMessage: 'Penjumlahan berhasil. Antar 5 unit air ke Pos 2.',
     },
     3: {
@@ -57,7 +61,8 @@ export default {
             { key: 'transfer', label: 'Tambahkan 5 unit ke air_pos dan kosongkan tangki' },
         ],
         hints: [
-            'Di penanda merah Pos 2, tulis tiga baris dalam satu Run: air_pos = 0, air_pos += isi_air, lalu isi_air = 0. Urutan ini membuat pos menerima 5 unit dan tangki menjadi kosong.',
+            'Bawa 5 unit ke Pos 2. Siapkan nilai awal air_pos sebelum memakai +=; menambah air_pos tidak otomatis mengosongkan isi_air.',
+            'Di Pos 2, jalankan tiga baris berurutan: air_pos = 0, air_pos += isi_air, lalu isi_air = 0.',
         ],
         nextMessage: 'Tiga challenge selesai. Ikuti jalan ke kanan menuju FINISH untuk evaluasi hasil misi.',
     },
@@ -72,6 +77,6 @@ export default {
         targets: [
             { key: 'finish', label: 'Capai petak FINISH' },
         ],
-        hints: ['Dari Pos 2, ikuti jalan ke kanan sampai petak FINISH.'],
+        hints: ['Air sudah diserahkan ke Pos 2. Gunakan perintah gerak menuju FINISH di sebelah kanan; tidak perlu mengisi variabel air lagi.'],
     },
 };

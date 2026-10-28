@@ -56,7 +56,7 @@ class LoginController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['required', 'email', 'max:255', 'not_in:admin@admin.com', 'unique:users,email'],
             'password' => ['required', 'confirmed', 'min:8'],
         ]);
 

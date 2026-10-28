@@ -71,19 +71,21 @@ class Level2PageTest extends TestCase
             ->assertDontSee('Air sampai di Pos 2');
     }
 
-    public function test_level_two_debug_controls_follow_app_debug_setting(): void
+    public function test_level_two_debug_controls_require_admin_account(): void
     {
         $this->unlockLevelTwo();
 
-        config()->set('app.debug', false);
+        config()->set('app.debug', true);
         $this->get('/game/2')->assertOk()
             ->assertDontSee('id="debug-skip-mission"', false);
 
-        config()->set('app.debug', true);
+        $this->actingAs(User::where('email', 'admin@admin.com')->firstOrFail());
+        config()->set('app.debug', false);
         $this->get('/game/2')->assertOk()
             ->assertSee('Debug Level 2')
             ->assertSee('id="debug-previous-mission"', false)
             ->assertSee('id="debug-skip-mission"', false)
-            ->assertSee('id="debug-skip-challenge"', false);
+            ->assertSee('id="debug-skip-challenge"', false)
+            ->assertSee('id="debug-answer"', false);
     }
 }

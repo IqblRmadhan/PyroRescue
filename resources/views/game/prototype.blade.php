@@ -179,11 +179,12 @@
                 </div>
 
                 <div id="game-container" role="img"
-                     aria-label="Peta hutan Kalimantan. Cubit touchpad untuk zoom, geser dua jari atau klik dan seret untuk menggeser peta. Kamera mengikuti pemadam saat kode dijalankan.@if($isLevel3) Untuk pengujian, tahan Control lalu klik petak jalan untuk teleport.@endif"
+                     aria-label="Peta hutan Kalimantan. Cubit touchpad untuk zoom, geser dua jari atau klik dan seret untuk menggeser peta. Kamera mengikuti pemadam saat kode dijalankan.@if($isDebugAdmin ?? false) Untuk pengujian, tahan Control lalu klik petak jalan untuk teleport.@endif"
                      data-level="{{ $levelNumber }}" data-asset-base-url="{{ asset('assets') }}"
+                     data-debug-admin="{{ ($isDebugAdmin ?? false) ? 'true' : 'false' }}"
                      data-has-account="{{ ($saveProgress ?? false) ? 'true' : 'false' }}"
-                     data-progress-url="{{ ($saveProgress ?? false) ? route('progress.challenge') : '' }}"
-                     data-checkpoint-url="{{ $isLevel3 && ($saveProgress ?? false) ? route('progress.level3-checkpoint') : '' }}"
+                     data-progress-url="{{ ($saveProgress ?? false) && !($isDebugAdmin ?? false) ? route('progress.challenge') : '' }}"
+                     data-checkpoint-url="{{ $isLevel3 && ($saveProgress ?? false) && !($isDebugAdmin ?? false) ? route('progress.level3-checkpoint') : '' }}"
                      data-level3-checkpoint="{{ json_encode($level3Checkpoint ?? null) }}"
                      data-earned-achievements="{{ json_encode($earnedAchievementKeys ?? []) }}"
                      data-resume-challenge="{{ $resumeChallenge ?? 1 }}"></div>
@@ -307,13 +308,14 @@
             </button>
         </footer>
 
-        @if(config('app.debug'))
+        @if($isDebugAdmin ?? false)
         <footer class="game-debug-footer" aria-label="Kontrol debug Level {{ $levelNumber }}">
             <span>Debug Level {{ $levelNumber }} · progres tidak disimpan</span>
             <div>
                 <button id="debug-previous-mission" type="button" disabled>Sebelumnya</button>
                 <button id="debug-skip-mission" type="button" disabled>Berikutnya</button>
                 <button id="debug-skip-challenge" type="button" disabled>Lewati Challenge</button>
+                <button id="debug-answer" type="button" disabled>Jawab</button>
             </div>
         </footer>
         @endif

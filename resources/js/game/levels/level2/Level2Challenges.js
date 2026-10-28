@@ -18,8 +18,8 @@ const challenges = {
         example: 'semprot()\nsemprot()',
         lesson: 'semprot() adalah aksi penyemprotan dalam game. Karena api Challenge 1 membutuhkan dua semprotan, tulis aksi yang sama pada dua baris. Setiap aksi mengurangi 1 unit air dalam tangki secara otomatis.',
         hints: [
-            'Datangi penanda biru di sebelah pompa dan isi tangki dengan 6 unit air, lalu lanjut ke api Challenge 1.',
-            'Dari awal challenge: kanan(17), isi tangki dengan 6 unit air, bawah(3), kanan(2), lalu semprot() pada dua baris. Jalankan tiap perintah sesuai urutan.',
+            'Datangi pompa bertanda biru terlebih dahulu. Gunakan isi_air untuk mengisi 6 unit; api pertama memerlukan dua panggilan semprot().',
+            'Dari awal challenge: kanan(17), isi tangki dengan 6 unit air, bawah(3), kanan(2), lalu tulis semprot() pada dua baris. Jalankan tiap perintah sesuai urutan.',
         ],
         nextMessage: 'Empat unit air tersisa. Sekarang langsung menuju titik api Challenge 2 di kanan atas.',
     },
@@ -36,7 +36,7 @@ const challenges = {
         example: 'for i in range(4):\n    semprot()',
         lesson: 'for memulai perulangan, i menjadi variabel penghitung, dan range(4) menjalankan blok sebanyak 4 kali. Setelah tanda (:), baris berikutnya harus memakai indentasi. Tekan Tab untuk membuat indentasi sebelum semprot().',
         hints: [
-            'Kembali ke jalan utama, lalu ikuti jalan atas ke kanan. Gunakan for/range agar semprot() dijalankan empat kali.',
+            'Kembali ke jalan utama, lalu ikuti jalan atas ke kanan. Gunakan for dan range() untuk empat semprotan; baris semprot() harus menjorok ke kanan.',
             'Dari awal challenge: kiri(2), atas(6), kanan(13), bawah(2), kanan(4). Lalu tulis for i in range(4): dan tekan Tab untuk memberi indentasi pada semprot() di baris berikutnya.',
         ],
         nextMessage: 'Tangki sekarang kosong. Pergi ke pompa bawah dan isi 3 unit air sebelum menuju Challenge 3.',
@@ -55,8 +55,8 @@ const challenges = {
         example: 'jumlah_semprot = 3\nfor i in range(jumlah_semprot):\n    semprot()',
         lesson: 'isi_air menyimpan jumlah air di dalam tangki. Variabel jumlah_semprot menyimpan banyaknya iterasi. range(jumlah_semprot) membaca nilai 3, jadi semprot() dijalankan tiga kali.',
         hints: [
-            'Ikuti jalan ke kanan dan turun menuju pompa bawah. Isi 3 unit air, lalu kembali sedikit ke penanda api Challenge 3.',
-            'Dari awal challenge: bawah(2), kanan(4), bawah(14), lalu isi_air = 3. Setelah itu atas(3), tulis jumlah_semprot = 3, lalu gunakan for dengan semprot() berindentasi.',
+            'Ikuti jalan menuju pompa bawah untuk mengisi 3 unit. Di api, simpan banyak semprotan dalam jumlah_semprot lalu gunakan variabel itu di range().',
+            'Dari awal challenge: bawah(2), kanan(4), bawah(14), lalu isi_air = 3. Setelah itu atas(3), tulis jumlah_semprot = 3, for i in range(jumlah_semprot):, lalu semprot() berindentasi.',
         ],
         nextMessage: 'Tiga area latihan selesai. Lanjutkan ke area evaluasi dan selesaikan misi terakhir secara mandiri.',
     },

@@ -54,7 +54,7 @@ class Level3PageTest extends TestCase
             ->assertSee('data-guide-speaker-name', false)->assertSee('api_padam')
             ->assertSee('id="required-water">5</span>', false)
             ->assertSee('id="rescued-count"', false)->assertSee('id="hud-water"', false)
-            ->assertSee('tahan Control lalu klik petak jalan untuk teleport')
+            ->assertDontSee('tahan Control lalu klik petak jalan untuk teleport')
             ->assertSee('Bekantan diselamatkan: 3/3')->assertSee('Evaluasi akhir: LULUS')
             ->assertDontSee('Lanjut Level 4');
         $this->assertDoesNotMatchRegularExpression('/data-story-slide[^>]*data-speaker=/', $response->getContent());
@@ -103,23 +103,25 @@ class Level3PageTest extends TestCase
             ->assertSee('Cek Misi');
     }
 
-    public function test_level_three_debug_skip_controls_only_exist_when_app_debug_is_enabled(): void
+    public function test_level_three_debug_controls_require_admin_account(): void
     {
         $this->unlockLevelThree();
 
-        config()->set('app.debug', false);
+        config()->set('app.debug', true);
         $this->get('/game/3')->assertOk()
             ->assertDontSee('id="debug-previous-mission"', false)
             ->assertDontSee('id="debug-skip-mission"', false)
             ->assertDontSee('id="debug-skip-challenge"', false);
 
-        config()->set('app.debug', true);
+        $this->actingAs(User::where('email', 'admin@admin.com')->firstOrFail());
+        config()->set('app.debug', false);
         $this->get('/game/3')->assertOk()
             ->assertSee('id="debug-previous-mission"', false)
             ->assertSee('Sebelumnya')
             ->assertSee('id="debug-skip-mission"', false)
             ->assertSee('Berikutnya')
             ->assertSee('id="debug-skip-challenge"', false)
+            ->assertSee('id="debug-answer"', false)
             ->assertSee('Lewati Challenge')
             ->assertSee('progres tidak disimpan');
     }

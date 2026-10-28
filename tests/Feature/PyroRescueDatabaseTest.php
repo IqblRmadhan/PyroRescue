@@ -35,7 +35,8 @@ class PyroRescueDatabaseTest extends TestCase
             ['level_number' => 3, 'title' => 'Suaka Bekantan', 'material' => 'if_else'],
         ], Level::orderBy('level_number')->get(['level_number', 'title', 'material'])->toArray());
         $this->assertTrue(Level::firstOrFail()->is_active);
-        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount('users', 1);
+        $this->assertDatabaseHas('users', ['email' => 'admin@admin.com', 'is_admin' => true]);
         $this->assertDatabaseCount('challenges', 0);
         $this->assertDatabaseCount('user_level_progress', 0);
     }
