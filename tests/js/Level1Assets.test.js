@@ -107,20 +107,17 @@ test('all firefighter animations provide six frames', () => {
     assert.deepEqual(level1Assets.firefighterWalk.frames['walk-north-1'], [0, 725, 181, 260]);
     assert.deepEqual(level1Assets.firefighterIdle.frames['idle-south-1'], [0, 190, 181, 260]);
     assert.deepEqual(level1Assets.firefighterIdle.frames['idle-west-6'], [905, 990, 181, 260]);
-    assert.deepEqual(level1Assets.firefighterSpray.frames['spray-north-1'], [0, 0, 181, 181]);
-    assert.deepEqual(level1Assets.firefighterSpray.frames['spray-north-east-1'], [0, 181, 181, 180]);
-    assert.deepEqual(level1Assets.firefighterSpray.frames['spray-east-1'], [0, 361, 181, 160]);
-    assert.deepEqual(level1Assets.firefighterSpray.frames['spray-north-west-6'], [905, 1180, 181, 175]);
-    assert.deepEqual(level1Assets.firefighterSpray.pivots['spray-north-1'], [0.619, 0.972]);
-    assert.deepEqual(level1Assets.firefighterSpray.pivots['spray-north-6'], [0.392, 0.972]);
-    assert.deepEqual(level1Assets.firefighterSpray.pivots['spray-south-1'], [0.572, 0.611]);
+    assert.deepEqual(level1Assets.firefighterSprayDry.frames['spray-north-1'], [0, 0, 181, 181]);
+    assert.deepEqual(level1Assets.firefighterSprayDry.frames['spray-east-1'], [0, 362, 181, 181]);
+    assert.deepEqual(level1Assets.firefighterSprayDry.frames['spray-north-west-6'], [905, 1267, 181, 181]);
     assert.deepEqual(level1Assets.firefighterRespawn.frames['reset-1'], [0, 180, 256, 310]);
     assert.deepEqual(level1Assets.firefighterRespawn.frames['spawn-6'], [1280, 540, 256, 340]);
 
     assert.equal(firefighterAnimations['walk-east'].texture, 'firefighterWalk');
     assert.equal(firefighterAnimations['idle-north'].texture, 'firefighterIdle');
-    assert.equal(firefighterAnimations['spray-west'].texture, 'firefighterSpray');
-    assert.equal(firefighterAnimations['spray-south-east'].texture, 'firefighterSpray');
+    assert.equal(level1Assets.firefighterSpray, undefined);
+    assert.equal(firefighterAnimations['spray-west'].texture, 'firefighterSprayDry');
+    assert.equal(firefighterAnimations['spray-south-east'].texture, 'firefighterSprayDry');
     assert.deepEqual(firefighterAnimations.reset.frames, [
         'reset-6',
         'reset-5',

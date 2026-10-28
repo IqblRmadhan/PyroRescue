@@ -331,13 +331,11 @@ arahan sesuai posisi pemain. Tur tidak mengubah challenge atau progres akun.
 ## Audio game
 
 - `GameAudio.js` memuat musik latar, ambience api berbasis jarak, dan efek
-  suara WAV dari `public/assets/audio` melalui Web Audio API. Musik dan efek
-  sintetis dapat dibuat ulang dengan `npm run audio:generate`, sedangkan
-  `fire.wav` merupakan hasil konversi `fire.mp3`.
-- Menu memakai lagu aksi pixel orisinal `menu-action-loop.wav` yang dibuat oleh
-  `node scripts/generate-menu-music.mjs`. Tombol Musik di navbar menu dapat
-  memutar atau menghentikannya. Browser mulai memainkan lagu setelah interaksi
-  pertama jika autoplay belum diizinkan.
+  suara WAV dari `public/assets/audio` melalui Web Audio API. `fire.wav`
+  merupakan hasil konversi `fire.mp3`.
+- Menu memakai lagu aksi pixel orisinal `menu-action-loop.wav`. Tombol Musik di
+  navbar menu dapat memutar atau menghentikannya. Browser mulai memainkan lagu
+  setelah interaksi pertama jika autoplay belum diizinkan.
 - Pada Level 2, `fire.wav` berulang hanya ketika pemain berada dalam area
   5 × 5 petak yang berpusat pada penanda interaksi api yang belum padam.
   Suara berhenti ketika pemain keluar dari area atau api tersebut padam.

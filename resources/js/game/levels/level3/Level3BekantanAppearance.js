@@ -16,3 +16,7 @@ export function getBekantanRescuedAppearance(animal) {
         flipX: Boolean(rescued.flipX ?? animal.flipX),
     };
 }
+
+export function getBekantanFollowDepth(bekantanY, playerY) {
+    return bekantanY <= playerY ? 8.8 : 9.2;
+}

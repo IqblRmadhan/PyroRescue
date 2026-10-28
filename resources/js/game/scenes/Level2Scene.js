@@ -32,6 +32,10 @@ import challenges, {
     isPlayerNearBurningFire,
 } from '../levels/level2/Level2Challenges.js';
 import { skipLevel2Mission } from '../core/GameDebug.js';
+import {
+    getWaterSprayNozzlePosition,
+    playWaterSprayEffect,
+} from '../world/WaterSprayEffect.js';
 
 export default class Level2Scene extends GameSceneBase {
     constructor({
@@ -355,12 +359,14 @@ export default class Level2Scene extends GameSceneBase {
 
     async spray() {
         const fire = this.map.fires[this.challengeNumber];
-        const stream = this.add.graphics().setDepth(8);
-        stream.lineStyle(5, 0x86deff, 0.85);
-        stream.lineBetween(this.player.x, this.player.y - 22, fire.x, fire.y - fire.size * 0.4);
+        const start = getWaterSprayNozzlePosition(this.player, fire.direction);
+        const end = { x: fire.x, y: fire.y - fire.size * 0.4 };
+        this.setPlayerIdle(fire.direction);
         this.onAudio('spray');
-        await this.playPlayerAnimation(`spray-${fire.direction}`);
-        stream.destroy();
+        await Promise.all([
+            this.playPlayerAnimation(`spray-${fire.direction}`),
+            playWaterSprayEffect(this, start, end, { direction: fire.direction }),
+        ]);
         this.water -= 1;
         this.sprays += 1;
         if (this.sprays === this.requiredWater) this.onAudio('fireOut');

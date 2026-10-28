@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+    getBekantanFollowDepth,
     getBekantanHomeAppearance,
     getBekantanRescuedAppearance,
 } from '../../resources/js/game/levels/level3/Level3BekantanAppearance.js';
@@ -30,4 +31,10 @@ test('rescued bekantan use their configured post positions and one consistent si
     assert.deepEqual(getBekantanRescuedAppearance(level3Map.bekantan[4]), {
         x: 640, y: 546, size: 22, flipX: false,
     });
+});
+
+test('following bekantan sorts behind or in front from its vertical position', () => {
+    assert.ok(getBekantanFollowDepth(90, 100) < 9);
+    assert.ok(getBekantanFollowDepth(110, 100) > 9);
+    assert.ok(getBekantanFollowDepth(100, 100) < 9);
 });

@@ -12,7 +12,7 @@ export const level2Assets = {
     waterTerrain: level1Assets.waterTerrain,
     firefighterWalk: level1Assets.firefighterWalk,
     firefighterIdle: level1Assets.firefighterIdle,
-    firefighterSpray: level1Assets.firefighterSpray,
+    firefighterSprayDry: level1Assets.firefighterSprayDry,
     firefighterRespawn: level1Assets.firefighterRespawn,
     actionMarker: level1Assets.actionMarker,
     waterPumpAction: level1Assets.waterPumpAction,

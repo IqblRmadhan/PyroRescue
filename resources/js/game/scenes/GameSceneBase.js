@@ -203,7 +203,7 @@ export default class GameSceneBase extends Phaser.Scene {
             this.player.once(Phaser.Animations.Events.ANIMATION_COMPLETE, resolve);
             this.player.play(`${this.playerAnimationPrefix}-${name}`, true).setOrigin(0.5, 0.9);
             const scale = name.startsWith('spray-')
-                ? PLAYER_SCALE * 260 / this.player.frame.height
+                ? PLAYER_SCALE * 1.1 * 260 / this.player.frame.height
                 : PLAYER_SCALE;
             this.player.setScale(scale);
         });

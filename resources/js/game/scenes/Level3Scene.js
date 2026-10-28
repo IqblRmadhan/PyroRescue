@@ -15,6 +15,7 @@ import {
 import { executeLevel3Program, validateLevel3Behavior, getLevel3Features } from '../levels/level3/Level3Validator.js';
 import { addFireLabel, addPostLabel, registerMissionLabel } from '../world/PumpLabel.js';
 import {
+    getBekantanFollowDepth,
     getBekantanHomeAppearance,
     getBekantanRescuedAppearance,
 } from '../levels/level3/Level3BekantanAppearance.js';
@@ -171,9 +172,8 @@ export default class Level3Scene extends Level2Scene {
         this.updateFollowingBekantan();
     }
 
-    // Bekantan yang diselamatkan mengikuti pemain dengan loncatan kecil dan menghadap arah pemain.
-    // Saat pemain menghadap atas, bekantan berada di belakang (digambar lebih dulu).
-    // Saat menghadap bawah, bekantan berada di depan (digambar setelah pemain).
+    // Bekantan mengikuti jejak petak pemain. Gerak per petak mencegahnya memotong
+    // tikungan, menembus pemain, atau keluar dari jalur jembatan.
     updateFollowingBekantan() {
         const following = Number(this.mission.following);
         const hasFollowing = Number.isInteger(following) && this.mission.following !== null;
@@ -191,48 +191,64 @@ export default class Level3Scene extends Level2Scene {
         if (!hasFollowing) return;
 
         const sprite = this.bekantanSprites[following];
-        if (!sprite || sprite.bekantanBusy) return;
+        if (!sprite) return;
         sprite.bekantanFollowing = true;
+        const animal = this.map.bekantan[following];
+        const size = animal.sheetSize ?? animal.size;
+        sprite.setDisplaySize(size, size)
+            .setDepth(getBekantanFollowDepth(sprite.y, this.player.y));
 
-        const direction = this.direction ?? 'east';
+        if (!sprite.bekantanBusy && sprite.anims?.currentAnim?.key !== 'bekantan-diam') {
+            const facing = bekantanPlayerFacing[this.direction ?? 'east'];
+            sprite.play('bekantan-diam', true).setFlipX(facing.flipX);
+        }
+    }
+
+    moveFollowingBekantan(direction, target) {
+        const following = Number(this.mission.following);
+        const sprite = this.bekantanSprites?.[following];
+        if (!sprite || this.mission.following === null) return Promise.resolve();
+
         const facing = bekantanPlayerFacing[direction];
         const animal = this.map.bekantan[following];
-        const behind = direction === 'north';
-        const inFront = direction === 'south';
-        // Ukuran lembar arah sedikit lebih kecil agar tidak menutupi pemain.
-        const size = animal.sheetSize ?? animal.size;
-
-        sprite.setDisplaySize(size, size).setFlipX(facing.flipX);
-        sprite.setDepth(behind ? 9 : 11);
-
-        // Saat menghadap atas, bekantan dijauhkan ke belakang supaya tidak menimpa badan pemain.
-        const offsetX = inFront ? 0 : (behind ? 0 : -26);
-        const offsetY = inFront ? 26 : (behind ? -38 : 6);
-        const targetX = this.player.x + offsetX;
-        const targetY = this.player.y + offsetY;
-
-        // Pemain berhenti: bekantan ikut berhenti dan memakai lembar Bekantan-diam.webp.
-        if (Math.abs(sprite.x - targetX) < 1 && Math.abs(sprite.y - targetY) < 1) {
-            if (sprite.anims?.currentAnim?.key !== 'bekantan-diam') {
-                sprite.play('bekantan-diam', true).setFlipX(facing.flipX);
-            }
-            return;
-        }
-
-        if (sprite.anims?.currentAnim?.key !== `bekantan-hop-${direction}`) {
-            sprite.play(`bekantan-hop-${direction}`, true).setFlipX(facing.flipX);
-        }
+        sprite.bekantanFollowing = true;
         sprite.bekantanBusy = true;
-        this.tweens.add({
+        sprite.setDisplaySize(animal.sheetSize ?? animal.size, animal.sheetSize ?? animal.size)
+            .setFlipX(facing.flipX)
+            .setDepth(getBekantanFollowDepth(target.y, this.player.y))
+            .play(`bekantan-hop-${direction}`, true);
+
+        this.tweens.killTweensOf(sprite);
+        return new Promise(resolve => this.tweens.add({
             targets: sprite,
-            x: targetX,
-            y: targetY,
-            duration: 300,
-            ease: 'Quad.easeOut',
+            x: target.x,
+            y: target.y,
+            duration: 230,
+            ease: 'Linear',
+            onUpdate: () => sprite.setDepth(getBekantanFollowDepth(sprite.y, this.player.y)),
             onComplete: () => {
                 sprite.bekantanBusy = false;
+                sprite.setDepth(getBekantanFollowDepth(sprite.y, this.player.y));
+                resolve();
             },
-        });
+        }));
+    }
+
+    async move(direction) {
+        const offsets = {
+            north: [0, -1], east: [1, 0], south: [0, 1], west: [-1, 0],
+        };
+        const [columnOffset, rowOffset] = offsets[direction];
+        const canMove = this.isWalkable(
+            this.playerColumn + columnOffset,
+            this.playerRow + rowOffset,
+        );
+        if (!canMove) return super.move(direction);
+
+        const previousPlayerPosition = { x: this.player.x, y: this.player.y };
+        const followerMove = this.moveFollowingBekantan(direction, previousPlayerPosition);
+        const [moved] = await Promise.all([super.move(direction), followerMove]);
+        return moved;
     }
 
     // Mengembalikan bekantan yang tidak sedang mengikuti pemain ke habitat atau pos evakuasi.
