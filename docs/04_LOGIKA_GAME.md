@@ -172,3 +172,5 @@ Seluruh challenge dan evaluasi wajib terpenuhi untuk menyelesaikan level dan
 membuka level berikutnya. Persentase hanya menentukan kualitas badge:
 Tuntas di bawah 70%, Perunggu 70–84%, Perak 85–99%, dan Emas 100%.
 Badge penyelesaian muncul dari kanan layar, termasuk pada mode tamu tanpa simpan.
+Setelah menyelesaikan Level 1 sebagai tamu, pemain diarahkan untuk masuk atau membuat akun.
+Mode tamu tidak dapat membuka Level 2 dan Level 3, termasuk melalui URL langsung.

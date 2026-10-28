@@ -125,7 +125,8 @@ completed
 Nilai hanya menentukan kualitas badge: Tuntas di bawah 70%, Perunggu 70–84%,
 Perak 85–99%, dan Emas 100%. Seluruh challenge dan evaluasi yang selesai membuka
 level berikutnya tanpa syarat bintang. Hasil terbaik tidak turun saat level diulang.
-Pencapaian pada profil pemain dihitung dari progres tersebut. Mode tamu tidak menulis progres.
+Pencapaian pada profil pemain dihitung dari progres tersebut. Mode tamu tidak menulis progres
+dan hanya dapat memainkan Level 1. Level 2 dan Level 3 memerlukan akun masuk.
 
 ## `challenge_attempts`
 

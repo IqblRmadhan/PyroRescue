@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import challenges, * as level2Config from '../../resources/js/game/Level2Challenges.js';
+import challenges, * as level2Config from '../../resources/js/game/levels/level2/Level2Challenges.js';
 
 test('fire presentation distinguishes active, upcoming, and extinguished fires', () => {
     assert.equal(typeof level2Config.getFirePresentation, 'function');

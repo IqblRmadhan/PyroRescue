@@ -5,31 +5,31 @@ import {
     level3MapImage,
     level3MapShadowImage,
     bekantanPlayerFacing,
-} from '../Level3Assets.js';
-import { level3Map, isLevel3Walkable, level3TileToWorld, level3WorldToTile } from '../Level3Map.js';
-import challenges, { shouldShowLevel3RouteMarker } from '../Level3Challenges.js';
+} from '../levels/level3/Level3Assets.js';
+import { level3Map, isLevel3Walkable, level3TileToWorld, level3WorldToTile } from '../levels/level3/Level3Map.js';
+import challenges, { shouldShowLevel3RouteMarker } from '../levels/level3/Level3Challenges.js';
 import {
     Level3Mission,
     canRescueLevel3Bekantan,
-} from '../Level3Mission.js';
-import { executeLevel3Program, validateLevel3Behavior, getLevel3Features } from '../Level3Validator.js';
-import { addFireLabel, addPostLabel, registerMissionLabel } from '../PumpLabel.js';
+} from '../levels/level3/Level3Mission.js';
+import { executeLevel3Program, validateLevel3Behavior, getLevel3Features } from '../levels/level3/Level3Validator.js';
+import { addFireLabel, addPostLabel, registerMissionLabel } from '../world/PumpLabel.js';
 import {
     getBekantanHomeAppearance,
     getBekantanRescuedAppearance,
-} from '../Level3BekantanAppearance.js';
+} from '../levels/level3/Level3BekantanAppearance.js';
 import {
     createLevel3RouteFog,
     isLevel3RouteFogTile,
     level3RouteFogCameraTargets,
     shouldBlockLevel3RouteFog,
-} from '../Level3RouteFog.js';
+} from '../levels/level3/Level3RouteFog.js';
 import {
     createLevel3ObservationSmoke,
     revealLevel3ObservationSmoke,
     shouldShowLevel3ObservationSmoke,
-} from '../Level3ObservationSmoke.js';
-import { skipLevel3Mission } from '../Level3Debug.js';
+} from '../levels/level3/Level3ObservationSmoke.js';
+import { skipLevel3Mission } from '../levels/level3/Level3Debug.js';
 
 
 export default class Level3Scene extends Level2Scene {
@@ -211,7 +211,7 @@ export default class Level3Scene extends Level2Scene {
         const targetX = this.player.x + offsetX;
         const targetY = this.player.y + offsetY;
 
-        // Pemain berhenti: bekantan ikut berhenti dan memakai lembar Bekantan-diam.png.
+        // Pemain berhenti: bekantan ikut berhenti dan memakai lembar Bekantan-diam.webp.
         if (Math.abs(sprite.x - targetX) < 1 && Math.abs(sprite.y - targetY) < 1) {
             if (sprite.anims?.currentAnim?.key !== 'bekantan-diam') {
                 sprite.play('bekantan-diam', true).setFlipX(facing.flipX);

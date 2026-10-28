@@ -6,7 +6,7 @@ use Tests\TestCase;
 
 class MainMenuCarouselTest extends TestCase
 {
-    public function test_guest_can_browse_one_level_at_a_time_from_the_menu(): void
+    public function test_guest_can_browse_levels_but_only_open_level_one(): void
     {
         $this->post(route('login.guest'))->assertRedirect(route('main-menu'));
 
@@ -22,6 +22,10 @@ class MainMenuCarouselTest extends TestCase
             ->assertSee('data-level-href="'.route('game.level1').'"', false)
             ->assertSee('aria-hidden="true"', false)
             ->assertSee(route('game.level1'), false)
-            ->assertSee(route('game.level2'), false);
+            ->assertDontSee('data-level-href="'.route('game.level2').'"', false)
+            ->assertSee('PERLU AKUN')
+            ->assertSee('Masuk atau buat akun untuk melanjutkan')
+            ->assertSee('href="'.route('login').'"', false)
+            ->assertSee('href="'.route('register').'"', false);
     }
 }

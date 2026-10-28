@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as fireAudio from '../../resources/js/game/Level2Challenges.js';
+import * as fireAudio from '../../resources/js/game/levels/level2/Level2Challenges.js';
 
 test('fire is audible inside the full 5 by 5 tile area and silent outside it', () => {
     assert.equal(typeof fireAudio.isPlayerNearBurningFire, 'function');

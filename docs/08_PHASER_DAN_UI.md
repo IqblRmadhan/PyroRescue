@@ -6,7 +6,7 @@
   pengenalan game, profil pengembang Iqbal dan Indra di bagian Tentang, materi,
   serta ajakan memulai petualangan. Tombol Masuk menuju portal login.
 - `splash.css` membatasi gaya pada kelas splash agar tampilan game tidak berubah.
-- `PageLoader.js` menampilkan karakter pemadam berlari selama perpindahan
+- `resources/js/ui/PageLoader.js` menampilkan karakter pemadam berlari selama perpindahan
   halaman dari splash dan portal login/register. Aset animasi memakai frame
   berjalan milik game. Pindah mode login/register tetap memakai animasi geser
   di halaman yang sama.
@@ -95,7 +95,7 @@ kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuk
   fade-in selama 1,6 detik. Preferensi reduced motion menampilkan game tanpa
   animasi tersebut. Gambar story Level 2 memakai WebP agar tahap pemuatan awal
   lebih ringan tanpa mengubah ukuran tampilannya.
-- Potret pemandu memakai `assets/characters/mission-guide.png`, dengan gambar
+- Potret pemandu memakai `assets/characters/mission-guide.webp`, dengan gambar
   asli tetap utuh dan ditampilkan sebagai potret melalui CSS.
 - Isi dialog arahan disusun sebagai kartu situasi, chip istilah Python, kartu
   **Analogi Lapangan**, dan panel kisi-kisi PyroPad. Level 1 sampai Level 3
@@ -143,7 +143,7 @@ kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuk
 
 - `/game/2` memakai layout PyroPad yang sama, dengan materi `semprot()` dan
   `for/range`. Level tersedia dari menu utama dan hasil Level 1.
-- `Level2Map.js` mengikuti jalan pada `level2-map.webp` berukuran 1600 × 1200.
+- `game/levels/level2/Level2Map.js` mengikuti jalan pada `level2-map.webp` berukuran 1600 × 1200.
   Tiga titik latihan berada di tengah, kanan atas, dan kanan bawah. Titik
   evaluasi berada dekat FINISH di bagian bawah peta.
 - `level2-maps.webp` menjadi foreground transparan pada depth 6. Layer ini
@@ -157,11 +157,11 @@ kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuk
   diisi otomatis di pompa agar pemain mengetik kodenya sendiri.
   Semprotan pertama C1 ditolak sampai tangki berisi tepat enam unit.
   HUD menampilkan sisa isi tangki, dan setiap `semprot()` memakai satu unit.
-- `Level2Assets.js` membaca setiap sprite api sebagai lima frame 200 × 200:
+- `game/levels/level2/Level2Assets.js` membaca setiap sprite api sebagai lima frame 200 × 200:
   empat frame animasi api dan satu frame padam. PNG asli tidak diubah.
-- `Level2Challenges.js` menyimpan jumlah semprotan, sprite, materi, dan hint.
+- `game/levels/level2/Level2Challenges.js` menyimpan jumlah semprotan, sprite, materi, dan hint.
   Sprite C1 untuk area tengah (2 semprotan), C2 kanan atas (4 semprotan),
-  dan C3 kanan bawah (3 semprotan). Evaluasi memakai `LEVEL2-EVAL.png`
+  dan C3 kanan bawah (3 semprotan). Evaluasi memakai `LEVEL2-EVAL.webp`
   (5 semprotan).
 - Visual api C2 berada di `(1445,240)`. Label **CHALLENGE 2** muncul di bawah
   objek dengan panah mengarah ke atas dan tetap terpusat pada `x = 1445`,
@@ -180,7 +180,7 @@ kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuk
   disembunyikan agar jalan dan objek peta tetap terlihat.
   Marker merah Level 2 hanya menampilkan challenge aktif; marker challenge
   berikutnya baru muncul setelah challenge sebelumnya selesai.
-- `Level2Scene.js` menjalankan gerakan dan semprotan secara berurutan. Enam unit
+- `game/scenes/Level2Scene.js` menjalankan gerakan dan semprotan secara berurutan. Enam unit
   awal habis setelah C1 dan C2. Pompa kedua berada di rumput sebelah kiri jalan
   bawah dengan kapasitas 6 unit; pemain mengisi ulang 3 unit untuk C3 dan 5 unit
   untuk evaluasi. Ubin FINISH menyelesaikan
@@ -189,7 +189,7 @@ kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuk
   gerak `atas`, `bawah`, `kanan`, dan `kiri`. Checklist tetap menyebut bahwa
   jumlah perulangan harus memakai variabel, tanpa menampilkan jawaban lengkap.
 - HUD Level 2 dan Level 3 menampilkan kebutuhan semprotan sebagai deretan ikon
-  api dari `assets/ui/fire.png`, tanpa tulisan tambahan pada layar. Setiap
+  api dari `assets/ui/fire.webp`, tanpa tulisan tambahan pada layar. Setiap
   semprotan berhasil meredupkan satu ikon dari kiri ke kanan. Ketika seluruh
   ikon padam, tanda centang muncul. Indikator tetap tersedia pada evaluasi;
   `aria-label` menyimpan informasi tekstual untuk pembaca layar.
@@ -238,8 +238,8 @@ kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuk
   `range(0)` ditolak dan blok `for` pemadaman wajib berisi tepat satu `semprot()`.
 - Kondisi dunia diperbarui sesudah animasi aksi, sehingga if setelah for
   membaca api_padam terbaru. Baris cabang aktif ditandai pada PyroPad.
-- Komandan tampil di kanan memakai komandan.png; karakter pemain di kiri
-  memakai mission-guide.png. Story Level 3 mempunyai briefing dan tutorial sendiri.
+- Komandan tampil di kanan memakai komandan.webp; karakter pemain di kiri
+  memakai mission-guide.webp. Story Level 3 mempunyai briefing dan tutorial sendiri.
 - Dialog pada titik keputusan memakai konteks singkat dan bagian **Misi**.
   Evaluasi tetap menguji seluruh kondisi tanpa kisi-kisi jawaban.
 - Dialog percabangan menjelaskan akibat terlebih dahulu dengan pola **jika benar,
@@ -400,12 +400,12 @@ export default class Level1Scene extends Phaser.Scene {
     preload() {
         this.load.image(
             'player',
-            '/assets/characters/firefighter.png'
+            '/assets/characters/firefighter.webp'
         );
 
         this.load.image(
             'fire',
-            '/assets/effects/fire.png'
+            '/assets/effects/fire.webp'
         );
     }
 
@@ -604,7 +604,7 @@ Level 1 terbaru: isi tepat 3 unit di pompa; pengisian berlebih ditolak dan mengu
 Saat `APP_DEBUG=true`, Level 3 menampilkan alat bantu posisi objek. Tahan Shift
 dan seret api atau bekantan dengan tombol kiri mouse untuk melihat koordinat dunia
 Phaser yang sudah dibulatkan. Tombol **Salin koordinat** menyalin nilai `x` dan `y`
-untuk dipindahkan secara manual ke `Level3Map.js`.
+untuk dipindahkan secara manual ke `game/levels/level3/Level3Map.js`.
 
 Perubahan posisi pada layar hanya sementara dan hilang setelah halaman dimuat
 ulang. Alat ini tidak dirender pada level lain atau ketika mode debug dimatikan.

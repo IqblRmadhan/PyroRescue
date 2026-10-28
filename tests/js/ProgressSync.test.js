@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import ProgressSync from '../../resources/js/game/ProgressSync.js';
+import ProgressSync from '../../resources/js/game/core/ProgressSync.js';
 
 test('progress sends challenges in order even when a second completion arrives during saving', async t => {
     let release;

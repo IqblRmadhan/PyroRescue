@@ -2,9 +2,9 @@
 // Jalankan dengan server Laravel aktif dan Playwright yang sudah tersedia.
 // PLAYWRIGHT_MODULE dapat berisi URL file modul Playwright di luar proyek.
 import assert from 'node:assert/strict';
-import { level1Map, isWalkable } from '../../resources/js/game/Level1Map.js';
-import { level2Map, isLevel2Walkable } from '../../resources/js/game/Level2Map.js';
-import { level3Map, isLevel3Walkable } from '../../resources/js/game/Level3Map.js';
+import { level1Map, isWalkable } from '../../resources/js/game/levels/level1/Level1Map.js';
+import { level2Map, isLevel2Walkable } from '../../resources/js/game/levels/level2/Level2Map.js';
+import { level3Map, isLevel3Walkable } from '../../resources/js/game/levels/level3/Level3Map.js';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const browser = await chromium.launch({ headless: true });

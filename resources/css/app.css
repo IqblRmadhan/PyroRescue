@@ -791,19 +791,19 @@
 }
 
 .asset-icon--fire {
-    background-image: url('/assets/ui/fire.png');
+    background-image: url('/assets/ui/fire.webp');
     background-position: center;
     background-size: contain;
 }
 .asset-icon--leaf { background-position: -132px -12px; }
 .asset-icon--book { background-position: -2px -55px; }
 .asset-icon--water {
-    background-image: url('/assets/ui/water.png');
+    background-image: url('/assets/ui/water.webp');
     background-position: center;
     background-size: contain;
 }
 .asset-icon--rescue {
-    background-image: url('/assets/ui/checkbox-checked.png');
+    background-image: url('/assets/ui/checkbox-checked.webp');
     background-position: center;
     background-size: contain;
 }
@@ -879,7 +879,7 @@
     width: min(100%, 440px);
     aspect-ratio: 1920 / 500;
     overflow: hidden;
-    background-image: url('/assets/ui/logo-pyrorescue.png');
+    background-image: url('/assets/ui/logo-pyrorescue.webp');
     background-repeat: no-repeat;
     background-size: contain;
     background-position: center;
@@ -1051,7 +1051,7 @@
     display: block;
     width: 28px;
     height: 30px;
-    background: url('/assets/ui/fire.png') center / contain no-repeat;
+    background: url('/assets/ui/fire.webp') center / contain no-repeat;
     image-rendering: pixelated;
     transform-origin: 50% 85%;
     transition: opacity 220ms ease, filter 220ms ease, transform 220ms ease;
@@ -2143,7 +2143,7 @@
 }
 
 .asset-icon--star {
-    background-image: url('/assets/ui/star-filled.png');
+    background-image: url('/assets/ui/star-filled.webp');
     background-position: center;
     background-size: contain;
 }
@@ -2224,12 +2224,12 @@
 
 .target-check {
     border: 0;
-    background: url('/assets/ui/checkbox-empty.png') center / 190% no-repeat;
+    background: url('/assets/ui/checkbox-empty.webp') center / 190% no-repeat;
     box-shadow: none;
 }
 
 .target-list li.is-complete .target-check {
-    background-image: url('/assets/ui/checkbox-checked.png');
+    background-image: url('/assets/ui/checkbox-checked.webp');
 }
 
 .target-list li.is-complete .target-check::after {
@@ -3020,7 +3020,7 @@
 .level-result__stars span {
     width: clamp(56px, 15vw, 84px);
     aspect-ratio: 1;
-    background: url('/assets/ui/star-filled.png') center / contain no-repeat;
+    background: url('/assets/ui/star-filled.webp') center / contain no-repeat;
     filter: drop-shadow(0 5px 1px #965b22);
     animation: level-result-star .55s backwards;
 }
@@ -3444,6 +3444,9 @@
 .adventure-play:hover { transform: translateY(-3px); filter: brightness(1.12); }
 .adventure-play:active { transform: translateY(3px); box-shadow: inset 0 0 0 2px #73efab, 0 2px 0 #071b20; }
 .adventure-play span { font-family: Arial, sans-serif; font-size: 16px; }
+.adventure-account-actions { display: flex; flex-direction: column; align-items: center; gap: 9px; }
+.adventure-register-link { color: #ffdf80; font-weight: 800; text-underline-offset: 3px; }
+.adventure-register-link:hover { color: #fff4c5; }
 .adventure-level__progress { margin-top: 11px; color: #c8e1db; font-size: 12px; }
 
 .adventure-scroll {
@@ -3820,7 +3823,7 @@
 .home-mascot__sprite {
     width: 181px;
     height: 260px;
-    background: url('/assets/characters/firefighter-idle.png') 0 -190px / 1086px 1448px no-repeat;
+    background: url('/assets/characters/firefighter-idle.webp') 0 -190px / 1086px 1448px no-repeat;
     image-rendering: pixelated;
     filter: drop-shadow(0 9px 6px #061925a6);
     animation: home-mascot-frames 1.5s steps(6) infinite;
@@ -4006,7 +4009,7 @@
 .auth-stage[data-mode="login"] .auth-scene { transform: translateX(100%); }
 .auth-scene::after { position: absolute; z-index: 3; inset: 12px; content: ''; border: 1px solid #dcf0c164; border-radius: 10px; pointer-events: none; }
 .auth-scene__light { position: absolute; top: 45px; left: 50%; width: 250px; height: 250px; border-radius: 50%; background: radial-gradient(circle, #f7d37a3d, #56c1a622 50%, transparent 72%); transform: translateX(-50%); animation: auth-light-pulse 4s ease-in-out infinite; }
-.auth-scene__mascot { position: absolute; top: 55px; left: 50%; width: 136px; height: 195px; background: url('/assets/characters/firefighter-idle.png') 0 -143px / 816px 1088px no-repeat; filter: drop-shadow(0 12px 6px #082733aa); image-rendering: pixelated; animation: auth-mascot-frames 1.5s steps(6) infinite, auth-mascot-float 3s ease-in-out infinite; }
+.auth-scene__mascot { position: absolute; top: 55px; left: 50%; width: 136px; height: 195px; background: url('/assets/characters/firefighter-idle.webp') 0 -143px / 816px 1088px no-repeat; filter: drop-shadow(0 12px 6px #082733aa); image-rendering: pixelated; animation: auth-mascot-frames 1.5s steps(6) infinite, auth-mascot-float 3s ease-in-out infinite; }
 
 @keyframes auth-mascot-frames { to { background-position-x: -816px; } }
 @keyframes auth-mascot-float { 50% { transform: translate(-50%, -8px); } 0%, 100% { transform: translate(-50%, 0); } }

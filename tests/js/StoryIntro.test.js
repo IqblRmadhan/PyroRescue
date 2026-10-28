@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as storyModule from '../../resources/js/game/StoryIntro.js';
+import * as storyModule from '../../resources/js/game/ui/StoryIntro.js';
 
 function createFakeTimers() {
     let nextId = 1;

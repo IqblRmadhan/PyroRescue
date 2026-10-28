@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import CodeValidator from '../../resources/js/game/CodeValidator.js';
+import CodeValidator from '../../resources/js/game/core/CodeValidator.js';
 
 const validator = new CodeValidator();
 

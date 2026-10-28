@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import MaterialDialog from '../../resources/js/game/MaterialDialog.js';
+import MaterialDialog from '../../resources/js/game/ui/MaterialDialog.js';
 
 function createClassList() {
     const values = new Set();

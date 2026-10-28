@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getLevelImageAction } from '../../resources/js/game/LevelCarousel.js';
+import { getLevelImageAction } from '../../resources/js/game/ui/LevelCarousel.js';
 
 test('clicking a side island selects it without opening the level', () => {
     assert.deepEqual(getLevelImageAction({ isCurrent: false, href: '/game/2', index: 1 }), {

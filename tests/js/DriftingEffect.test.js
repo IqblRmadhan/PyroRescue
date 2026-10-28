@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createDriftingEffectSprites } from '../../resources/js/game/DriftingEffect.js';
+import { createDriftingEffectSprites } from '../../resources/js/game/world/DriftingEffect.js';
 
 test('drifting effects share sprite setup and looping tween behavior', () => {
     const tweens = [];

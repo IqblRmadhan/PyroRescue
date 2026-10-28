@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import LearningPanel from '../../resources/js/game/LearningPanel.js';
-import level1Challenges from '../../resources/js/game/Level1Challenges.js';
-import level2Challenges from '../../resources/js/game/Level2Challenges.js';
+import LearningPanel from '../../resources/js/game/ui/LearningPanel.js';
+import level1Challenges from '../../resources/js/game/levels/level1/Level1Challenges.js';
+import level2Challenges from '../../resources/js/game/levels/level2/Level2Challenges.js';
 
 function renderLesson(challenges, challengeNumber) {
     const fields = new Map();

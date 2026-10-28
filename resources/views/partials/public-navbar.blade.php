@@ -1,7 +1,7 @@
 @php($activePublicNav = $activePublicNav ?? 'home')
 <header class="adventure-topbar public-topbar">
     <a class="adventure-brand" href="{{ route('home') }}" aria-label="PyroRescue, ke beranda">
-        <img src="{{ asset('assets/ui/logo-pyrorescue.png') }}" alt="PyroRescue">
+        <img src="{{ asset('assets/ui/logo-pyrorescue.webp') }}" alt="PyroRescue">
     </a>
     <nav class="adventure-topbar__links" aria-label="Navigasi utama">
         <a href="{{ route('home') }}#beranda" @class(['is-current' => $activePublicNav === 'home'])>Beranda</a>

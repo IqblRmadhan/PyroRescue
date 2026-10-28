@@ -1,8 +1,8 @@
 import Phaser from 'phaser';
-import { createLevel1Atmosphere } from '../Level1Atmosphere.js';
-import { enableDebugTeleport } from '../DebugTeleport.js';
-import { addFinishTile, getChallengeMarkerStyle, getMarkerTexture, showChallengeMarker } from '../MapMarkers.js';
-import { addPostLabel, addPumpLabel, registerMissionLabel } from '../PumpLabel.js';
+import { createLevel1Atmosphere } from '../levels/level1/Level1Atmosphere.js';
+import { enableDebugTeleport } from '../world/DebugTeleport.js';
+import { addFinishTile, getChallengeMarkerStyle, getMarkerTexture, showChallengeMarker } from '../world/MapMarkers.js';
+import { addPostLabel, addPumpLabel, registerMissionLabel } from '../world/PumpLabel.js';
 import GameSceneBase, {
     MARKER_FRAME_NAMES,
     PLAYER_SCALE,
@@ -17,7 +17,7 @@ import {
     level1MapImage,
     level1MapShadowImage,
     npcAnimations,
-} from '../Level1Assets.js';
+} from '../levels/level1/Level1Assets.js';
 import {
     getLevel1ActionTiles,
     getTerrain,
@@ -26,8 +26,8 @@ import {
     level1Map,
     tileToWorld,
     worldToTile,
-} from '../Level1Map.js';
-import { skipLevel1Mission } from '../GameDebug.js';
+} from '../levels/level1/Level1Map.js';
+import { skipLevel1Mission } from '../core/GameDebug.js';
 
 const npcPost1Scale = 0.37;
 const npcPost2Scale = 0.4;

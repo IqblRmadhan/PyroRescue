@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { level3Map, isLevel3Walkable, level3WorldToTile } from '../../resources/js/game/Level3Map.js';
+import { level3Map, isLevel3Walkable, level3WorldToTile } from '../../resources/js/game/levels/level3/Level3Map.js';
 import {
     level3Assets,
     level3MapForegroundImage,
     level3MapImage,
     level3MapShadowImage,
-} from '../../resources/js/game/Level3Assets.js';
+} from '../../resources/js/game/levels/level3/Level3Assets.js';
 
 function readWebpDimensions(image) {
     assert.equal(image.toString('ascii', 0, 4), 'RIFF');

@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, statSync } from 'node:fs';
 import path from 'node:path';
-import * as Level2Assets from '../../resources/js/game/Level2Assets.js';
-import { level2Assets } from '../../resources/js/game/Level2Assets.js';
+import * as Level2Assets from '../../resources/js/game/levels/level2/Level2Assets.js';
+import { level2Assets } from '../../resources/js/game/levels/level2/Level2Assets.js';
 
 test('Level 2 uses final map filenames without a version suffix', () => {
     assert.equal(Level2Assets.level2MapImage, 'maps/level2-map.webp');
@@ -138,5 +138,5 @@ test('all Level 2 fires use five horizontal 200 pixel frames', () => {
         assert.deepEqual(level2Assets[key].frames, expectedFrames);
     }
 
-    assert.equal(level2Assets.fireEval.file, 'objects/LEVEL2-EVAL.png');
+    assert.equal(level2Assets.fireEval.file, 'objects/LEVEL2-EVAL.webp');
 });

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
-import { enableDebugTeleport } from '../DebugTeleport.js';
-import { firefighterAnimations } from '../Level1Assets.js';
+import { enableDebugTeleport } from '../world/DebugTeleport.js';
+import { firefighterAnimations } from '../levels/level1/Level1Assets.js';
 import GameSceneBase, {
     MARKER_FRAME_NAMES,
     PUMP_DISPLAY_SIZE,
@@ -14,7 +14,7 @@ import {
     level2Assets,
     level2MapImage,
     level2MapShadowImage,
-} from '../Level2Assets.js';
+} from '../levels/level2/Level2Assets.js';
 import {
     getMapGridStyle,
     getLevel2FinishVisual,
@@ -22,16 +22,16 @@ import {
     level2Map,
     level2TileToWorld,
     level2WorldToTile,
-} from '../Level2Map.js';
-import { addFinishTile, getChallengeMarkerStyle, getMarkerTexture, showChallengeMarker } from '../MapMarkers.js';
-import { addFireLabel, addPumpLabel, registerMissionLabel } from '../PumpLabel.js';
+} from '../levels/level2/Level2Map.js';
+import { addFinishTile, getChallengeMarkerStyle, getMarkerTexture, showChallengeMarker } from '../world/MapMarkers.js';
+import { addFireLabel, addPumpLabel, registerMissionLabel } from '../world/PumpLabel.js';
 import challenges, {
     canBeginLevel2Spraying,
     getFirePresentation,
     getPumpAnimationCycleCount,
     isPlayerNearBurningFire,
-} from '../Level2Challenges.js';
-import { skipLevel2Mission } from '../GameDebug.js';
+} from '../levels/level2/Level2Challenges.js';
+import { skipLevel2Mission } from '../core/GameDebug.js';
 
 export default class Level2Scene extends GameSceneBase {
     constructor({

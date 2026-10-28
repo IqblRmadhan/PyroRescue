@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as challengeModule from '../../resources/js/game/Level1Challenges.js';
+import * as challengeModule from '../../resources/js/game/levels/level1/Level1Challenges.js';
 
 test('stopping on a Level 1 marker offers its placeholder only once per challenge', () => {
     assert.equal(typeof challengeModule.getLevel1MarkerStarterCode, 'function');

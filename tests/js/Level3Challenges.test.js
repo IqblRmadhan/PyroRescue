@@ -4,7 +4,7 @@ import challenges, {
     getLevel3Hints,
     getLevel3WaterTarget,
     shouldShowLevel3RouteMarker,
-} from '../../resources/js/game/Level3Challenges.js';
+} from '../../resources/js/game/levels/level3/Level3Challenges.js';
 
 test('water collection steps tell the empty PyroPad which value must be typed', () => {
     assert.equal(getLevel3WaterTarget(1, 1), 4);

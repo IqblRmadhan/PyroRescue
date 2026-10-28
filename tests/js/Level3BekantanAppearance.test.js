@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {
     getBekantanHomeAppearance,
     getBekantanRescuedAppearance,
-} from '../../resources/js/game/Level3BekantanAppearance.js';
-import { level3Map } from '../../resources/js/game/Level3Map.js';
+} from '../../resources/js/game/levels/level3/Level3BekantanAppearance.js';
+import { level3Map } from '../../resources/js/game/levels/level3/Level3Map.js';
 
 test('bekantan home appearance preserves configured flipX', () => {
     assert.deepEqual(

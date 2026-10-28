@@ -6,7 +6,7 @@ import {
     level1TutorialSteps,
     level2TutorialSteps,
     level3TutorialSteps,
-} from '../../resources/js/game/Level1Tutorial.js';
+} from '../../resources/js/game/levels/level1/Level1Tutorial.js';
 
 test('opening tutorial teaches movement sequences before the first mission', () => {
     assert.equal(level1SequenceTutorialSteps.length, 3);

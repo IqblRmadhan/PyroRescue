@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { skipLevel1Mission, skipLevel2Mission } from '../../resources/js/game/GameDebug.js';
-import { level1Map } from '../../resources/js/game/Level1Map.js';
-import { level2Map } from '../../resources/js/game/Level2Map.js';
+import { skipLevel1Mission, skipLevel2Mission } from '../../resources/js/game/core/GameDebug.js';
+import { level1Map } from '../../resources/js/game/levels/level1/Level1Map.js';
+import { level2Map } from '../../resources/js/game/levels/level2/Level2Map.js';
 
 function skipChallenge(skip, state) {
     let result;

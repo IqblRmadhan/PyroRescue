@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { skipLevel3Mission } from '../../resources/js/game/Level3Debug.js';
-import { Level3Mission } from '../../resources/js/game/Level3Mission.js';
+import { skipLevel3Mission } from '../../resources/js/game/levels/level3/Level3Debug.js';
+import { Level3Mission } from '../../resources/js/game/levels/level3/Level3Mission.js';
 
 function skipChallenge(mission) {
     let result;

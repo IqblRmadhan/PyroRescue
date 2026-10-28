@@ -5,7 +5,7 @@ import {
     level3ObservationSmokeTextureKey,
     shouldRevealLevel3ObservedFire,
     shouldShowLevel3ObservationSmoke,
-} from '../../resources/js/game/Level3ObservationSmoke.js';
+} from '../../resources/js/game/levels/level3/Level3ObservationSmoke.js';
 
 test('observation smoke covers only the second fire before the tower is reached', () => {
     assert.equal(shouldShowLevel3ObservationSmoke(2, 0), true);

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
     Level3Mission,
     canRescueLevel3Bekantan,
-} from '../../resources/js/game/Level3Mission.js';
+} from '../../resources/js/game/levels/level3/Level3Mission.js';
 
 test('first bekantan can be rescued after taking the alternate route', () => {
     assert.equal(canRescueLevel3Bekantan('rescue', { api_padam: true, jalur_aman: false }), true);

@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as Level1Map from '../../resources/js/game/Level1Map.js';
+import * as Level1Map from '../../resources/js/game/levels/level1/Level1Map.js';
 import {
     isOnTile,
     isWalkable,
     level1Map,
     tileToWorld,
-} from '../../resources/js/game/Level1Map.js';
+} from '../../resources/js/game/levels/level1/Level1Map.js';
 
 test('Level 1 map decorations exclude the finish marker', () => {
     assert.equal(typeof Level1Map.getLevel1ActionTiles, 'function');

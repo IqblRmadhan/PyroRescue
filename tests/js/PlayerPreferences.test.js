@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyDisplayPreferences, saveDisplayPreference } from '../../resources/js/game/PlayerPreferences.js';
+import { applyDisplayPreferences, saveDisplayPreference } from '../../resources/js/game/ui/PlayerPreferences.js';
 
 test('display preferences persist and apply to every page root', () => {
     const values = new Map();

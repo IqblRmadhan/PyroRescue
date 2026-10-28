@@ -5,7 +5,7 @@ import {
     audioCueNames,
     createWebAudioEngine,
     getAudioButtonPresentation,
-} from '../../resources/js/game/GameAudio.js';
+} from '../../resources/js/game/audio/GameAudio.js';
 
 function createStorage(initial = {}) {
     const values = new Map(Object.entries(initial));
@@ -224,7 +224,7 @@ test('a cue requested while audio is suspended resumes without replaying a stale
 });
 
 test('physical audio loading does not block resume and retries failed files', async () => {
-    const gameAudioModule = await import('../../resources/js/game/GameAudio.js');
+    const gameAudioModule = await import('../../resources/js/game/audio/GameAudio.js');
     assert.equal(typeof gameAudioModule.createWebAudioEngine, 'function');
 
     const started = [];
@@ -393,7 +393,7 @@ test('fire proximity starts one looping fire track and stops it when the player 
         ok: true,
         async arrayBuffer() { return { fileName: url.split('/').pop() }; },
     });
-    const gameAudioModule = await import('../../resources/js/game/GameAudio.js');
+    const gameAudioModule = await import('../../resources/js/game/audio/GameAudio.js');
     const engine = gameAudioModule.createWebAudioEngine({
         AudioContextClass: FakeAudioContext,
         fetchFile,

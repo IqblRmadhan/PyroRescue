@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { shouldPlayTargetCue } from '../../resources/js/game/GameFeedback.js';
+import { shouldPlayTargetCue } from '../../resources/js/game/core/GameFeedback.js';
 
 test('dedicated completion sounds replace overlapping generic target cues', () => {
     assert.equal(shouldPlayTargetCue({ targetKey: 'finish' }), false);

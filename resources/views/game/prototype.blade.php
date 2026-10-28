@@ -57,23 +57,23 @@
         ]
         : [
             [
-                'image' => 'assets/story/level1/scene-1.png',
+                'image' => 'assets/story/level1/scene-1.webp',
                 'alt' => 'Mobil pemadam PyroRescue tiba di pos kecil dekat hutan yang terbakar',
                 'text' => 'Mobil Tim PyroRescue berhenti di sebuah pos kecil dekat sungai.',
             ],
             [
-                'image' => 'assets/story/level1/scene-2.png',
+                'image' => 'assets/story/level1/scene-2.webp',
                 'alt' => 'Asap tebal, api hutan, dan burung-burung yang terbang menjauh',
                 'text' => 'Langit mulai tertutup asap, suara radio terdengar putus-putus, dan beberapa burung beterbangan keluar dari arah hutan.',
             ],
             [
-                'image' => 'assets/story/level1/scene-3.png',
+                'image' => 'assets/story/level1/scene-3.webp',
                 'alt' => 'Komandan PyroRescue menyampaikan laporan melalui radio',
                 'speaker' => 'KOMANDAN',
                 'text' => 'Asap semakin tebal. Tim pemantau menemukan jalur masuk menuju titik api pertama, tapi akses ke sana mulai tertutup.',
             ],
             [
-                'image' => 'assets/story/level1/scene-4.png',
+                'image' => 'assets/story/level1/scene-4.webp',
                 'alt' => 'Anggota PyroRescue berdiri di depan jalur hutan sambil memegang PyroPad',
                 'speaker' => 'TIM PEMADAM',
                 'text' => 'PyroPad sudah siap, Komandan. Kami akan masuk melalui jalur hutan dan memadamkan titik api pertama.',
@@ -90,7 +90,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @include('partials.favicon')
 </head>
-<body class="game-prototype game-workspace game-scale-80 is-page-loading{{ $isLevel3 ? ' game-level3' : '' }}" data-audio-base-url="{{ asset('assets/audio') }}" style="--icon-sheet: url('{{ asset('assets/ui/icons.png') }}')">
+<body class="game-prototype game-workspace game-scale-80 is-page-loading{{ $isLevel3 ? ' game-level3' : '' }}" data-audio-base-url="{{ asset('assets/audio') }}" style="--icon-sheet: url('{{ asset('assets/ui/icons.webp') }}')">
     @include('partials.page-loader')
     <section id="level-story" class="level-story" role="dialog" aria-modal="true" aria-labelledby="story-title" inert
              data-game-page="prototype-page" data-level-number="{{ $levelNumber }}">
@@ -181,6 +181,7 @@
                 <div id="game-container" role="img"
                      aria-label="Peta hutan Kalimantan. Cubit touchpad untuk zoom, geser dua jari atau klik dan seret untuk menggeser peta. Kamera mengikuti pemadam saat kode dijalankan.@if($isLevel3) Untuk pengujian, tahan Control lalu klik petak jalan untuk teleport.@endif"
                      data-level="{{ $levelNumber }}" data-asset-base-url="{{ asset('assets') }}"
+                     data-has-account="{{ ($saveProgress ?? false) ? 'true' : 'false' }}"
                      data-progress-url="{{ ($saveProgress ?? false) ? route('progress.challenge') : '' }}"
                      data-checkpoint-url="{{ $isLevel3 && ($saveProgress ?? false) ? route('progress.level3-checkpoint') : '' }}"
                      data-level3-checkpoint="{{ json_encode($level3Checkpoint ?? null) }}"
@@ -192,18 +193,18 @@
                 <div class="game-map-controls" aria-label="Pengaturan dan bantuan game">
                     <button id="mission-focus" class="hint-button hint-button--objective" type="button"
                             aria-label="Lihat tujuan misi di peta" title="Lihat tujuan" disabled>
-                        <img class="mission-focus-icon control-pixel-icon" src="{{ asset('assets/ui/control-objective-pixel.png') }}" alt="" width="36" height="36" aria-hidden="true">
+                        <img class="mission-focus-icon control-pixel-icon" src="{{ asset('assets/ui/control-objective-pixel.webp') }}" alt="" width="36" height="36" aria-hidden="true">
                         <span class="hint-button__label">Lihat Tujuan</span>
                     </button>
                     <button id="mission-check" class="hint-button hint-button--mission-check" type="button"
                             aria-label="Buka penjelasan misi saat ini" aria-disabled="true"
                             title="Datangi titik misi terlebih dahulu" disabled>
-                        <img class="hint-button__icon control-pixel-icon" src="{{ asset('assets/ui/control-mission-pixel.png') }}" alt="" width="36" height="36" aria-hidden="true">
+                        <img class="hint-button__icon control-pixel-icon" src="{{ asset('assets/ui/control-mission-pixel.webp') }}" alt="" width="36" height="36" aria-hidden="true">
                         <span class="hint-button__label">Cek Misi</span>
                     </button>
                     <div id="game-hint" class="game-hint">
                         <button id="hint" class="hint-button hint-button--help" type="button" aria-label="Buka hint" aria-expanded="false" aria-controls="hint-text">
-                            <img class="hint-button__icon control-pixel-icon" src="{{ asset('assets/ui/control-hint-pixel.png') }}" alt="" width="36" height="36" aria-hidden="true">
+                            <img class="hint-button__icon control-pixel-icon" src="{{ asset('assets/ui/control-hint-pixel.webp') }}" alt="" width="36" height="36" aria-hidden="true">
                             <span class="hint-button__label">Hint</span>
                         </button>
                         <p id="hint-text" aria-live="polite" hidden>Susun instruksi dari atas ke bawah.</p>
@@ -211,7 +212,7 @@
                     <div class="game-settings">
                         <button id="game-settings-toggle" class="hint-button hint-button--settings" type="button"
                                 aria-label="Buka pengaturan game" aria-expanded="false" aria-controls="game-settings-menu">
-                            <img class="hint-button__icon control-pixel-icon" src="{{ asset('assets/ui/control-settings-pixel.png') }}" alt="" width="36" height="36" aria-hidden="true">
+                            <img class="hint-button__icon control-pixel-icon" src="{{ asset('assets/ui/control-settings-pixel.webp') }}" alt="" width="36" height="36" aria-hidden="true">
                             <span class="hint-button__label">Setelan</span>
                         </button>
                         <div id="game-settings-menu" class="game-settings-menu" role="menu" aria-label="Pengaturan game" hidden>
@@ -258,7 +259,7 @@
                 <div class="panel-content">
                     <label class="sr-only" for="code-editor">Kode Python untuk PyroPad</label>
                     <div class="code-editor-wrapper">
-                        <img class="code-editor-frame" src="{{ asset('assets/ui/pyropad.png') }}" alt="" aria-hidden="true">
+                        <img class="code-editor-frame" src="{{ asset('assets/ui/pyropad.webp') }}" alt="" aria-hidden="true">
                         <div class="code-editor-screen">
                             <div class="code-line-numbers" aria-hidden="true">
                                 <div id="code-line-numbers-content">1.</div>
@@ -337,11 +338,11 @@
         <div class="mission-guide__stage">
             @if($isLevel3)
             <div class="mission-guide__portrait mission-guide__portrait--commander" data-guide-portrait="commander" aria-hidden="true">
-                <img src="{{ asset('assets/characters/komandan.png') }}" alt="" width="1024" height="1536">
+                <img src="{{ asset('assets/characters/komandan.webp') }}" alt="" width="1024" height="1536">
             </div>
             @endif
             <div class="mission-guide__portrait{{ $isLevel3 ? ' mission-guide__portrait--player' : '' }}" @if($isLevel3) data-guide-portrait="player" @endif aria-hidden="true">
-                <img src="{{ asset('assets/characters/mission-guide.png') }}" alt="" width="887" height="1774">
+                <img src="{{ asset('assets/characters/mission-guide.webp') }}" alt="" width="887" height="1774">
             </div>
             <div class="mission-guide__bubble">
                 <div class="mission-guide__heading">
@@ -461,7 +462,12 @@
             <button id="progress-sync-retry" class="progress-sync-retry" type="button" hidden>Coba simpan lagi</button>
             <div class="level-result__actions">
                 <button id="result-replay" type="button">Main Lagi</button>
-                @if($levelNumber < 3)<a id="next-level-link" href="{{ route('game.level'.($levelNumber + 1)) }}" data-level-entry="{{ $levelNumber + 1 }}" data-requires-save>Lanjut Level {{ $levelNumber + 1 }}</a>@endif
+                @if($levelNumber === 1 && !($saveProgress ?? false))
+                    <a id="next-level-link" href="{{ route('login') }}">Masuk untuk Level 2</a>
+                    <a href="{{ route('register') }}">Buat Akun</a>
+                @elseif($levelNumber < 3)
+                    <a id="next-level-link" href="{{ route('game.level'.($levelNumber + 1)) }}" data-level-entry="{{ $levelNumber + 1 }}" data-requires-save>Lanjut Level {{ $levelNumber + 1 }}</a>
+                @endif
                 <a href="{{ route('main-menu') }}">Menu Utama</a>
             </div>
         </div>

@@ -4,7 +4,7 @@ import {
     enableDebugTeleport,
     isDebugInteractionTarget,
     isDebugTeleportGesture,
-} from '../../resources/js/game/DebugTeleport.js';
+} from '../../resources/js/game/world/DebugTeleport.js';
 
 test('debug teleport accepts Ctrl or Command with the primary mouse button', () => {
     assert.equal(isDebugTeleportGesture({ ctrlKey: true, metaKey: false, button: 0 }), true);

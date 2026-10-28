@@ -84,7 +84,7 @@ semprot()
 semprot()
 ```
 
-Api membutuhkan **2 semprotan**. Gunakan sprite `LEVEL2-C1.png`.
+Api membutuhkan **2 semprotan**. Gunakan sprite `LEVEL2-C1.webp`.
 Sebelum semprotan pertama C1, pemain wajib mengisi tangki tepat enam unit;
 jumlah yang lebih sedikit ditolak dengan arahan kembali ke pompa. Materi C1 membahas
 bahwa satu `semprot()` memanggil satu aksi dan air berkurang otomatis.
@@ -99,7 +99,7 @@ for i in range(4):
 Api membutuhkan **4 semprotan**, dengan `for/range`. Materi yang muncul di C2
 membedah `for`, penghitung `i`, `range(4)`, tanda `:`, dan indentasi blok.
 Pemain dapat menekan Tab untuk membuat indentasi pada baris setelah tanda `:`.
-Gunakan sprite `LEVEL2-C2.png`.
+Gunakan sprite `LEVEL2-C2.webp`.
 
 ### Challenge 3 — Variabel + Perulangan (kanan bawah)
 
@@ -117,10 +117,10 @@ tiga unit air. Pompa bawah ini digunakan kembali pada evaluasi.
 
 ### Evaluasi
 
-Api latihan ketiga membutuhkan **3 semprotan** dan memakai sprite `LEVEL2-C3.png`.
+Api latihan ketiga membutuhkan **3 semprotan** dan memakai sprite `LEVEL2-C3.webp`.
 Setelah tiga api latihan padam, pemain mengikuti jalan bawah ke area evaluasi.
 Di sana tersedia pompa kedua dan satu api terakhir dengan sprite
-`LEVEL2-EVAL.png`. Pompa kedua berada di rumput sebelah kiri jalan bawah dan
+`LEVEL2-EVAL.webp`. Pompa kedua berada di rumput sebelah kiri jalan bawah dan
 tetap memakai kapasitas tangki enam unit. Pemain mengambil minimal 5 unit air,
 memakai variabel `jumlah_semprot` bersama `for/range()` untuk memadamkannya,
 lalu menuju petak FINISH. Panel materi, kamus, dan tombol Hint disembunyikan
@@ -131,7 +131,7 @@ harus berasal dari variabel tanpa menampilkan susunan jawaban lengkap.
 
 Nomor file sprite mengikuti urutan challenge: C1 di tengah = 2 semprotan,
 C2 di kanan atas = 4 semprotan, C3 di kanan bawah = 3 semprotan, dan
-`LEVEL2-EVAL.png` untuk evaluasi = 5 semprotan.
+`LEVEL2-EVAL.webp` untuk evaluasi = 5 semprotan.
 
 Gerakan memakai `atas(n)`, `bawah(n)`, `kanan(n)`, dan `kiri(n)` seperti Level 1.
 Semprotan hanya bekerja pada penanda api aktif. Semprotan yang kurang tetap
@@ -214,7 +214,7 @@ tujuan submisi aktif.
   tetapi belum dapat diproses. Marker biru pompa tetap tersedia ketika pengisian
   air dibutuhkan.
 
-Story dan dialog Level 3 memakai komandan.png di kanan dan mission-guide.png
+Story dan dialog Level 3 memakai komandan.webp di kanan dan mission-guide.webp
 sebagai karakter pemain di kiri. Dialog menyebut variabel yang harus diperiksa
 dan menjelaskan arti hasil True/False. Kisi-kisi tetap muncul di editor pada
 lokasi latihan, tetapi tidak diulang di dialog. Shortcut editor Level 3 hanya

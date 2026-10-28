@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as MapMarkers from '../../resources/js/game/MapMarkers.js';
+import * as MapMarkers from '../../resources/js/game/world/MapMarkers.js';
 
 const { getChallengeMarkerStyle, getMarkerTexture } = MapMarkers;
 

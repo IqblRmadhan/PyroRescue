@@ -55,7 +55,7 @@ class Level3CheckpointTest extends TestCase
         $this->postJson('/progress/level3-checkpoint', ['checkpoint' => $this->checkpoint()])->assertRedirect(route('login'));
         $this->post('/login/guest');
         $this->postJson('/progress/level3-checkpoint', ['checkpoint' => $this->checkpoint()])->assertOk()->assertJsonPath('saved', false);
-        $this->get('/game/3')->assertOk()->assertViewHas('level3Checkpoint', null);
+        $this->get('/game/3')->assertRedirect(route('login'));
         $this->actingAs(User::factory()->create());
         $this->postJson('/progress/level3-checkpoint', ['checkpoint' => $this->checkpoint()])->assertForbidden();
         $this->assertDatabaseCount('user_level_progress', 0);

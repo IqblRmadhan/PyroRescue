@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import * as gameAudioModule from '../../resources/js/game/GameAudio.js';
+import * as gameAudioModule from '../../resources/js/game/audio/GameAudio.js';
 
 const audioDirectory = resolve('public/assets/audio');
 const expectedAudioFiles = [

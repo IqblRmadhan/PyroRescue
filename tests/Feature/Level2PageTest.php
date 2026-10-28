@@ -2,14 +2,38 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class Level2PageTest extends TestCase
 {
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed();
+    }
+
+    private function unlockLevelTwo(): void
+    {
+        $this->actingAs(User::factory()->create());
+        foreach ([1, 2, 3, 4] as $challenge) {
+            $this->postJson('/progress/challenge', [
+                'level' => 1,
+                'challenge' => $challenge,
+                ...($challenge === 4 ? ['score' => 100] : []),
+            ])->assertOk();
+        }
+    }
+
     public function test_level_two_requires_a_player_and_is_playable_from_the_menu(): void
     {
         $this->get('/game/2')->assertRedirect(route('login'));
         $this->post(route('login.guest'));
+        $this->get('/game/2')->assertRedirect(route('login'));
+        $this->unlockLevelTwo();
         $this->get('/main-menu')->assertOk()->assertSee(url('/game/2'), false);
         $this->get('/game/2')->assertOk()
             ->assertSee('class="game-prototype game-workspace game-scale-80 is-page-loading"', false)
@@ -35,7 +59,7 @@ class Level2PageTest extends TestCase
             ->assertSee('id="game-tutorial"', false)
             ->assertSee('id="mission-check"', false)
             ->assertSee('Cek Misi')
-            ->assertSee(asset('assets/ui/control-mission-pixel.png'), false)
+            ->assertSee(asset('assets/ui/control-mission-pixel.webp'), false)
             ->assertSee('semprot()')
             ->assertSee('isi_air = 6')
             ->assertSee('for')
@@ -49,7 +73,7 @@ class Level2PageTest extends TestCase
 
     public function test_level_two_debug_controls_follow_app_debug_setting(): void
     {
-        $this->post(route('login.guest'));
+        $this->unlockLevelTwo();
 
         config()->set('app.debug', false);
         $this->get('/game/2')->assertOk()

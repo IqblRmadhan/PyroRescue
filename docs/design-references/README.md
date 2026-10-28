@@ -15,13 +15,13 @@ Gambar berikut disediakan pengguna dan disalin tanpa mengubah PNG aslinya.
 
 ## Penggunaan pada Level 1
 
-- `resources/js/game/Level1Assets.js` mendefinisikan area tiap sprite dengan `[x, y, lebar, tinggi]` dalam piksel.
+- `resources/js/game/levels/level1/Level1Assets.js` mendefinisikan area tiap sprite dengan `[x, y, lebar, tinggi]` dalam piksel.
 - `Level1Scene.js` memuat sheet lalu menambahkan frame melalui `texture.add()` karena jarak antar-sprite tidak seragam.
 - Karakter, api, air, sungai, tanah, pohon, pondok, properti, rangkong, dan ikon HUD memakai frame tersebut.
 - Tombol Run Code dan Reset serta ikon halaman memakai area gambar melalui CSS di `resources/css/app.css`.
 - Seluruh sheet berukuran 1672 × 941 piksel. Jika gambar sumber diganti, periksa kembali koordinat frame dan posisi CSS.
 - Mode `pixelArt` Phaser dan CSS `image-rendering: pixelated` menjaga tampilan piksel saat diskalakan.
-- `Level1Map.js` menyimpan titik jalur dan posisi awal/api. Grid tersebut hanya dipakai untuk logika dan tidak digambar di layar.
+- `game/levels/level1/Level1Map.js` menyimpan titik jalur dan posisi awal/api. Grid tersebut hanya dipakai untuk logika dan tidak digambar di layar.
 - Map terbaru memakai canvas 800 × 600, grid logika 20 × 15, dan petak 40 × 40. Tekstur diulang di dalam mask tanah/air agar bingkai kotak dari sheet tidak ikut ditampilkan.
 
 ## Referensi tampilan

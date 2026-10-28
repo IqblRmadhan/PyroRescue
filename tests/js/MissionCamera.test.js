@@ -1,9 +1,9 @@
 ﻿import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as MissionCamera from '../../resources/js/game/MissionCamera.js';
-import { level1Map } from '../../resources/js/game/Level1Map.js';
-import { level2Map } from '../../resources/js/game/Level2Map.js';
-import { level3Map } from '../../resources/js/game/Level3Map.js';
+import * as MissionCamera from '../../resources/js/game/world/MissionCamera.js';
+import { level1Map } from '../../resources/js/game/levels/level1/Level1Map.js';
+import { level2Map } from '../../resources/js/game/levels/level2/Level2Map.js';
+import { level3Map } from '../../resources/js/game/levels/level3/Level3Map.js';
 
 const { focusMissionTarget, getMissionCameraTarget, getOpeningMissionCameraTarget } = MissionCamera;
 test('camera selects the next objective across all levels', () => {

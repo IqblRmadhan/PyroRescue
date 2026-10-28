@@ -31,11 +31,22 @@ pyrorescue/
 │   │   └── app.css
 │   ├── js/
 │   │   ├── app.js
+│   │   ├── auth/
+│   │   │   └── AuthPassword.js
+│   │   ├── ui/
+│   │   │   └── PageLoader.js
 │   │   └── game/
 │   │       ├── main.js
-│   │       ├── CodeValidator.js
-│   │       ├── MissionManager.js
+│   │       ├── audio/
+│   │       ├── core/
+│   │       ├── ui/
+│   │       ├── world/
+│   │       ├── levels/
+│   │       │   ├── level1/
+│   │       │   ├── level2/
+│   │       │   └── level3/
 │   │       └── scenes/
+│   │           ├── GameSceneBase.js
 │   │           ├── Level1Scene.js
 │   │           ├── Level2Scene.js
 │   │           └── Level3Scene.js
@@ -61,7 +72,14 @@ pyrorescue/
 
 ### `resources/js/game`
 
-Semua kode gameplay disimpan di sini.
+Entry point game berada di `main.js`. Modul gameplay dibagi berdasarkan tanggung jawab:
+
+- `audio`: musik dan efek suara;
+- `core`: validator, progres, skor, dan pengelola misi;
+- `ui`: editor, dialog, tutorial, serta komponen antarmuka game;
+- `world`: grid, kamera, penanda, dan utilitas peta;
+- `levels/level1` sampai `levels/level3`: data, aset, peta, dan logika khusus tiap level;
+- `scenes`: scene Phaser dan kelas dasar scene.
 
 ### `resources/js/game/scenes`
 
@@ -72,10 +90,10 @@ Gunakan satu scene per level agar mudah dipahami.
 Contoh:
 
 ```text
-public/assets/characters/firefighter.png
-public/assets/effects/fire.png
-public/assets/effects/water.png
-public/assets/tiles/grass.png
+public/assets/characters/firefighter.webp
+public/assets/effects/fire.webp
+public/assets/effects/water.webp
+public/assets/tiles/grass.webp
 ```
 
 ## Jangan dibuat dulu

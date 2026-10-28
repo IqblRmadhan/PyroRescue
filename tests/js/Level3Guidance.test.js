@@ -1,7 +1,7 @@
 ﻿import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getLevel3Guidance } from '../../resources/js/game/Level3Guidance.js';
-import { getPumpAnimationCycleCount } from '../../resources/js/game/Level2Challenges.js';
+import { getLevel3Guidance } from '../../resources/js/game/levels/level3/Level3Guidance.js';
+import { getPumpAnimationCycleCount } from '../../resources/js/game/levels/level2/Level2Challenges.js';
 test('travel guidance names the upcoming variables without revealing the code answer', () => {
  const travel = getLevel3Guidance(2, {step:1, atObjective:false});
  assert.match(travel.message,/pergi/i); assert.equal(travel.code,'');

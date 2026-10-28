@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CODE_ERROR_PENALTY, COLLISION_PENALTY, deductScore, getMistakePenalty, starsForScore, starsForFinish, badgeForScore, canFinishLevel, getLevelCompletionMessage } from '../../resources/js/game/GameScore.js';
+import { CODE_ERROR_PENALTY, COLLISION_PENALTY, deductScore, getMistakePenalty, starsForScore, starsForFinish, badgeForScore, canFinishLevel, getLevelCompletionMessage } from '../../resources/js/game/core/GameScore.js';
 
 test('wrong code and blocked movement reduce score without dropping below zero', () => {
     assert.equal(deductScore(100, CODE_ERROR_PENALTY), 95);
@@ -63,4 +63,9 @@ test('completed level feedback opens the next level even with zero stars', () =>
     assert.match(getLevelCompletionMessage(1, 0), /Level 2 terbuka/);
     assert.match(getLevelCompletionMessage(1, 0), /Tuntas/);
     assert.match(getLevelCompletionMessage(2, 100), /Level 3 terbuka/);
+});
+
+test('guest completion asks for an account before Level 2', () => {
+    assert.match(getLevelCompletionMessage(1, 100, false), /Masuk atau buat akun/);
+    assert.doesNotMatch(getLevelCompletionMessage(1, 100, false), /Level 2 terbuka/);
 });

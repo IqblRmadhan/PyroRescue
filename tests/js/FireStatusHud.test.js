@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getFirePipStates } from '../../resources/js/game/FireStatusHud.js';
+import { getFirePipStates } from '../../resources/js/game/ui/FireStatusHud.js';
 
 test('fire pips turn off from left to right after each successful spray', () => {
     assert.deepEqual(getFirePipStates(0, 3), [true, true, true]);

@@ -1,31 +1,31 @@
 import Phaser from 'phaser';
-import ProgressSync from './ProgressSync.js';
-import CodeAutocomplete, { createLevel1Suggestions, createLevel2Suggestions, createLevel3Suggestions } from './CodeAutocomplete.js';
-import CodeValidator from './CodeValidator.js';
-import { isDebugInteractionTarget } from './DebugTeleport.js';
+import ProgressSync from './core/ProgressSync.js';
+import CodeAutocomplete, { createLevel1Suggestions, createLevel2Suggestions, createLevel3Suggestions } from './ui/CodeAutocomplete.js';
+import CodeValidator from './core/CodeValidator.js';
+import { isDebugInteractionTarget } from './world/DebugTeleport.js';
 import Level1Scene from './scenes/Level1Scene.js';
-import LearningPanel from './LearningPanel.js';
-import level1Challenges from './Level1Challenges.js';
-import { getChallengeStarterCode } from './ChallengeStarterCode.js';
-import { renderGuideMessage } from './GuideMessage.js';
+import LearningPanel from './ui/LearningPanel.js';
+import level1Challenges from './levels/level1/Level1Challenges.js';
+import { getChallengeStarterCode } from './core/ChallengeStarterCode.js';
+import { renderGuideMessage } from './ui/GuideMessage.js';
 import level2Challenges, {
     getLevel2WaterCapacity,
     isLevel2WaterTargetComplete,
-} from './Level2Challenges.js';
+} from './levels/level2/Level2Challenges.js';
 import Level2Scene from './scenes/Level2Scene.js';
 import Level3Scene from './scenes/Level3Scene.js';
-import { shouldRevealLevel3ObservedFire } from './Level3ObservationSmoke.js';
-import level3Challenges, { getLevel3Hints, getLevel3WaterTarget } from './Level3Challenges.js';
+import { shouldRevealLevel3ObservedFire } from './levels/level3/Level3ObservationSmoke.js';
+import level3Challenges, { getLevel3Hints, getLevel3WaterTarget } from './levels/level3/Level3Challenges.js';
 import {
     focusMissionTarget,
     getMissionCameraTarget,
     getOpeningMissionCameraTarget,
     shouldFocusLevel2ObjectiveAfterWaterChange,
-} from './MissionCamera.js';
-import { stabilizeMapCamera } from './MapCameraControls.js';
-import { renderFireStatus } from './FireStatusHud.js';
-import { gameAudio, initGameAudioControls } from './GameAudio.js';
-import { shouldPlayTargetCue, playCollisionFeedback } from './GameFeedback.js';
+} from './world/MissionCamera.js';
+import { stabilizeMapCamera } from './world/MapCameraControls.js';
+import { renderFireStatus } from './ui/FireStatusHud.js';
+import { gameAudio, initGameAudioControls } from './audio/GameAudio.js';
+import { shouldPlayTargetCue, playCollisionFeedback } from './core/GameFeedback.js';
 import {
     getChallengeBridge,
     getGuideInstruction,
@@ -33,15 +33,15 @@ import {
     canOpenMissionCheck,
     explainExecutedCommands,
     GuideDialogue,
-} from './MissionGuide.js';
+} from './core/MissionGuide.js';
 import {
     Level1Tutorial,
     level1SequenceStarterCode,
     level1TutorialSteps,
     level2TutorialSteps,
     level3TutorialSteps,
-} from './Level1Tutorial.js';
-import { deductScore, getMistakePenalty, starsForFinish, badgeForScore, canFinishLevel, getLevelCompletionMessage } from './GameScore.js';
+} from './levels/level1/Level1Tutorial.js';
+import { deductScore, getMistakePenalty, starsForFinish, badgeForScore, canFinishLevel, getLevelCompletionMessage } from './core/GameScore.js';
 
 // 1. Ambil elemen halaman dan siapkan data challenge yang sedang dimainkan.
 const validator = new CodeValidator();
@@ -102,6 +102,7 @@ const tutorialSteps = levelNumber === 1 ? level1TutorialSteps
 const gameTutorial = new Level1Tutorial(document.getElementById('game-tutorial'));
 const defaultHint = 'Susun instruksi dari atas ke bawah.';
 const gameContainer = document.getElementById('game-container');
+const hasAccount = gameContainer.dataset.hasAccount === 'true';
 const earnedAchievementKeys = new Set(JSON.parse(gameContainer.dataset.earnedAchievements || '[]'));
 const achievementQueue = [];
 let achievementToastOpen = false;
@@ -645,7 +646,7 @@ function showLevelResult(missionComplete = true) {
     resultEyebrow.textContent = missionComplete ? 'MISI SELESAI' : 'FINISH TERCAPAI';
     resultTitle.textContent = missionComplete ? `Level ${levelNumber} berhasil!` : 'Misi belum tuntas';
     resultSubtitle.textContent = missionComplete
-        ? getLevelCompletionMessage(levelNumber, score)
+        ? getLevelCompletionMessage(levelNumber, score, hasAccount)
         : 'Masih ada tugas yang perlu diselesaikan sebelum level selesai.';
     resultRating.textContent = badge.title;
     document.getElementById('result-tier').textContent = badge.tier;

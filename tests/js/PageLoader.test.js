@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { waitForStoryImages } from '../../resources/js/PageLoader.js';
+import { waitForStoryImages } from '../../resources/js/ui/PageLoader.js';
 
 test('story loading waits until every image can be decoded', async () => {
     let finishFirst;

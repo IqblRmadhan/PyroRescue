@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as level3 from '../../resources/js/game/Level3Validator.js';
+import * as level3 from '../../resources/js/game/levels/level3/Level3Validator.js';
 const parse = (code) => level3.validateLevel3(code, 4, 4);
 const commands = (code) => { const result = parse(code); assert.equal(result.syntaxValid, true, result.message); return result.actions.commands; };
 const evaluation = `if api_padam:

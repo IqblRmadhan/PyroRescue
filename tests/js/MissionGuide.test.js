@@ -6,7 +6,7 @@ import {
     canOpenMissionCheck,
     explainExecutedCommands,
     GuideDialogue,
-} from '../../resources/js/game/MissionGuide.js';
+} from '../../resources/js/game/core/MissionGuide.js';
 
 test('mission check becomes active only at interaction points on every level', () => {
     assert.equal(canOpenMissionCheck(3, { atObjective: false }), false);

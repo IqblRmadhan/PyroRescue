@@ -2,14 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, statSync } from 'node:fs';
 import path from 'node:path';
-import * as Level1Assets from '../../resources/js/game/Level1Assets.js';
+import * as Level1Assets from '../../resources/js/game/levels/level1/Level1Assets.js';
 import {
     firefighterAnimations,
     level1Assets,
     level1MapImage,
     level1MapShadowImage,
     npcAnimations,
-} from '../../resources/js/game/Level1Assets.js';
+} from '../../resources/js/game/levels/level1/Level1Assets.js';
 
 test('Level 1 uses the final map filename without a version suffix', () => {
     assert.equal(level1MapImage, 'maps/level1-map.webp');
@@ -91,7 +91,7 @@ test('action marker uses all six pulse frames from the new sheet', () => {
 });
 
 test('water pump marker uses the blue sheet with the same pulse frames', () => {
-    assert.equal(level1Assets.waterPumpAction?.file, 'effects/water-pump-action.png');
+    assert.equal(level1Assets.waterPumpAction?.file, 'effects/water-pump-action.webp');
     assert.deepEqual(
         level1Assets.waterPumpAction?.frames,
         level1Assets.actionMarker.frames,

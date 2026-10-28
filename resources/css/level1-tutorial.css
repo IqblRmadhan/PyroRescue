@@ -99,7 +99,7 @@
     flex: 0 0 50px;
     width: 50px;
     height: 73px;
-    background: url('/assets/characters/firefighter-idle.png') 0 -52px / 300px 400px no-repeat;
+    background: url('/assets/characters/firefighter-idle.webp') 0 -52px / 300px 400px no-repeat;
     image-rendering: pixelated;
 }
 .level1-tutorial__heading [data-tutorial-eyebrow] {

@@ -16,13 +16,29 @@ class Level3PageTest extends TestCase
         $this->seed();
     }
 
-    public function test_guest_can_open_level_three_with_rescue_briefing_and_no_saved_progress(): void
+    private function unlockLevelThree(): void
+    {
+        $this->actingAs(User::factory()->create());
+        foreach ([1, 2] as $level) {
+            for ($challenge = 1; $challenge <= 4; $challenge++) {
+                $this->postJson('/progress/challenge', [
+                    'level' => $level,
+                    'challenge' => $challenge,
+                    ...($challenge === 4 ? ['score' => 100] : []),
+                ])->assertOk();
+            }
+        }
+    }
+
+    public function test_level_three_requires_an_unlocked_account_and_shows_the_rescue_briefing(): void
     {
         $this->get('/game/3')->assertRedirect(route('login'));
         $this->post(route('login.guest'));
+        $this->get('/game/3')->assertRedirect(route('login'));
+        $this->unlockLevelThree();
         $this->get('/main-menu')->assertOk()->assertSee(route('game.level3'), false);
         $response = $this->get('/game/3')->assertOk()->assertSee('Suaka Bekantan')
-            ->assertSee('data-level="3"', false)->assertSee('data-progress-url=""', false)
+            ->assertSee('data-level="3"', false)->assertSee(route('progress.challenge'), false)
             ->assertSee('assets/story/level3/1.webp')->assertSee('assets/story/level3/2.webp')
             ->assertSee('assets/story/level3/3.webp')->assertSee('assets/story/level3/4.webp')
             ->assertSee('Petugas, angin mendorong api semakin dekat ke Suaka Bekantan! Beberapa jalur terputus dan satwa masih terjebak di dalam hutan.')
@@ -31,7 +47,7 @@ class Level3PageTest extends TestCase
             ->assertSee('Gunakan PyroPad untuk membaca kondisi lapangan, pilih jalur aman, padamkan semua api, lalu antar setiap bekantan ke Pos Evakuasi. Mulai operasi!')
             ->assertDontSee('assets/maps/level3-map.webp')->assertDontSee('assets/story/level2/')
             ->assertDontSee('Beberapa bekantan masih terjebak. Sebagian jalur tertutup asap.')
-            ->assertSee('assets/characters/komandan.png')->assertSee('assets/characters/mission-guide.png')
+            ->assertSee('assets/characters/komandan.webp')->assertSee('assets/characters/mission-guide.webp')
             ->assertSee('id="tutorial-open"', false)->assertSee('id="game-tutorial"', false)
             ->assertDontSee('story-portrait--commander')->assertDontSee('story-portrait--player')
             ->assertSee('data-guide-portrait="commander"', false)->assertSee('data-guide-portrait="player"', false)
@@ -42,8 +58,6 @@ class Level3PageTest extends TestCase
             ->assertSee('Bekantan diselamatkan: 3/3')->assertSee('Evaluasi akhir: LULUS')
             ->assertDontSee('Lanjut Level 4');
         $this->assertDoesNotMatchRegularExpression('/data-story-slide[^>]*data-speaker=/', $response->getContent());
-        $this->postJson('/progress/challenge', ['level' => 3, 'challenge' => 4])->assertOk()->assertJsonPath('saved', false);
-        $this->assertDatabaseCount('user_level_progress', 0);
     }
 
     public function test_level_three_unlock_resume_order_and_completion_are_saved(): void
@@ -77,7 +91,7 @@ class Level3PageTest extends TestCase
 
     public function test_level_three_has_no_positioning_panel_or_walkable_overlay_ui(): void
     {
-        $this->post(route('login.guest'));
+        $this->unlockLevelThree();
 
         $this->get('/game/3')->assertOk()
             ->assertDontSee('data-debug-positioning', false)
@@ -91,7 +105,7 @@ class Level3PageTest extends TestCase
 
     public function test_level_three_debug_skip_controls_only_exist_when_app_debug_is_enabled(): void
     {
-        $this->post(route('login.guest'));
+        $this->unlockLevelThree();
 
         config()->set('app.debug', false);
         $this->get('/game/3')->assertOk()

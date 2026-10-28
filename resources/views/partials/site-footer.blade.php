@@ -2,7 +2,7 @@
     <div class="site-footer__content">
         <div class="site-footer__brand">
             <a href="{{ route('home') }}" aria-label="PyroRescue, ke beranda">
-                <img src="{{ asset('assets/ui/logo-pyrorescue.png') }}" alt="PyroRescue" width="180" height="52">
+                <img src="{{ asset('assets/ui/logo-pyrorescue.webp') }}" alt="PyroRescue" width="180" height="52">
             </a>
             <p>Belajar Python sambil menjaga hutan Kalimantan.</p>
         </div>

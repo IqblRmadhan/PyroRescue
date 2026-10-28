@@ -1,6 +1,6 @@
 ﻿import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getChallengeStarterCode as starter } from '../../resources/js/game/ChallengeStarterCode.js';
+import { getChallengeStarterCode as starter } from '../../resources/js/game/core/ChallengeStarterCode.js';
 
 test('evaluations never provide scaffolds even at coding markers', () => {
     for (const level of [1,2,3]) for (const step of [0,1,2,3,4,5]) {

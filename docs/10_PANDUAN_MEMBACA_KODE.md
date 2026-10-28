@@ -18,20 +18,20 @@ perintah yang diizinkan menjadi aksi game.
 
 ## Letak kode yang ingin dibaca atau diubah
 
-| Kebutuhan | File di `resources/js/game/` |
+| Kebutuhan | Lokasi file |
 | --- | --- |
-| Judul, target, hint, dan isi materi setiap level | `Level1Challenges.js`, `Level2Challenges.js`, `Level3Challenges.js` |
+| Judul, target, hint, dan isi materi setiap level | `levels/level*/Level*Challenges.js` |
 | Tombol Run, Ulangi, hint, dan pergantian challenge | `main.js` |
-| Saran penulisan kode dan kamus perintah | `CodeAutocomplete.js` |
-| Pemeriksaan kode Python yang didukung | `CodeValidator.js`, `Level3Validator.js` |
-| Tampilan materi untuk semua level | `LearningPanel.js` |
-| Arahan posisi dan penjelasan kode yang dijalankan | `MissionGuide.js` |
-| Gerakan, animasi, dan kondisi dunia game | `scenes/Level1Scene.js`, `Level2Scene.js`, `Level3Scene.js` |
-| Posisi jalan, pompa, dan pos | `Level*Map.js` |
-| Gambar serta frame animasi | `Level*Assets.js` |
-| Penanda pompa, challenge, dan ubin FINISH | `MapMarkers.js` |
-| Efek kerusakan dan aturan suara target | `GameFeedback.js` |
-| Musik, efek suara, serta tombol Musik/SFX | `GameAudio.js` |
+| Saran penulisan kode dan kamus perintah | `ui/CodeAutocomplete.js` |
+| Pemeriksaan kode Python yang didukung | `core/CodeValidator.js`, `levels/level3/Level3Validator.js` |
+| Tampilan materi untuk semua level | `ui/LearningPanel.js` |
+| Arahan posisi dan penjelasan kode yang dijalankan | `core/MissionGuide.js` |
+| Gerakan, animasi, dan kondisi dunia game | `scenes/Level1Scene.js`, `scenes/Level2Scene.js`, `scenes/Level3Scene.js` |
+| Posisi jalan, pompa, dan pos | `levels/level*/Level*Map.js` |
+| Gambar serta frame animasi | `levels/level*/Level*Assets.js` |
+| Penanda pompa, challenge, dan ubin FINISH | `world/MapMarkers.js` |
+| Efek kerusakan dan aturan suara target | `core/GameFeedback.js` |
+| Musik, efek suara, serta tombol Musik/SFX | `audio/GameAudio.js` |
 
 Run dan Ulangi memakai satu status `operationInProgress` di `main.js`.
 `areControlsLocked()` juga mempertimbangkan tutorial, dialog, kesiapan scene,

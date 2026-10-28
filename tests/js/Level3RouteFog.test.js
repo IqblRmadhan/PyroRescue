@@ -7,8 +7,8 @@ import {
     level3RouteFogTextureKey,
     level3RouteFogUpperRightLayout,
     shouldBlockLevel3RouteFog,
-} from '../../resources/js/game/Level3RouteFog.js';
-import { isLevel3Walkable, level3Map } from '../../resources/js/game/Level3Map.js';
+} from '../../resources/js/game/levels/level3/Level3RouteFog.js';
+import { isLevel3Walkable, level3Map } from '../../resources/js/game/levels/level3/Level3Map.js';
 
 test('lower route fog remains until Challenge 2 is completed', () => {
     for (const row of [15, 16, 17]) assert.equal(isLevel3RouteFogTile(24, row), true);

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MenuMusic } from '../../resources/js/game/MenuMusic.js';
+import { MenuMusic } from '../../resources/js/game/audio/MenuMusic.js';
 
 function createMenu({ values = {}, play = async () => {} } = {}) {
     const saved = new Map(Object.entries(values));

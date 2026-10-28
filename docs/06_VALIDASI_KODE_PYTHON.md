@@ -25,7 +25,7 @@ system();
 
 Jangan mengeksekusi kode pemain bebas di server.
 
-## Contoh `CodeValidator.js`
+## Contoh `resources/js/game/core/CodeValidator.js`
 
 ```js
 export default class CodeValidator {
@@ -96,7 +96,7 @@ validateLoop(code, requiredCount) {
 
 ## Validator conditional Level 3
 
-Level 3 memakai parser terbatas dalam `Level3Validator.js`. Parser menerima
+Level 3 memakai parser terbatas dalam `resources/js/game/levels/level3/Level3Validator.js`. Parser menerima
 assignment `isi_air` dan variabel bilangan lokal, `for ... in range(...)`,
 aksi `semprot()`, `selamatkan_bekantan()`, `lanjut_patroli()`, empat arah peta,
 serta percabangan berdasarkan kondisi dunia game. Contoh:

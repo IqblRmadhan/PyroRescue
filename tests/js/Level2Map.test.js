@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as Level2Map from '../../resources/js/game/Level2Map.js';
-import { isLevel2Walkable, level2Map } from '../../resources/js/game/Level2Map.js';
+import * as Level2Map from '../../resources/js/game/levels/level2/Level2Map.js';
+import { isLevel2Walkable, level2Map } from '../../resources/js/game/levels/level2/Level2Map.js';
 
 test('Level 3 uses a slightly larger grid while Level 2 stays subtle', () => {
     assert.equal(typeof Level2Map.getMapGridStyle, 'function');

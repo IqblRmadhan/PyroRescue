@@ -52,7 +52,7 @@ eksekusi kode Python bebas atau kegagalan seluruh aplikasi.
 
 ### 1. Level 2 dapat error tanpa umpan balik pada indentasi nonstandar
 
-Lokasi: `resources/js/game/CodeValidator.js:70` dan `resources/js/game/main.js:565`.
+Lokasi: `resources/js/game/core/CodeValidator.js:70` dan `resources/js/game/main.js:565`.
 
 Parser mengenali whitespace dengan `\s`, lalu membaca hasil
 `body.match(/^[ \t]+/)[0]` tanpa memeriksa apakah hasilnya null.
@@ -69,7 +69,7 @@ didukung dengan pesan pembelajaran, dan tambahkan tes input tersebut.
 
 ### 2. Level 1 menerima sintaks Python yang salah setelah menghapus semua spasi
 
-Lokasi: `resources/js/game/CodeValidator.js:118` dan `:144`.
+Lokasi: `resources/js/game/core/CodeValidator.js:118` dan `:144`.
 
 `line.replace(/[ \t]/g, '')` menggabungkan token yang seharusnya berbeda.
 Hasil reproduksi langsung:
@@ -87,7 +87,7 @@ jangan mengubah isi identifier atau bilangan sebelum validasi.
 
 ### 3. Batas 120 aksi Level 1 tidak mencakup assignment setelah gerakan
 
-Lokasi: `resources/js/game/CodeValidator.js:164`, `:180`, dan `:193`.
+Lokasi: `resources/js/game/core/CodeValidator.js:164`, `:180`, dan `:193`.
 
 `kanan(120)\nisi_air = 3` diterima dan menghasilkan **121 aksi**.
 Pemeriksaan jumlah aksi dilakukan pada penambahan gerakan, tetapi assignment
@@ -139,7 +139,7 @@ Pencarian referensi pada sumber aplikasi dan tes menemukan:
   import/bootstrap serta dependency secara bersamaan, bukan menghapus file saja.
 - `getOutcomeFeedback()` di `GameFeedback.js` hanya dipanggil tes, bukan alur game.
   Tes ini tidak membuktikan perilaku feedback aktual di `main.js`.
-- `isWithinOneTile()` di `Level1Map.js` tidak ditemukan pemanggilnya;
+- `isWithinOneTile()` di `levels/level1/Level1Map.js` tidak ditemukan pemanggilnya;
   `isNextTo()` hanya dipakai tes. Hapus helper yang tidak diperlukan beserta
   tes khusus helper tersebut, atau hubungkan ke perilaku aplikasi yang nyata.
 - `mapLoadFailed` di `Level1Scene` hanya ditulis. Fallback peta memakai

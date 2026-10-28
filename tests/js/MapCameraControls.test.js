@@ -7,7 +7,7 @@ import {
     MAP_CAMERA_FOLLOW_LERP,
     MAP_CAMERA_ZOOM,
     stabilizeMapCamera,
-} from '../../resources/js/game/MapCameraControls.js';
+} from '../../resources/js/game/world/MapCameraControls.js';
 
 test('zoom-out limit keeps a wide map filling the game viewport', () => {
     const zoom = getMinimumMapZoom(1050, 760, 1360, 1200);

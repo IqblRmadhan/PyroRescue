@@ -7,7 +7,7 @@ import CodeAutocomplete, {
     createLevel3Suggestions,
     getAutocompleteMatches,
     getCompletionContext,
-} from '../../resources/js/game/CodeAutocomplete.js';
+} from '../../resources/js/game/ui/CodeAutocomplete.js';
 
 function createEditor(value, caret = value.length) {
     return {

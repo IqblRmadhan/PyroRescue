@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { level3Map as map, isLevel3Walkable } from '../../resources/js/game/Level3Map.js';
+import { level3Map as map, isLevel3Walkable } from '../../resources/js/game/levels/level3/Level3Map.js';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });

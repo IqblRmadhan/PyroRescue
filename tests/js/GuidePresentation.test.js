@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { splitGuideMission, tokenizeGuideMessage } from '../../resources/js/game/GuideMessage.js';
-import { getGuidePresentation } from '../../resources/js/game/MissionGuide.js';
+import { splitGuideMission, tokenizeGuideMessage } from '../../resources/js/game/ui/GuideMessage.js';
+import { getGuidePresentation } from '../../resources/js/game/core/MissionGuide.js';
 
 test('instruction code stays inline instead of becoming separate full-width blocks', () => {
     const parts = tokenizeGuideMessage('Gunakan for dan range() untuk mengulang semprot().');

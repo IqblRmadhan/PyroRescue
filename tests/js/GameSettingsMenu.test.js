@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import GameSettingsMenu from '../../resources/js/game/GameSettingsMenu.js';
+import GameSettingsMenu from '../../resources/js/game/ui/GameSettingsMenu.js';
 
 function createEventTarget() {
     const listeners = new Map();

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { configureMapCamera, followMapPlayer } from '../MapCameraControls.js';
+import { configureMapCamera, followMapPlayer } from '../world/MapCameraControls.js';
 
 export const PLAYER_SCALE = 0.245;
 export const PLAYER_SHADOW_OFFSET_Y = 4;

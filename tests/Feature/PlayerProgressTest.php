@@ -21,7 +21,11 @@ class PlayerProgressTest extends TestCase
     {
         $this->actingAs(User::factory()->create());
         $this->get('/main-menu')->assertOk()->assertSee('Selesaikan semua misi di Level 1')->assertSee('Selesaikan semua misi di Level 2');
-        $this->get('/game/2')->assertRedirect(route('main-menu'));
+        foreach ([2, 3] as $level) {
+            $this->get('/game/'.$level)
+                ->assertRedirect(route('main-menu'))
+                ->assertSessionHas('status', 'Selesaikan level sebelumnya untuk membuka misi ini.');
+        }
         $this->postJson('/progress/challenge', ['level' => 2, 'challenge' => 1])->assertForbidden();
         $this->postJson('/progress/challenge', ['level' => 1, 'challenge' => 3])->assertUnprocessable();
         $this->assertDatabaseCount('user_level_progress', 0);
@@ -36,8 +40,10 @@ class PlayerProgressTest extends TestCase
         $this->get('/game/1')->assertOk()->assertSee('data-resume-challenge="2"', false);
         foreach ([2, 3] as $challenge) $this->postJson('/progress/challenge', ['level' => 1, 'challenge' => $challenge])->assertOk();
         $this->get('/game/2')->assertRedirect(route('main-menu'));
+        $this->get('/game/3')->assertRedirect(route('main-menu'));
         $this->postJson('/progress/challenge', ['level' => 1, 'challenge' => 4, 'score' => 100])->assertOk();
         $this->get('/game/2')->assertOk();
+        $this->get('/game/3')->assertRedirect(route('main-menu'));
         $this->postJson('/progress/challenge', ['level' => 1, 'challenge' => 1])->assertOk()->assertJsonPath('totalStars', 3);
         $this->assertDatabaseCount('user_level_progress', 1);
         foreach ([1, 2, 3, 4] as $challenge) {
@@ -45,6 +51,7 @@ class PlayerProgressTest extends TestCase
                 ...($challenge === 4 ? ['score' => 100] : [])])->assertOk();
         }
         $response->assertJsonPath('levels.3.unlocked', true)->assertJsonPath('totalStars', 6)->assertJsonPath('earnedAchievements', 6);
+        $this->get('/game/3')->assertOk();
         $this->assertSame(2, UserLevelProgress::where('user_id', $user->id)->where('status', 'completed')->count());
         $this->get('/main-menu')->assertOk()->assertSee(route('profile'), false);
         $this->get('/profile')->assertOk()->assertSee('<strong>6</strong> / 9 bintang', false);
@@ -93,16 +100,18 @@ class PlayerProgressTest extends TestCase
             ->assertJsonPath('achievements.8.tier', 'Tuntas');
     }
 
-    public function test_guests_have_no_level_locks_and_never_write_progress(): void
+    public function test_guests_can_only_open_level_one_and_never_write_progress(): void
     {
         $this->post('/login/guest');
         $this->get('/main-menu')
             ->assertOk()
-            ->assertDontSee('Selesaikan semua misi di Level 1')
-            ->assertDontSee('Selesaikan semua misi di Level 2')
+            ->assertSee('Masuk atau buat akun untuk melanjutkan')
             ->assertSee('Pemain Tamu')
             ->assertSee('Profil terkunci');
-        $this->get('/game/2')->assertOk()->assertSee('data-progress-url=""', false);
+        $this->get('/game/1')->assertOk()->assertSee('data-progress-url=""', false);
+        $this->get('/game/2')->assertRedirect(route('login'))
+            ->assertSessionHas('status', 'Masuk atau buat akun untuk melanjutkan ke Level 2 dan Level 3.');
+        $this->get('/game/3')->assertRedirect(route('login'));
         $this->postJson('/progress/challenge', ['level' => 2, 'challenge' => 4])->assertOk()->assertJsonPath('saved', false);
         $this->assertDatabaseCount('user_level_progress', 0);
     }

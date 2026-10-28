@@ -5,9 +5,9 @@ import '../css/menu-dashboard.css';
 import '../css/level1-tutorial.css';
 import '../css/profile.css';
 import '../css/site-footer.css';
-import { initPageLoader, waitForStoryImages } from './PageLoader.js';
-import { initMenuMusic } from './game/MenuMusic.js';
-import { initPlayerPreferences } from './game/PlayerPreferences.js';
+import { initPageLoader, waitForStoryImages } from './ui/PageLoader.js';
+import { initMenuMusic } from './game/audio/MenuMusic.js';
+import { initPlayerPreferences } from './game/ui/PlayerPreferences.js';
 
 initPlayerPreferences();
 
@@ -15,7 +15,7 @@ const isGamePage = Boolean(document.getElementById('game-container'));
 const pageLoader = document.body.matches('.splash-page, .auth-page, .main-menu-page, .profile-page') || isGamePage
     ? initPageLoader() : null;
 if (document.body.matches('.auth-page')) {
-    import('./AuthPassword.js').then(({ initAuthPassword }) => initAuthPassword());
+    import('./auth/AuthPassword.js').then(({ initAuthPassword }) => initAuthPassword());
 }
 initMenuMusic(document.querySelector('[data-menu-music-toggle]'));
 if (document.body.matches('.main-menu-page')) {
@@ -26,14 +26,14 @@ if (document.body.matches('.main-menu-page')) {
 
 const levelCarousel = document.querySelector('[data-level-carousel]');
 if (levelCarousel) {
-    import('./game/LevelCarousel.js').then(({ initLevelCarousel }) => initLevelCarousel(levelCarousel));
+    import('./game/ui/LevelCarousel.js').then(({ initLevelCarousel }) => initLevelCarousel(levelCarousel));
 }
 
 const gamePrototype = document.querySelector('.game-prototype');
 
 if (gamePrototype) {
-    import('./game/MaterialDialog.js').then(({ initMaterialDialog }) => initMaterialDialog());
-    import('./game/GameSettingsMenu.js').then(({ initGameSettingsMenu }) => initGameSettingsMenu());
+    import('./game/ui/MaterialDialog.js').then(({ initMaterialDialog }) => initMaterialDialog());
+    import('./game/ui/GameSettingsMenu.js').then(({ initGameSettingsMenu }) => initGameSettingsMenu());
 
     const hasMobileUserAgent = navigator.userAgentData?.mobile === true
         || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
@@ -105,7 +105,7 @@ if (isGamePage) {
     const storyElement = document.getElementById('level-story');
 
     if (storyElement) {
-        import('./game/StoryIntro.js')
+        import('./game/ui/StoryIntro.js')
             .then(({ default: StoryIntro }) => {
                 storyElement.classList.add('story-entering');
                 pageLoader.hide();

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as mapLabels from '../../resources/js/game/PumpLabel.js';
+import * as mapLabels from '../../resources/js/game/world/PumpLabel.js';
 
 test('map labels stay readable when the camera zooms out', () => {
     assert.equal(typeof mapLabels.getMapLabelScale, 'function');
