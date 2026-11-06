@@ -6,7 +6,6 @@ export function getLevelImageAction({ isCurrent, href, index }) {
 
 export function initLevelCarousel(root) {
     const levels = [...root.querySelectorAll('[data-level]')];
-    const steps = [...root.querySelectorAll('[data-carousel-step]')];
     const status = root.querySelector('[data-carousel-status]');
     if (!levels.length || !status) return;
 
@@ -33,20 +32,12 @@ export function initLevelCarousel(root) {
             }
         });
 
-        steps.forEach((step, stepIndex) => {
-            const isCurrent = stepIndex === currentIndex;
-            step.classList.toggle('is-current', isCurrent);
-            if (isCurrent) step.setAttribute('aria-current', 'step');
-            else step.removeAttribute('aria-current');
-        });
-
         const title = levels[currentIndex].querySelector('h2')?.textContent ?? '';
         status.textContent = `Level ${currentIndex + 1} dari ${levels.length} · ${title}`;
     }
 
     root.querySelector('[data-carousel-previous]')?.addEventListener('click', () => showLevel(currentIndex - 1));
     root.querySelector('[data-carousel-next]')?.addEventListener('click', () => showLevel(currentIndex + 1));
-    steps.forEach((step, index) => step.addEventListener('click', () => showLevel(index)));
     levels.forEach((level, index) => {
         level.querySelector('[data-level-image]')?.addEventListener('click', () => {
             const action = getLevelImageAction({

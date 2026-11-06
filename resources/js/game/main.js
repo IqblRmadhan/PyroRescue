@@ -392,6 +392,7 @@ async function restartLevel() {
 
 async function applyDamage(penalty) {
     reduceScore(penalty);
+    gameAudio.play('damage');
     await playCollisionFeedback(scene, damageOverlay, reducedMotion.matches);
     if (score > 0) return false;
     await restartLevel();

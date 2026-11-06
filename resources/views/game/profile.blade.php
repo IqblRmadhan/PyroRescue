@@ -11,14 +11,32 @@
 <body class="profile-page">
     @include('game.partials.player-navbar', ['currentNav' => 'profile', 'isGuest' => false, 'playerName' => $player->name])
     <main class="profile-main">
-        <a class="profile-back-link" href="{{ route('main-menu') }}"><span aria-hidden="true">←</span> Kembali ke Petualangan</a>
+        <a class="profile-back-link" href="{{ route('main-menu') }}" data-no-page-loader><span aria-hidden="true">←</span> Kembali ke Petualangan</a>
         @if(session('status'))<p class="profile-notice" role="status">{{ session('status') }}</p>@endif
         @if($errors->any())<div class="profile-errors" role="alert"><strong>Periksa kembali isianmu:</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
         <section class="profile-hero" aria-labelledby="profile-title">
-            <div class="profile-hero__avatar">@include('game.partials.player-avatar', ['player' => $player, 'class' => 'profile-avatar'])<a href="#avatar">Ganti avatar</a></div>
-            <div><span class="adventure-eyebrow">IDENTITAS PENJAGA HUTAN</span><h1 id="profile-title">{{ $player?->name ?? 'Pemain Tamu' }}</h1><p>{{ $player?->email ?? 'Mode tamu · progres hanya berlaku selama sesi ini' }}</p></div>
-            <div class="profile-hero__stats"><span><strong>{{ $completedLevels }}</strong> / 3 level selesai</span><span><strong>{{ $earnedAchievements }}</strong> / {{ count($achievements) }} pencapaian</span><span><strong>{{ $totalStars }}</strong> / 9 bintang</span></div>
+            <div class="profile-hero__avatar">
+                @include('game.partials.player-avatar', ['player' => $player, 'class' => 'profile-avatar'])
+                <a href="#avatar">Ganti avatar <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="profile-hero__identity">
+                <span class="adventure-eyebrow">PROFIL / PENJAGA HUTAN</span>
+                <h1 id="profile-title">{{ $player?->name ?? 'Pemain Tamu' }}</h1>
+                <p>{{ $player?->email ?? 'Mode tamu · progres hanya berlaku selama sesi ini' }}</p>
+                <a class="profile-hero__action" href="#progres">Lihat perjalananmu <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="profile-hero__stats" aria-label="Ringkasan pencapaian">
+                <span><strong>{{ $completedLevels }}<small> / 3</small></strong><span>Level selesai</span></span>
+                <span><strong>{{ $earnedAchievements }}<small> / {{ count($achievements) }}</small></strong><span>Lencana diraih</span></span>
+                <span><strong>{{ $totalStars }}<small> / 9</small></strong><span>Bintang terkumpul</span></span>
+            </div>
         </section>
+        <nav class="profile-jump" aria-label="Bagian profil">
+            <a href="#avatar"><span>01</span> Pilih avatar</a>
+            <a href="#progres"><span>02</span> Progres level</a>
+            <a href="#pencapaian"><span>03</span> Pencapaian</a>
+            <a href="#pengaturan"><span>04</span> Pengaturan</a>
+        </nav>
 
         <section class="profile-section profile-avatar-section" id="avatar" aria-labelledby="profile-avatar-title">
             <div class="profile-section__heading"><span class="adventure-eyebrow">TAMPIL SEBAGAI DIRIMU</span><h2 id="profile-avatar-title">Pilih Avatar</h2><p>Pilih satu dari delapan karakter PyroRescue. Avatar pilihanmu tersimpan di akun.</p></div>

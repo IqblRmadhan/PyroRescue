@@ -29,8 +29,6 @@
 .splash-button:hover { background: #ffd385; transform: translateY(-2px); }
 .splash-text-link { color: #e6e9dc; font-size: 13px; border-bottom: 1px solid #739790; padding-block: 9px; }
 .splash-hero__copy > .splash-hero__note { font-size: 11px; margin-top: 20px; color: #9dbbb1; }
-.splash-hero__tags { display: flex; flex-wrap: wrap; gap: 17px; margin-top: 32px; color: #c8d6c4; font-size: 11px; }
-.splash-hero__tags span::before { content: '✦'; color: #d7b573; margin-right: 7px; }
 .splash-world { position: relative; min-width: 0; padding-block: 15px; }
 .splash-world .home-art__stage { height: 330px; }
 .splash-world .home-art__caption { position: relative; z-index: 2; margin-top: 4px; }
@@ -124,7 +122,6 @@
     .splash-hero__copy { max-width: 540px; }
     .splash-hero h1 { font-size: clamp(36px, 8.5vw, 55px); }
     .splash-hero__copy > p { font-size: 14px; }
-    .splash-hero__tags { gap: 12px; margin-top: 24px; font-size: 10px; }
     .splash-world { width: min(100%, 500px); margin: auto; padding-top: 20px; }
     .splash-world .home-art__stage { height: 300px; }
     .splash-world .home-art__logo { width: 100%; }

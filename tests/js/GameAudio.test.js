@@ -31,6 +31,7 @@ test('the game exposes every audio cue used by the interface and both levels', (
         'reset',
         'step',
         'blocked',
+        'damage',
         'pump',
         'water',
         'spray',
@@ -268,7 +269,7 @@ test('physical audio loading does not block resume and retries failed files', as
         const fileName = url.split('/').pop();
         const total = (attempts.get(fileName) ?? 0) + 1;
         attempts.set(fileName, total);
-        if (fileName === 'music-loop.wav' && total === 1) await firstLoadGate;
+        if (fileName === 'music-loop.mp3' && total === 1) await firstLoadGate;
         return {
             ok: !(fileName === 'ui-click.wav' && total === 1),
             async arrayBuffer() { return { fileName }; },
@@ -290,7 +291,7 @@ test('physical audio loading does not block resume and retries failed files', as
 
     releaseFirstLoad();
     await firstPreload;
-    assert.deepEqual(started, ['music-loop.wav']);
+    assert.deepEqual(started, ['music-loop.mp3']);
     assert.equal(requestOptions.every((options) => options?.cache === 'force-cache'), true);
     assert.equal(attempts.get('ui-click.wav'), 1);
 
@@ -300,6 +301,41 @@ test('physical audio loading does not block resume and retries failed files', as
     currentTime += 10_001;
     await engine.preload();
     assert.equal(attempts.get('ui-click.wav'), 2);
+});
+
+test('generated ElevenLabs audio is preferred and missing files use the original audio', async () => {
+    class FakeAudioContext {
+        constructor() {
+            this.state = 'running';
+            this.currentTime = 0;
+            this.destination = {};
+        }
+
+        createGain() { return { gain: { value: 1 }, connect() {} }; }
+        async decodeAudioData(data) { return data; }
+    }
+
+    const requested = [];
+    const engine = createWebAudioEngine({
+        AudioContextClass: FakeAudioContext,
+        baseUrl: '/assets/audio',
+        generatedBaseUrl: '/assets/audio/elevenlabs',
+        fetchFile: async (url) => {
+            requested.push(url);
+            return {
+                ok: !url.endsWith('/typing.mp3'),
+                async arrayBuffer() { return { url }; },
+            };
+        },
+    });
+
+    assert.equal(await engine.preloadCue('uiClick'), true);
+    assert.equal(await engine.preloadCue('typing'), true);
+    assert.deepEqual(requested, [
+        '/assets/audio/elevenlabs/ui-click.mp3',
+        '/assets/audio/elevenlabs/typing.mp3',
+        '/assets/audio/typing.wav',
+    ]);
 });
 
 test('typing cue can be prepared before the rest of the cold audio cache finishes', async () => {
@@ -475,7 +511,7 @@ test('the full-volume mix boosts the master and plays every track at full source
 
     assert.equal(gainNodes[0].gain.value, 1.35);
     assert.deepEqual(started, [
-        { fileName: 'music-loop.wav', loop: true, volume: 1 },
+        { fileName: 'music-loop.mp3', loop: true, volume: 1 },
         { fileName: 'fire.wav', loop: true, volume: 1 },
         { fileName: 'run.wav', loop: false, volume: 1 },
     ]);

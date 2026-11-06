@@ -19,14 +19,19 @@
                     <h1 id="developer-title">Dua pengembang.<br><em>Satu misi.</em></h1>
                     <p>PyroRescue lahir dari semangat membuat belajar Python terasa dekat, aktif, dan menyenangkan melalui petualangan menjaga hutan Kalimantan.</p>
                 </div>
-                <span class="developer-hero__index" aria-hidden="true">01 / 02</span>
+                <div class="developer-hero__count" aria-hidden="true"><strong>02</strong><span>pengembang<br>satu tujuan</span></div>
             </div>
         </section>
 
         <section class="developer-team splash-container" aria-label="Profil tim pengembang">
+            <div class="developer-team__intro">
+                <div><span class="splash-kicker">TIM DI BALIK PYRORESCUE</span><h2>Ide yang menjadi petualangan.</h2></div>
+                <p>Dari logika permainan hingga pengalaman setiap pemain, dua fokus ini bertemu dalam satu hutan yang perlu dijaga.</p>
+            </div>
             <article class="developer-card">
                 <div class="developer-card__portrait">
                     <img src="{{ asset('assets/developers/muhammad-iqbal-ramadhan.webp') }}" alt="Potret Muhammad Iqbal Ramadhan" width="1106" height="1422" loading="lazy">
+                    <span class="developer-card__portrait-label" aria-hidden="true">GAMEPLAY &amp; SISTEM</span>
                 </div>
                 <div class="developer-card__copy">
                     <span class="developer-card__number">01 / PENGEMBANG</span>
@@ -40,6 +45,7 @@
             <article class="developer-card developer-card--reverse">
                 <div class="developer-card__portrait">
                     <img src="{{ asset('assets/developers/muhammad-indra.webp') }}" alt="Potret Muhammad Indra" width="1086" height="1448" loading="lazy">
+                    <span class="developer-card__portrait-label" aria-hidden="true">PENGALAMAN PEMAIN</span>
                 </div>
                 <div class="developer-card__copy">
                     <span class="developer-card__number">02 / PENGEMBANG</span>

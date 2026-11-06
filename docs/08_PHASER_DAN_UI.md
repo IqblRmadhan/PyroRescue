@@ -3,9 +3,15 @@
 ## Splash / halaman awal
 
 - `welcome.blade.php` menampilkan logo dan karakter pemadam PyroRescue,
-  pengenalan game, profil pengembang Iqbal dan Indra di bagian Tentang, materi,
+  pengenalan game, tautan profil pengembang Iqbal dan Indra, materi,
   serta ajakan memulai petualangan. Tombol Masuk menuju portal login.
-- `splash.css` membatasi gaya pada kelas splash agar tampilan game tidak berubah.
+- `splash.css` dan `home-refresh.css` membatasi gaya pada halaman awal agar
+  tampilan game tidak berubah. `developer-refresh.css` menata halaman Pengembang.
+- Halaman awal memakai gambar hutan utama di belakang konten dengan lapisan
+  warna biru gelap. Area karakter memiliki lapisan hutan tersendiri di belakang
+  pemadam. Kartu materi tidak menampilkan contoh kode kecil di bagian bawah.
+- Halaman Pengembang menampilkan dua profil dengan foto, bidang kontribusi,
+  dan ajakan bermain dalam tata letak yang mengikuti warna halaman awal.
 - `resources/js/ui/PageLoader.js` menampilkan karakter pemadam berlari selama perpindahan
   halaman dari splash dan portal login/register. Aset animasi memakai frame
   berjalan milik game. Pindah mode login/register tetap memakai animasi geser
@@ -330,10 +336,17 @@ arahan sesuai posisi pemain. Tur tidak mengubah challenge atau progres akun.
 
 ## Audio game
 
+- Musik dan efek baru dapat dibuat melalui ElevenLabs memakai perintah
+  `php artisan audio:generate-elevenlabs`. API key hanya dibaca server dari
+  `ELEVENLABS_API_KEY` di `.env`. Petunjuk ada di `docs/11_ELEVENLABS_AUDIO.md`.
+- Hasil generasi MP3 disimpan di `public/assets/audio/elevenlabs` dan diputar
+  lebih dahulu. Efek suara WAV lama tetap menjadi cadangan jika MP3 efek
+  belum tersedia.
 - `GameAudio.js` memuat musik latar, ambience api berbasis jarak, dan efek
-  suara WAV dari `public/assets/audio` melalui Web Audio API. `fire.wav`
+  suara dari `public/assets/audio` melalui Web Audio API. `fire.wav`
   merupakan hasil konversi `fire.mp3`.
-- Menu memakai lagu aksi pixel orisinal `menu-action-loop.wav`. Tombol Musik di
+- Menu memakai hasil ElevenLabs `menu-action-loop.mp3`. Musik game memakai
+  `music-loop.mp3`; kedua file WAV musik lama telah dihapus. Tombol Musik di
   navbar menu dapat memutar atau menghentikannya. Browser mulai memainkan lagu
   setelah interaksi pertama jika autoplay belum diizinkan.
 - Pada Level 2, `fire.wav` berulang hanya ketika pemain berada dalam area
@@ -341,7 +354,7 @@ arahan sesuai posisi pemain. Tur tidak mengubah challenge atau progres akun.
   Suara berhenti ketika pemain keluar dari area atau api tersebut padam.
 - Audio baru aktif setelah klik atau tombol keyboard pertama agar mematuhi
   kebijakan autoplay browser.
-- Cue tersedia untuk cerita pembuka, tombol UI, gerakan, jalan buntu, pompa,
+- Cue tersedia untuk cerita pembuka, tombol UI, gerakan, jalan buntu, damage, pompa,
   pengisian air, semprotan, api padam, kesalahan kode, target, challenge,
   dan penyelesaian level.
 - Cerita pembuka memakai musik latar game setelah interaksi pertama yang

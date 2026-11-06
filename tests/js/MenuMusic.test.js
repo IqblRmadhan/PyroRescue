@@ -13,7 +13,7 @@ function createMenu({ values = {}, play = async () => {} } = {}) {
             setAttribute(name, value) { attributes[name] = value; },
             classList: { toggle() {} },
         },
-        source: '/assets/audio/menu-action-loop.wav',
+        source: '/assets/audio/elevenlabs/menu-action-loop.mp3',
         storage: {
             getItem(key) { return saved.get(key) ?? null; },
             setItem(key, value) { saved.set(key, String(value)); },

@@ -1,8 +1,8 @@
 @php
     $cards = [
-        1 => ['title' => 'Tepi Sungai Terbakar', 'image' => 'level-1-island.webp', 'description' => 'Siapkan persediaan air dengan variabel Python.'],
-        2 => ['title' => 'Hutan Gambut Berasap', 'image' => 'level-2-island.webp', 'description' => 'Pelajari perulangan untuk menghadapi titik api.'],
-        3 => ['title' => 'Suaka Bekantan', 'image' => 'level-3-island.webp', 'description' => 'Periksa kondisi api dan selamatkan bekantan dengan if/else.'],
+        1 => ['title' => 'Tepi Sungai Terbakar', 'image' => 'level-1-island.webp', 'description' => 'Materi Variable'],
+        2 => ['title' => 'Hutan Gambut Berasap', 'image' => 'level-2-island.webp', 'description' => 'Materi Perulangan'],
+        3 => ['title' => 'Suaka Bekantan', 'image' => 'level-3-island.webp', 'description' => 'Materi Percabangan'],
     ];
     $nextMission = null;
     foreach ($levels as $number => $level) {
@@ -26,10 +26,20 @@
         <main>
             @if(session('status'))<p class="menu-flash" role="status">{{ session('status') }}</p>@endif
             <section class="adventure-world" id="petualangan" aria-labelledby="adventure-heading">
-                <div class="adventure-world__intro"><span class="adventure-eyebrow">PETA PETUALANGAN</span><h1 id="adventure-heading">Pilih Misi Penyelamatanmu</h1><p>Tulis kode Python, jelajahi Kalimantan, dan bantu jaga hutannya.</p></div>
+                <div class="adventure-world__intro">
+                    <span class="adventure-eyebrow">PYRORESCUE / PETA OPERASI</span>
+                    <h1 id="adventure-heading">Kodenya kamu tulis.<br><span>Hutannya kamu selamatkan.</span></h1>
+                    <p>Tiga misi di Kalimantan. Satu langkah Python membawa perubahan di lapangan.</p>
+                </div>
                 <div class="adventure-carousel" data-level-carousel data-initial-level="{{ $selectedLevel }}" aria-label="Pilih level petualangan">
-                    <button class="adventure-carousel__arrow adventure-carousel__arrow--previous" type="button" data-carousel-previous aria-label="Lihat level sebelumnya"><span aria-hidden="true">‹</span><small>Sebelumnya</small></button>
-                    <div class="adventure-carousel__viewport"><div class="adventure-islands" data-carousel-track>
+                    <button class="adventure-carousel__arrow adventure-carousel__arrow--previous" type="button" data-carousel-previous aria-label="Lihat level sebelumnya"><span aria-hidden="true">‹</span></button>
+                    <div class="adventure-carousel__viewport">
+                        <div class="adventure-carousel__vortex" aria-hidden="true">
+                            <span class="adventure-carousel__vortex-glow"></span>
+                            <span class="adventure-carousel__vortex-ring adventure-carousel__vortex-ring--outer"></span>
+                            <span class="adventure-carousel__vortex-ring adventure-carousel__vortex-ring--inner"></span>
+                        </div>
+                        <div class="adventure-islands" data-carousel-track>
                         @foreach($cards as $number => $card)
                             @php
                                 $level = $levels[$number];
@@ -75,13 +85,43 @@
                                 </div>
                             </article>
                         @endforeach
-                    </div></div>
-                    <button class="adventure-carousel__arrow adventure-carousel__arrow--next" type="button" data-carousel-next aria-label="Lihat level berikutnya"><span aria-hidden="true">›</span><small>Berikutnya</small></button>
+                        </div>
+                    </div>
+                    <button class="adventure-carousel__arrow adventure-carousel__arrow--next" type="button" data-carousel-next aria-label="Lihat level berikutnya"><span aria-hidden="true">›</span></button>
                     <span class="sr-only" data-carousel-status aria-live="polite"></span>
                 </div>
             </section>
             <div class="menu-dashboard">
-                <section class="menu-resources" id="modul" aria-labelledby="module-heading"><div><span class="adventure-eyebrow">BEKAL BELAJARMU</span><h2 id="module-heading">Butuh panduan sebelum beraksi?</h2><p>Pelajari variabel, perulangan, dan percabangan dalam modul PyroRescue. Buka lagi kapan pun kamu membutuhkan penjelasan.</p></div><a class="menu-button" href="{{ route('module.download') }}" download>↓ Unduh Modul PDF</a></section>
+                <section class="menu-learning" aria-labelledby="learning-heading">
+                    <div class="menu-learning__heading">
+                        <div><span class="adventure-eyebrow">BEKAL PEMADAM DIGITAL</span><h2 id="learning-heading">Tiga konsep. Tiga aksi nyata.</h2></div>
+                        <p>Belajar Python langsung dari keputusan yang kamu ambil saat menjaga hutan.</p>
+                    </div>
+                    <div class="menu-learning__grid">
+                        <article class="menu-learning__item">
+                            <span class="menu-learning__index">01 / SIMPAN NILAI</span>
+                            <img src="{{ asset('assets/ui/concept-variable.webp') }}" alt="" loading="lazy" width="80" height="80">
+                            <h3>Variabel</h3>
+                            <p>Atur dan pindahkan persediaan air untuk tim pemadam.</p>
+                        </article>
+                        <article class="menu-learning__item">
+                            <span class="menu-learning__index">02 / ULANGI AKSI</span>
+                            <img src="{{ asset('assets/ui/concept-loop.webp') }}" alt="" loading="lazy" width="80" height="80">
+                            <h3>Perulangan</h3>
+                            <p>Gunakan <code>for</code> untuk menyemprot beberapa titik api.</p>
+                        </article>
+                        <article class="menu-learning__item">
+                            <span class="menu-learning__index">03 / PILIH TINDAKAN</span>
+                            <img src="{{ asset('assets/ui/concept-conditional.webp') }}" alt="" loading="lazy" width="80" height="80">
+                            <h3>Percabangan</h3>
+                            <p>Gunakan <code>if</code> dan <code>else</code> untuk menyelamatkan bekantan.</p>
+                        </article>
+                    </div>
+                </section>
+                <section class="menu-resources" id="modul" aria-labelledby="module-heading">
+                    <div><span class="adventure-eyebrow">MODUL LAPANGAN</span><h2 id="module-heading">Siapkan bekal sebelum berangkat.</h2><p>Ringkasan variabel, perulangan, dan percabangan selalu siap kamu buka lagi.</p></div>
+                    <a class="menu-button" href="{{ route('module.download') }}" download>↓ Unduh Modul PDF</a>
+                </section>
             </div>
         </main>
         @include('partials.site-footer')

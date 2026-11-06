@@ -19,6 +19,7 @@ export const audioCueFiles = Object.freeze({
     reset: 'reset.wav',
     step: 'step.wav',
     blocked: 'blocked.wav',
+    damage: 'damage.wav',
     pump: 'pump.wav',
     water: 'water.wav',
     spray: 'spray.wav',
@@ -30,7 +31,7 @@ export const audioCueFiles = Object.freeze({
 });
 
 export const backgroundAudioFiles = Object.freeze({
-    music: 'music-loop.wav',
+    music: 'music-loop.mp3',
 });
 
 export const proximityAudioFiles = Object.freeze({
@@ -59,10 +60,15 @@ function getAudioBaseUrl() {
     return globalThis.document?.body?.dataset.audioBaseUrl ?? '/assets/audio';
 }
 
+function getGeneratedAudioBaseUrl() {
+    return globalThis.document?.body?.dataset.audioGeneratedBaseUrl ?? null;
+}
+
 export function createWebAudioEngine({
     AudioContextClass = globalThis.AudioContext ?? globalThis.webkitAudioContext,
     fetchFile = globalThis.fetch?.bind(globalThis),
     baseUrl = getAudioBaseUrl(),
+    generatedBaseUrl = getGeneratedAudioBaseUrl(),
     now = () => Date.now(),
     retryDelayMs = 10_000,
 } = {}) {
@@ -85,6 +91,7 @@ export function createWebAudioEngine({
     const retryAfter = new Map();
     const startedBackgroundTracks = new Set();
     const normalizedBaseUrl = baseUrl.replace(/\/$/, '');
+    const normalizedGeneratedBaseUrl = generatedBaseUrl?.replace(/\/$/, '');
     let backgroundRequested = false;
     let fireNearbyRequested = false;
     let fireSource = null;
@@ -106,26 +113,35 @@ export function createWebAudioEngine({
         };
 
         const loading = (async () => {
-            try {
-                const response = await fetchFile(`${normalizedBaseUrl}/${fileName}`, {
-                    cache: 'force-cache',
-                });
-                if (!response.ok) return markFailure();
-                const buffer = await context.decodeAudioData(await response.arrayBuffer());
-                buffers.set(key, buffer);
-                retryAfter.delete(key);
-                startRequestedBackgroundTracks();
-                syncFireTrack();
-                return true;
-            } catch {
-                return markFailure();
-            } finally {
-                loadingAssets.delete(key);
+            const urls = fileName.endsWith('.mp3')
+                ? [`${normalizedGeneratedBaseUrl ?? normalizedBaseUrl}/${fileName}`]
+                : normalizedGeneratedBaseUrl
+                ? [`${normalizedGeneratedBaseUrl}/${fileName.replace(/\.wav$/, '.mp3')}`, `${normalizedBaseUrl}/${fileName}`]
+                : [`${normalizedBaseUrl}/${fileName}`];
+
+            for (const url of urls) {
+                try {
+                    const response = await fetchFile(url, { cache: 'force-cache' });
+                    if (!response.ok) continue;
+                    const buffer = await context.decodeAudioData(await response.arrayBuffer());
+                    buffers.set(key, buffer);
+                    retryAfter.delete(key);
+                    startRequestedBackgroundTracks();
+                    syncFireTrack();
+                    return true;
+                } catch {
+                    // File baru yang belum tersedia memakai audio lama.
+                }
             }
+            return markFailure();
         })();
 
         loadingAssets.set(key, loading);
-        return loading;
+        try {
+            return await loading;
+        } finally {
+            loadingAssets.delete(key);
+        }
     }
 
     async function loadAssets() {

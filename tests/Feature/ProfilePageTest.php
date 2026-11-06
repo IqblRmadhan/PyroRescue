@@ -28,6 +28,7 @@ class ProfilePageTest extends TestCase
         $this->get('/main-menu')->assertOk()->assertSee(route('profile'), false)
             ->assertDontSee('id="progress"', false)->assertDontSee('id="pencapaian"', false);
         $this->get('/profile')->assertOk()->assertSee('Penjaga Hutan')
+            ->assertSeeInOrder(['id="avatar"', 'id="progres"', 'id="pencapaian"'], false)
             ->assertSee('Progres Level')->assertSee('Pencapaian')
             ->assertSee('Variabel Pertama')->assertSee('Operator Gabungan')
             ->assertSee('Ahli Perulangan')->assertSee('Penyusun Percabangan')

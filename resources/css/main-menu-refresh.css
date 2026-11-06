@@ -1,0 +1,418 @@
+/* Tampilan peta operasi pada menu utama. */
+.main-menu-page,
+.main-menu {
+    background: #081d2c;
+}
+
+.main-menu-page .adventure-topbar {
+    z-index: 10;
+    border-bottom: 1px solid #8ec5bd33;
+    background: #081a29f2;
+    box-shadow: 0 12px 30px #03111d55;
+}
+
+.main-menu-page .adventure-topbar__links a {
+    color: #b9d0ce;
+    border-bottom-width: 2px;
+    font-size: 14px;
+    letter-spacing: .01em;
+}
+
+.main-menu-page .adventure-topbar__links a:hover,
+.main-menu-page .adventure-topbar__links a.is-current {
+    color: #ffe3a0;
+    border-bottom-color: #efb95e;
+}
+
+.main-menu-page .adventure-world {
+    min-height: 0;
+    padding: clamp(40px, 5vw, 74px) clamp(18px, 4vw, 70px) 66px;
+    background:
+        radial-gradient(ellipse 48% 36% at 50% 40%, #276f7060 0, transparent 72%),
+        radial-gradient(circle at 6% 77%, #1a5a5652, transparent 31%),
+        radial-gradient(circle at 94% 18%, #a4642730, transparent 26%),
+        linear-gradient(155deg, #0d3343 5%, #092838 48%, #081d2c 100%);
+}
+
+.main-menu-page .adventure-world::before {
+    opacity: .32;
+    background-image:
+        linear-gradient(#8fcfc11c 1px, transparent 1px),
+        linear-gradient(90deg, #8fcfc11c 1px, transparent 1px);
+    background-size: 74px 74px;
+    background-position: center top;
+    mask-image: linear-gradient(transparent, #000 25%, #000 70%, transparent);
+}
+
+.main-menu-page .adventure-world::after {
+    height: 180px;
+    background: linear-gradient(transparent, #081d2c);
+}
+
+.main-menu-page .adventure-world__intro {
+    position: relative;
+    z-index: 2;
+    max-width: 920px;
+}
+
+.main-menu-page .adventure-eyebrow {
+    color: #f9c978;
+    font-size: 11px;
+    letter-spacing: .25em;
+}
+
+.main-menu-page .adventure-world__intro .adventure-eyebrow::before,
+.main-menu-page .adventure-world__intro .adventure-eyebrow::after {
+    display: inline-block;
+    width: 26px;
+    height: 1px;
+    margin: 0 13px 4px;
+    background: #f9c9788c;
+    content: '';
+}
+
+.main-menu-page .adventure-world__intro h1 {
+    margin: 17px 0 11px;
+    color: #fff9e9;
+    font-family: 'Trebuchet MS', Arial, sans-serif;
+    font-size: clamp(34px, 4.2vw, 64px);
+    font-weight: 900;
+    letter-spacing: -.055em;
+    line-height: 1.08;
+    text-shadow: 0 10px 30px #031721a8;
+}
+
+.main-menu-page .adventure-world__intro h1 span {
+    color: #ffd685;
+}
+
+.main-menu-page .adventure-world__intro p {
+    margin: 0 auto;
+    color: #c3d9d5;
+    font-size: clamp(13px, 1.15vw, 16px);
+    line-height: 1.6;
+}
+
+.main-menu-page .adventure-carousel {
+    width: min(1200px, 100%);
+    grid-template-columns: 68px minmax(0, 1fr) 68px;
+    margin-top: 13px;
+}
+
+.main-menu-page .adventure-carousel__viewport {
+    position: relative;
+    isolation: isolate;
+}
+
+.main-menu-page .adventure-carousel__viewport::before {
+    display: none;
+}
+
+.main-menu-page .adventure-carousel__vortex {
+    position: absolute;
+    z-index: 0;
+    top: 2%;
+    left: 50%;
+    width: min(48vw, 490px);
+    aspect-ratio: 1;
+    pointer-events: none;
+    transform: translateX(-50%);
+}
+
+.adventure-carousel__vortex::before,
+.adventure-carousel__vortex::after,
+.adventure-carousel__vortex span {
+    position: absolute;
+    display: block;
+    border-radius: 50%;
+}
+
+.adventure-carousel__vortex::before {
+    inset: -11%;
+    background: radial-gradient(circle, transparent 49%, #77d8be0c 55%, transparent 64%);
+    box-shadow: inset 0 0 42px #7cdbba12, 0 0 55px #73d5bb0c;
+    content: '';
+    animation: menu-vortex-breathe 7s ease-in-out infinite;
+}
+
+.adventure-carousel__vortex::after {
+    inset: 2%;
+    background: repeating-conic-gradient(from 20deg, #b9edc94a 0 2deg, transparent 2deg 34deg);
+    -webkit-mask-image: radial-gradient(circle, transparent 66%, #000 69%, #000 70%, transparent 73%);
+    mask-image: radial-gradient(circle, transparent 66%, #000 69%, #000 70%, transparent 73%);
+    content: '';
+    animation: menu-vortex-spin 45s linear infinite;
+}
+
+.adventure-carousel__vortex-glow {
+    inset: 9%;
+    background: radial-gradient(circle, #48b99e13, #2c988c18 33%, #8ee5bc0c 56%, transparent 72%);
+    filter: blur(8px);
+    animation: menu-vortex-breathe 8s ease-in-out infinite alternate;
+}
+
+.adventure-carousel__vortex-ring {
+    background: conic-gradient(from 12deg, transparent 0 16%, #b0eac15c 22%, transparent 29% 45%, #f4cd8270 49%, transparent 55% 70%, #80d9d866 78%, transparent 86% 100%);
+    filter: drop-shadow(0 0 9px #8eddb960);
+}
+
+.adventure-carousel__vortex-ring--outer {
+    inset: 0;
+    -webkit-mask-image: radial-gradient(circle, transparent 69%, #000 72%, #000 74%, transparent 77%);
+    mask-image: radial-gradient(circle, transparent 69%, #000 72%, #000 74%, transparent 77%);
+    animation: menu-vortex-spin 26s linear infinite;
+}
+
+.adventure-carousel__vortex-ring--inner {
+    inset: 13%;
+    opacity: .8;
+    background: conic-gradient(from 90deg, transparent 0 12%, #74d9bd78 19%, transparent 29% 48%, #e8d99d66 53%, transparent 63% 78%, #9ee6d556 84%, transparent 93%);
+    -webkit-mask-image: radial-gradient(circle, transparent 67%, #000 70%, #000 74%, transparent 78%);
+    mask-image: radial-gradient(circle, transparent 67%, #000 70%, #000 74%, transparent 78%);
+    animation: menu-vortex-spin 19s linear infinite reverse;
+}
+
+@keyframes menu-vortex-spin { to { transform: rotate(360deg); } }
+@keyframes menu-vortex-breathe { 50% { opacity: .5; transform: scale(1.08); } }
+
+.main-menu-page .adventure-carousel .adventure-islands {
+    z-index: 1;
+    height: 575px;
+}
+
+.main-menu-page .adventure-carousel .adventure-level {
+    padding-top: 8px;
+}
+
+.main-menu-page .adventure-carousel .adventure-level__image-wrap {
+    height: clamp(270px, 30vw, 365px);
+}
+
+.main-menu-page .adventure-carousel .adventure-level__image-wrap img {
+    width: min(100%, 570px);
+    filter: drop-shadow(0 30px 25px #02131fc4);
+}
+
+.main-menu-page .adventure-carousel .adventure-level:not(.is-current) .adventure-level__image-wrap img {
+    filter: saturate(.62) brightness(.62) drop-shadow(0 22px 20px #02131f9c);
+}
+
+.main-menu-page .adventure-carousel .adventure-level__copy {
+    margin-top: -25px;
+}
+
+.main-menu-page .adventure-level__number {
+    color: #ffd278;
+    border-bottom-color: #f3bc65b5;
+    font-size: 10px;
+}
+
+.main-menu-page .adventure-carousel .adventure-level h2 {
+    margin: 13px 0 2px;
+    color: #fff8e7;
+    font-size: clamp(30px, 3.7vw, 49px);
+    text-shadow: 4px 5px 0 #041621, 0 8px 22px #041621;
+}
+
+.main-menu-page .adventure-carousel .adventure-level__copy p {
+    margin-top: 10px;
+}
+
+.main-menu-page .adventure-carousel__arrow {
+    width: 66px;
+    min-height: 66px;
+    margin-top: -85px;
+    color: #ffe4a6;
+    border: 1px solid #94c0b97d;
+    border-radius: 50%;
+    background: #113b4bcc;
+    box-shadow: 0 0 0 7px #94c0b917, 0 15px 30px #03141d77;
+}
+
+.main-menu-page .adventure-carousel__arrow:hover {
+    background: #1f5963;
+    box-shadow: 0 0 0 8px #f9c97830, 0 15px 30px #03141d77;
+}
+
+.main-menu-page .menu-dashboard {
+    padding-top: 76px;
+    padding-bottom: 80px;
+    background: linear-gradient(#081d2c, #0b2838 65%, #0c2535);
+}
+
+.menu-learning { max-width: 1240px; margin: 0 auto 70px; }
+
+.menu-learning__heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 28px;
+    margin-bottom: 26px;
+}
+
+.menu-learning__heading h2 {
+    margin: 10px 0 0;
+    color: #fff8e8;
+    font-size: clamp(28px, 3vw, 43px);
+    letter-spacing: -.04em;
+    line-height: 1.1;
+}
+
+.menu-learning__heading p {
+    max-width: 300px;
+    margin: 0 0 2px;
+    color: #a8c6c4;
+    font-size: 13px;
+    line-height: 1.65;
+}
+
+.menu-learning__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.menu-learning__item {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+    padding: 26px 28px 27px;
+    border: 1px solid #7eb3aa38;
+    border-radius: 18px;
+    background: radial-gradient(circle at 85% 10%, #75b79b20, transparent 41%), #103444;
+    box-shadow: 0 18px 35px #03141d3b;
+}
+
+.menu-learning__item::before {
+    position: absolute;
+    top: 0;
+    left: 28px;
+    width: 62px;
+    height: 3px;
+    background: #f3c475;
+    content: '';
+}
+
+.menu-learning__index {
+    color: #eec17a;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: .17em;
+}
+
+.menu-learning__item img {
+    display: block;
+    width: 72px;
+    height: 72px;
+    margin: 25px 0 15px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 8px 10px #03141d80);
+}
+
+.menu-learning__item h3 {
+    margin: 0 0 8px;
+    color: #fff5dc;
+    font-size: 23px;
+}
+
+.menu-learning__item p {
+    margin: 0;
+    color: #b6d0cc;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.menu-learning__item code {
+    color: #ffe19e;
+    font-size: 12px;
+}
+
+.main-menu-page .menu-resources {
+    position: relative;
+    overflow: hidden;
+    max-width: 1240px;
+    min-height: 180px;
+    margin: 0 auto;
+    padding: 32px clamp(24px, 4vw, 50px);
+    border: 1px solid #dfc17f6b;
+    border-radius: 20px;
+    background: linear-gradient(110deg, #1b4850, #173c49 65%, #244b48);
+    box-shadow: 0 20px 40px #03141d50;
+}
+
+.main-menu-page .menu-resources::before {
+    position: absolute;
+    right: -70px;
+    bottom: -150px;
+    width: 350px;
+    aspect-ratio: 1;
+    border: 1px solid #ffdc8c3d;
+    border-radius: 50%;
+    box-shadow: 0 0 0 45px #ffdc8c0a, 0 0 0 90px #ffdc8c08;
+    content: '';
+    pointer-events: none;
+}
+
+.main-menu-page .menu-resources > * { position: relative; z-index: 1; }
+.main-menu-page .menu-resources h2 { font-size: clamp(25px, 2.5vw, 34px); }
+.main-menu-page .menu-resources p { margin-top: 9px; }
+
+.main-menu-page .menu-button {
+    padding: 15px 22px;
+    border: 0;
+    border-radius: 9px;
+    background: #f4cb79;
+    box-shadow: 0 5px 0 #8c642f, 0 14px 24px #03141d66;
+    font-size: 14px;
+    transition: transform .15s ease, background .15s ease;
+}
+
+@media (max-width: 900px) {
+    .main-menu-page .adventure-carousel .adventure-islands { height: 520px; }
+    .main-menu-page .adventure-carousel .adventure-level__image-wrap { height: clamp(230px, 34vw, 330px); }
+}
+
+@media (max-width: 720px) {
+    .main-menu-page .adventure-world { padding: 38px 13px 48px; }
+    .main-menu-page .adventure-world__intro .adventure-eyebrow::before,
+    .main-menu-page .adventure-world__intro .adventure-eyebrow::after { width: 12px; margin-inline: 7px; }
+    .main-menu-page .adventure-world__intro h1 { font-size: clamp(30px, 7.2vw, 45px); }
+    .main-menu-page .adventure-world__intro p { max-width: 36ch; }
+    .main-menu-page .adventure-carousel { grid-template-columns: 46px minmax(0, 1fr) 46px; gap: 0; margin-top: 22px; }
+    .main-menu-page .adventure-carousel__vortex { top: 5%; width: min(70vw, 360px); }
+    .main-menu-page .adventure-carousel .adventure-islands { height: 450px; }
+    .main-menu-page .adventure-carousel .adventure-level__image-wrap { height: clamp(200px, 47vw, 290px); }
+    .main-menu-page .adventure-carousel .adventure-level__copy { margin-top: -4px; }
+    .main-menu-page .adventure-carousel .adventure-level h2 { font-size: clamp(25px, 5vw, 36px); }
+    .main-menu-page .adventure-carousel__arrow { width: 42px; min-height: 42px; margin-top: -110px; box-shadow: 0 0 0 4px #94c0b917, 0 8px 20px #03141d77; }
+    .main-menu-page .adventure-carousel__arrow span { font-size: 36px; }
+    .main-menu-page .menu-dashboard { padding: 54px 20px 60px; }
+    .menu-learning { margin-bottom: 46px; }
+    .menu-learning__heading { display: block; }
+    .menu-learning__heading p { margin-top: 13px; }
+    .menu-learning__grid { grid-template-columns: 1fr; }
+    .menu-learning__item { display: grid; grid-template-columns: 68px 1fr; column-gap: 16px; padding: 20px; }
+    .menu-learning__index { grid-column: 1 / -1; }
+    .menu-learning__item img { grid-row: 2 / 5; width: 64px; height: 64px; margin: 19px 0 0; }
+    .menu-learning__item h3 { align-self: end; margin-top: 15px; font-size: 20px; }
+    .menu-learning__item p { min-height: 0; }
+    .main-menu-page .menu-resources { align-items: stretch; gap: 20px; }
+    .main-menu-page .menu-button { width: fit-content; }
+}
+
+@media (max-width: 440px) {
+    .main-menu-page .adventure-world__intro .adventure-eyebrow { font-size: 9px; }
+    .main-menu-page .adventure-carousel .adventure-islands { height: 420px; }
+    .main-menu-page .adventure-carousel .adventure-level__image-wrap { height: 49vw; }
+    .main-menu-page .adventure-carousel .adventure-level h2 { font-size: 24px; }
+    .main-menu-page .adventure-carousel .adventure-level__copy p { min-width: 210px; padding: 8px 27px; }
+    .main-menu-page .adventure-carousel .adventure-play { min-width: 210px; font-size: 17px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .adventure-carousel__vortex::before,
+    .adventure-carousel__vortex::after,
+    .adventure-carousel__vortex span { animation: none; }
+    .main-menu-page .menu-button { transition: none; }
+}

@@ -8,19 +8,18 @@
     @include('partials.favicon')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="splash-page">
+<body class="splash-page home-page">
     <a class="splash-skip" href="#beranda">Lewati navigasi</a>
     @include('partials.public-navbar', ['activePublicNav' => 'home'])
     <main id="beranda">
         <section class="splash-hero" aria-labelledby="hero-title">
             <div class="splash-container splash-hero__grid">
                 <div class="splash-hero__copy">
-                    <span class="splash-kicker"><i aria-hidden="true"></i> MISI KECIL. PERUBAHAN BESAR.</span>
+                    <span class="splash-kicker"><i aria-hidden="true"></i> PYRORESCUE / PETUALANGAN PYTHON</span>
                     <h1 id="hero-title">Belajar Python.<br><em>Jadi pahlawan<br>hutan.</em></h1>
                     <p>Hutan Kalimantan membutuhkanmu. Jelajahi petanya, tulis kode pertamamu, dan bantu pemadam menyelesaikan misi penyelamatan.</p>
                     <div class="splash-actions"><a class="splash-button" href="{{ route('login') }}" data-no-page-loader><span aria-hidden="true">▶</span> Mulai Petualangan</a><a class="splash-text-link" href="#tentang">Kenali PyroRescue ↓</a></div>
                     <p class="splash-hero__note">Baru belajar coding? Mulai dari satu baris sederhana.</p>
-                    <div class="splash-hero__tags"><span>Python untuk pemula</span><span>Misi interaktif</span><span>Nuansa Kalimantan</span></div>
                 </div>
                 <div class="splash-world home-art" aria-label="Logo PyroRescue dan karakter pemadam hutan">
                     <img class="home-art__logo" src="{{ asset('assets/ui/logo-pyrorescue.webp') }}" alt="PyroRescue" width="580" height="180" fetchpriority="high">
@@ -46,9 +45,9 @@
             <section class="splash-lessons splash-container" id="materi" aria-labelledby="lessons-title">
                 <div class="splash-section-head"><div><span class="splash-kicker">BEKAL UNTUK MENYELAMATKAN HUTAN</span><h2 id="lessons-title">Mulai sederhana. Terus berkembang.</h2></div><p>Kenali konsep Python<br>melalui tantangan di dalam game.</p></div>
                 <div class="splash-lessons__grid">
-                    <article><img src="{{ asset('assets/ui/concept-variable.webp') }}" alt="" loading="lazy" width="80" height="80"><span>01 / VARIABEL</span><h3>Simpan bekalmu</h3><p>Kenali cara menyimpan, mengubah, dan menggunakan nilai untuk mengatur persediaan air.</p><code>isi_air = 3</code></article>
-                    <article><img src="{{ asset('assets/ui/concept-loop.webp') }}" alt="" loading="lazy" width="80" height="80"><span>02 / PERULANGAN</span><h3>Ulangi aksimu</h3><p>Gunakan for dan range untuk menyemprot api beberapa kali dengan kode yang lebih ringkas.</p><code>for i in range(3):</code></article>
-                    <article><img src="{{ asset('assets/ui/concept-conditional.webp') }}" alt="" loading="lazy" width="80" height="80"><span>03 / PERCABANGAN · SEGERA HADIR</span><h3>Tentukan pilihanmu</h3><p>Kenali if dan else untuk memilih tindakan berdasarkan kondisi yang kamu temui.</p><code>if isi_air &gt; 0:</code></article>
+                    <article><img src="{{ asset('assets/ui/concept-variable.webp') }}" alt="" loading="lazy" width="80" height="80"><span>01 / MATERI VARIABEL</span><h3>Simpan bekalmu</h3><p>Atur dan pindahkan persediaan air dengan variabel agar tim pemadam selalu siap.</p></article>
+                    <article><img src="{{ asset('assets/ui/concept-loop.webp') }}" alt="" loading="lazy" width="80" height="80"><span>02 / MATERI PERULANGAN</span><h3>Ulangi aksimu</h3><p>Gunakan perulangan untuk menyemprot titik api berkali-kali dengan kode ringkas.</p></article>
+                    <article><img src="{{ asset('assets/ui/concept-conditional.webp') }}" alt="" loading="lazy" width="80" height="80"><span>03 / MATERI PERCABANGAN</span><h3>Tentukan pilihanmu</h3><p>Gunakan kondisi untuk memilih jalan dan menyelamatkan bekantan dengan aman.</p></article>
                 </div>
             </section>
         </div>

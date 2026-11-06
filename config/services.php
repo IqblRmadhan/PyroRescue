@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'elevenlabs' => [
+        'key' => env('ELEVENLABS_API_KEY'),
+        'ca_bundle' => env('ELEVENLABS_CA_BUNDLE'),
+    ],
+
 ];
