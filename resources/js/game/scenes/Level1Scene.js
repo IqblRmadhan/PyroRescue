@@ -20,6 +20,7 @@ import {
 } from '../levels/level1/Level1Assets.js';
 import {
     getLevel1ActionTiles,
+    getLevel1GridStyle,
     getTerrain,
     isOnTile,
     isWalkable,
@@ -194,8 +195,9 @@ export default class Level1Scene extends GameSceneBase {
     }
 
     drawGrid() {
+        const gridStyle = getLevel1GridStyle();
         const grid = this.add.graphics().setDepth(5);
-        grid.lineStyle(1, 0x17382d, 0.22);
+        grid.lineStyle(gridStyle.width, gridStyle.color, gridStyle.alpha);
 
         for (let x = 0; x <= level1Map.width; x += level1Map.tileSize) {
             grid.lineBetween(x, 0, x, level1Map.height);
@@ -365,8 +367,8 @@ export default class Level1Scene extends GameSceneBase {
                 if (isOnTile(this.playerColumn, this.playerRow, level1Map.finish)) {
                     const missionSuccess = this.challengeNumber >= 3 && this.hasDeliveredWater;
                     return { status: 'finish', reachedFinish: true, missionSuccess,
-                        message: missionSuccess ? 'FINISH tercapai. Evaluasi misi selesai.'
-                            : 'FINISH tercapai, tetapi tiga challenge dan evaluasi belum selesai.' };
+                        message: missionSuccess ? 'FINISH tercapai. Level 1 selesai.'
+                            : 'FINISH tercapai, tetapi tiga challenge belum selesai.' };
                 }
                 continue;
             }
@@ -449,13 +451,13 @@ export default class Level1Scene extends GameSceneBase {
             return {
                 status: 'success',
                 missionSuccess: true,
-                message: `Berhasil! Pos 2 menerima ${this.postWater} unit air. Lanjutkan ke evaluasi di FINISH.`,
+                message: `Berhasil! Pos 2 menerima ${this.postWater} unit air. Lanjutkan ke FINISH untuk menyelesaikan level.`,
             };
         }
 
         if (this.challengeNumber === 4 && isOnTile(this.playerColumn, this.playerRow, level1Map.finish)) {
             return { status: 'finish', reachedFinish: true, missionSuccess: this.hasDeliveredWater,
-                message: 'FINISH tercapai. Evaluasi misi selesai.' };
+                message: 'FINISH tercapai. Level 1 selesai.' };
         }
 
         return {
@@ -497,8 +499,8 @@ export default class Level1Scene extends GameSceneBase {
     }
 
     async fillWater(amount) {
-        if (!Number.isSafeInteger(amount) || amount < 0 || amount > this.requiredWater || amount > 5) {
-            return { success: false, message: `Ambil tepat ${this.requiredWater} unit air. Kapasitas tangki maksimal 5 unit.` };
+        if (!Number.isSafeInteger(amount) || amount < 0 || amount > 5) {
+            return { success: false, message: 'Kapasitas tangki maksimal 5 unit air.' };
         }
         if (!isOnTile(this.playerColumn, this.playerRow, level1Map.waterAction)) {
             return {
@@ -516,7 +518,7 @@ export default class Level1Scene extends GameSceneBase {
             await this.playPumpCycle();
             const isLastCycle = cycle === amount;
             this.setWater(cycle, { suppressTargetAudio: isLastCycle });
-            if (!isLastCycle) this.onAudio('water');
+            this.onAudio('water');
 
             if (cycle < amount) {
                 await this.wait(pumpCyclePause);

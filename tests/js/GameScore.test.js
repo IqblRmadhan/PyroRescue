@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CODE_ERROR_PENALTY, COLLISION_PENALTY, deductScore, getMistakePenalty, starsForScore, starsForFinish, badgeForScore, canFinishLevel, getLevelCompletionMessage } from '../../resources/js/game/core/GameScore.js';
+import { CODE_ERROR_PENALTY, COLLISION_PENALTY, deductScore, getMistakePenalty, starsForScore, starsForFinish, badgeForScore, canFinishLevel, getLevelCompletionMessage, getLevelCompletionAchievementKey, isFirstLevelCompletion } from '../../resources/js/game/core/GameScore.js';
 
 test('wrong code and blocked movement reduce score without dropping below zero', () => {
     assert.equal(deductScore(100, CODE_ERROR_PENALTY), 95);
@@ -13,16 +13,17 @@ test('training challenges encourage experiments without full HP penalties', () =
         assert.equal(getMistakePenalty(levelNumber, 1, false), 0);
         assert.equal(getMistakePenalty(levelNumber, 3, true), 5);
     }
-    assert.equal(getMistakePenalty(1, 4, false), CODE_ERROR_PENALTY);
+    assert.equal(getMistakePenalty(1, 4, false), 0);
+    assert.equal(getMistakePenalty(1, 4, true), CODE_ERROR_PENALTY);
     assert.equal(getMistakePenalty(2, 4, false), CODE_ERROR_PENALTY);
     assert.equal(getMistakePenalty(2, 4, true), COLLISION_PENALTY);
     assert.equal(getMistakePenalty(3, 4, true), COLLISION_PENALTY);
 });
 
-test('taking more than the requested water in Level 1 costs five points', () => {
-    assert.equal(getMistakePenalty(1, 1, false, true), CODE_ERROR_PENALTY);
-    assert.equal(deductScore(100, getMistakePenalty(1, 1, false, true)), 95);
-    assert.equal(getMistakePenalty(1, 2, false, true), CODE_ERROR_PENALTY);
+test('taking more than the requested water in Level 1 follows training rules', () => {
+    assert.equal(getMistakePenalty(1, 1, false, true), 0);
+    assert.equal(deductScore(100, getMistakePenalty(1, 1, false, true)), 100);
+    assert.equal(getMistakePenalty(1, 2, false, true), 0);
     assert.equal(getMistakePenalty(1, 1, false), 0);
     assert.equal(getMistakePenalty(2, 1, false, true), 0);
 });
@@ -34,7 +35,22 @@ test('every completed level earns a badge, with quality determined only by score
     assert.equal(badgeForScore(3, 10).title, 'Arsitek Logika Python');
 });
 
-test('FINISH requires all training challenges and successful evaluation', () => {
+test('each level has one completion achievement key for duplicate notification filtering', () => {
+    assert.equal(getLevelCompletionAchievementKey(1), 'supply');
+    assert.equal(getLevelCompletionAchievementKey(2), 'shield');
+    assert.equal(getLevelCompletionAchievementKey(3), 'rescue');
+    assert.equal(getLevelCompletionAchievementKey(4), null);
+});
+
+test('completion badge notification only appears before the level badge has been earned', () => {
+    const earned = new Set(['supply']);
+
+    assert.equal(isFirstLevelCompletion(1, earned), false);
+    assert.equal(isFirstLevelCompletion(2, earned), true);
+    assert.equal(isFirstLevelCompletion(4, earned), false);
+});
+
+test('FINISH requires every stage, with Level 1 completing without evaluation', () => {
     const success = { reachedFinish: true, missionSuccess: true };
     assert.equal(canFinishLevel(new Set([1, 2, 3]), 4, success), true);
     assert.equal(canFinishLevel(new Set([1, 3]), 4, success), false);

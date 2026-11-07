@@ -171,12 +171,12 @@ export default class CodeValidator {
                 const addedWater = Number((waterAddition || compoundAddition)[1]);
                 if (challengeNumber === 2 && hasAddition) {
                     result.exceededWaterTarget = true;
-                    result.message = 'Pos 1 cukup menambah air satu kali. Tangki sudah mencapai kapasitas 5 unit; tambahan lagi mengurangi nilai.';
+                    result.message = 'Pos 1 cukup menambah air satu kali. Tangki sudah mencapai kapasitas 5 unit, sehingga tambahan ditolak tanpa mengurangi HP.';
                     return result;
                 }
                 if (challengeNumber === 2 && addedWater > 2) {
                     result.exceededWaterTarget = true;
-                    result.message = 'Pos 1 hanya menambah 2 unit ke tangki berisi 3. Tangki maksimal 5 unit; tambahan berlebih mengurangi nilai.';
+                    result.message = 'Pos 1 hanya menambah 2 unit ke tangki berisi 3. Tangki maksimal 5 unit, sehingga tambahan berlebih ditolak tanpa mengurangi HP.';
                     return result;
                 }
                 if (challengeNumber !== 2 || addedWater !== 2) {
@@ -197,7 +197,7 @@ export default class CodeValidator {
                 }
                 if (challengeNumber >= 2) {
                     result.message = challengeNumber === 4
-                        ? 'Pada evaluasi, gunakan perintah gerak menuju FINISH.'
+                        ? 'Pada tahap FINISH Level 1, gunakan perintah gerak.'
                         : challengeNumber === 2
                             ? 'Gunakan isi_air += 2 agar nilai lama dibaca sebelum ditambah.'
                             : 'Di Pos 2, mulai dengan air_pos = 0, tambahkan isi_air, lalu kosongkan tangki dengan isi_air = 0.';
@@ -206,9 +206,9 @@ export default class CodeValidator {
 
                 water = Number(waterAssignment[1]);
 
-                if (water > requiredWater) {
+                if (water > 5) {
                     result.exceededWaterTarget = true;
-                    result.message = `Di pompa, ambil tepat ${requiredWater} unit air. Tangki maksimal 5 unit; mengambil lebih dari target mengurangi nilai.`;
+                    result.message = 'Kapasitas pompa maksimal 5 unit air.';
                     return result;
                 }
                 if (!Number.isSafeInteger(water)) {
@@ -287,7 +287,7 @@ export default class CodeValidator {
             }
 
             result.message = challengeNumber === 4
-                ? 'Pada evaluasi, gunakan perintah gerak untuk mencapai FINISH.'
+                ? 'Pada tahap FINISH Level 1, gunakan perintah gerak untuk mencapainya.'
                 : challengeNumber === 3
                     ? 'Di Pos 2, tulis air_pos = 0, air_pos += isi_air, lalu isi_air = 0.'
                     : challengeNumber === 2

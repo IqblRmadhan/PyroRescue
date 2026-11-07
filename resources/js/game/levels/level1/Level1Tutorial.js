@@ -11,7 +11,7 @@ export const level1TutorialSteps = [
         eyebrow: '02 / STATUS',
         title: 'Pantau air dan HP',
         text: 'Angka di samping tetes air menunjukkan isi tangki. Bar HP dimulai dari 100 dan menentukan kualitas badge. Checklist di bawah judul challenge menunjukkan target yang harus diselesaikan.',
-        note: 'Pada challenge latihan, kode salah tidak mengurangi HP dan tabrakan mengurangi 5 HP. Penalti penuh hanya berlaku saat evaluasi.',
+        note: 'Sepanjang Level 1, kode salah tidak mengurangi HP dan tabrakan mengurangi 5 HP. Level ini tidak memiliki evaluasi.',
     },
     {
         target: '#code-editor',
@@ -75,7 +75,7 @@ export const level1TutorialSteps = [
         mapFocus: 'finish',
         eyebrow: '10 / FINISH',
         title: 'Akhiri misi di FINISH',
-        text: 'Selesaikan ketiga challenge dan evaluasi sebelum menuju FINISH. Semua misi yang tuntas membuka level berikutnya, berapa pun sisa HP. Persentase hanya menentukan kualitas badge yang muncul dari kanan layar.',
+        text: 'Selesaikan ketiga challenge lalu menuju FINISH. Semua misi yang tuntas membuka level berikutnya, berapa pun sisa HP. Persentase hanya menentukan kualitas badge yang muncul dari kanan layar.',
         note: 'Kesalahan saat latihan tidak langsung menghukum percobaan kode. Kamera kembali ke pemadam setelah Cara Bermain ditutup.',
     },
 ];

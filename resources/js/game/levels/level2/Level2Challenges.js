@@ -6,7 +6,7 @@ import { level2Map } from './Level2Map.js';
 const challenges = {
     1: {
         title: 'Challenge 1 - Mengenal Semprotan',
-        effect: 'semprot() memanggil satu aksi menyemprot. Dua aksi penyemprotan memadamkan api Challenge 1 dan air di tangki berkurang otomatis.',
+        effect: 'Di game, tiap semprot() menjalankan satu aksi dan mengurangi satu unit air. Jumlah yang diperlukan terlihat pada checklist dan ikon api.',
         description: 'Isi tangki dengan 6 unit air, lanjutkan ke Challenge 1, lalu jalankan semprot() dua kali untuk memadamkan api.',
         texture: 'fireC1',
         requiredWater: 2,
@@ -15,8 +15,8 @@ const challenges = {
             { key: 'location', label: 'Pergi ke penanda api tengah' },
             { key: 'fire', label: 'Padamkan api dengan 2 semprotan' },
         ],
-        example: 'semprot()\nsemprot()',
-        lesson: 'semprot() adalah aksi penyemprotan dalam game. Karena api Challenge 1 membutuhkan dua semprotan, tulis aksi yang sama pada dua baris. Setiap aksi mengurangi 1 unit air dalam tangki secara otomatis.',
+        example: 'print("Siap")\nprint("Siap")',
+        lesson: 'Setiap baris perintah menjalankan satu aksi. Pada contoh Python umum, dua baris print menghasilkan dua keluaran. Di PyroRescue, satu pemanggilan semprot() menghasilkan satu semprotan dan mengurangi satu unit air. Hitung jumlah aksi yang diminta pada checklist.',
         hints: [
             'Datangi pompa bertanda biru terlebih dahulu. Gunakan isi_air untuk mengisi 6 unit; api pertama memerlukan dua panggilan semprot().',
             'Dari awal challenge: kanan(17), isi tangki dengan 6 unit air, bawah(3), kanan(2), lalu tulis semprot() pada dua baris. Jalankan tiap perintah sesuai urutan.',
@@ -25,7 +25,7 @@ const challenges = {
     },
     2: {
         title: 'Challenge 2 - Mengulang Semprotan',
-        effect: 'Di game: datangi penanda Challenge 2, lalu padamkan api dengan 4 kali semprotan.',
+        effect: 'Di game, perulangan dapat menjalankan aksi semprot() beberapa kali dari satu blok kode. Banyaknya giliran perlu sesuai kebutuhan api.',
         description: 'Pergi ke Challenge 2 dan gunakan for i in range(4): untuk menjalankan empat semprotan melalui perulangan.',
         texture: 'fireC2',
         requiredWater: 4,
@@ -33,8 +33,8 @@ const challenges = {
             { key: 'location', label: 'Pergi ke penanda api kanan atas' },
             { key: 'fire', label: 'Padamkan api menggunakan perulangan dengan 4 semprotan' },
         ],
-        example: 'for i in range(4):\n    semprot()',
-        lesson: 'for memulai perulangan, i menjadi variabel penghitung, dan range(4) menjalankan blok sebanyak 4 kali. Setelah tanda (:), baris berikutnya harus memakai indentasi. Tekan Tab untuk membuat indentasi sebelum semprot().',
+        example: 'for nomor in range(3):\n    print(nomor)',
+        lesson: 'for mengulang blok kode. range(3) menghasilkan tiga giliran dengan nilai 0, 1, dan 2; nomor berubah pada tiap giliran. Tanda : membuka blok, dan empat spasi menandai baris di dalamnya. Di PyroPad, tekan Tab setelah : untuk membuat indentasi. Sesuaikan banyak giliran dengan kebutuhan misi.',
         hints: [
             'Kembali ke jalan utama, lalu ikuti jalan atas ke kanan. Gunakan for dan range() untuk empat semprotan; baris semprot() harus menjorok ke kanan.',
             'Dari awal challenge: kiri(2), atas(6), kanan(13), bawah(2), kanan(4). Lalu tulis for i in range(4): dan tekan Tab untuk memberi indentasi pada semprot() di baris berikutnya.',
@@ -43,7 +43,7 @@ const challenges = {
     },
     3: {
         title: 'Challenge 3 - Variabel dalam Perulangan',
-        effect: 'Di game: datangi penanda Challenge 3, lalu padamkan api dengan 3 kali semprotan.',
+        effect: 'Di game, variabel jumlah_semprot dapat dibaca oleh range() untuk menentukan banyaknya semprotan. Tentukan nilainya dari kebutuhan api.',
         description: 'Isi ulang 3 unit air di pompa bawah, lalu pergi ke api kanan bawah. Simpan jumlah_semprot = 3 dan gunakan nilainya dalam range().',
         texture: 'fireC3',
         requiredWater: 3,
@@ -52,8 +52,8 @@ const challenges = {
             { key: 'location', label: 'Pergi ke penanda api kanan bawah' },
             { key: 'fire', label: 'Padamkan api dengan variabel + for: 3 semprotan' },
         ],
-        example: 'jumlah_semprot = 3\nfor i in range(jumlah_semprot):\n    semprot()',
-        lesson: 'isi_air menyimpan jumlah air di dalam tangki. Variabel jumlah_semprot menyimpan banyaknya iterasi. range(jumlah_semprot) membaca nilai 3, jadi semprot() dijalankan tiga kali.',
+        example: 'jumlah_sapaan = 2\nfor nomor in range(jumlah_sapaan):\n    print("Halo")',
+        lesson: 'range() juga dapat membaca variabel. Pada contoh, jumlah_sapaan bernilai 2 sehingga teks ditampilkan dua kali. Jika nilainya berubah, banyak pengulangan ikut berubah tanpa menulis ulang blok for. Dalam misi, nilai variabel pengulang harus mengikuti kebutuhan api.',
         hints: [
             'Ikuti jalan menuju pompa bawah untuk mengisi 3 unit. Di api, simpan banyak semprotan dalam jumlah_semprot lalu gunakan variabel itu di range().',
             'Dari awal challenge: bawah(2), kanan(4), bawah(14), lalu isi_air = 3. Setelah itu atas(3), tulis jumlah_semprot = 3, for i in range(jumlah_semprot):, lalu semprot() berindentasi.',

@@ -269,7 +269,7 @@ test('physical audio loading does not block resume and retries failed files', as
         const fileName = url.split('/').pop();
         const total = (attempts.get(fileName) ?? 0) + 1;
         attempts.set(fileName, total);
-        if (fileName === 'music-loop.mp3' && total === 1) await firstLoadGate;
+        if (fileName === 'music-loop.wav' && total === 1) await firstLoadGate;
         return {
             ok: !(fileName === 'ui-click.wav' && total === 1),
             async arrayBuffer() { return { fileName }; },
@@ -291,7 +291,7 @@ test('physical audio loading does not block resume and retries failed files', as
 
     releaseFirstLoad();
     await firstPreload;
-    assert.deepEqual(started, ['music-loop.mp3']);
+    assert.deepEqual(started, ['music-loop.wav']);
     assert.equal(requestOptions.every((options) => options?.cache === 'force-cache'), true);
     assert.equal(attempts.get('ui-click.wav'), 1);
 
@@ -303,7 +303,7 @@ test('physical audio loading does not block resume and retries failed files', as
     assert.equal(attempts.get('ui-click.wav'), 2);
 });
 
-test('generated ElevenLabs audio is preferred and missing files use the original audio', async () => {
+test('audio files load directly from the main audio folder', async () => {
     class FakeAudioContext {
         constructor() {
             this.state = 'running';
@@ -319,11 +319,10 @@ test('generated ElevenLabs audio is preferred and missing files use the original
     const engine = createWebAudioEngine({
         AudioContextClass: FakeAudioContext,
         baseUrl: '/assets/audio',
-        generatedBaseUrl: '/assets/audio/elevenlabs',
         fetchFile: async (url) => {
             requested.push(url);
             return {
-                ok: !url.endsWith('/typing.mp3'),
+                ok: true,
                 async arrayBuffer() { return { url }; },
             };
         },
@@ -332,8 +331,7 @@ test('generated ElevenLabs audio is preferred and missing files use the original
     assert.equal(await engine.preloadCue('uiClick'), true);
     assert.equal(await engine.preloadCue('typing'), true);
     assert.deepEqual(requested, [
-        '/assets/audio/elevenlabs/ui-click.mp3',
-        '/assets/audio/elevenlabs/typing.mp3',
+        '/assets/audio/ui-click.wav',
         '/assets/audio/typing.wav',
     ]);
 });
@@ -449,7 +447,7 @@ test('fire proximity starts one looping fire track and stops it when the player 
     assert.deepEqual(stopped, ['fire.wav']);
 });
 
-test('the full-volume mix boosts the master and plays every track at full source gain', async () => {
+test('the audio mix keeps the run cue softer than the other tracks', async () => {
     const gainNodes = [];
     const started = [];
 
@@ -508,12 +506,16 @@ test('the full-volume mix boosts the master and plays every track at full source
     engine.startBackground();
     engine.setFireNearby(true);
     engine.playCue('run');
+    engine.playCue('pump');
+    engine.playCue('water');
 
     assert.equal(gainNodes[0].gain.value, 1.35);
     assert.deepEqual(started, [
-        { fileName: 'music-loop.mp3', loop: true, volume: 1 },
+        { fileName: 'music-loop.wav', loop: true, volume: 1 },
         { fileName: 'fire.wav', loop: true, volume: 1 },
-        { fileName: 'run.wav', loop: false, volume: 1 },
+        { fileName: 'run.wav', loop: false, volume: 0.45 },
+        { fileName: 'pump.wav', loop: false, volume: 1.12 },
+        { fileName: 'water.wav', loop: false, volume: 1 },
     ]);
 
     engine.setMusicMuted(true);

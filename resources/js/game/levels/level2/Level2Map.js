@@ -53,7 +53,7 @@ export function getMapGridStyle(sceneKey = 'Level2Scene') {
     if (sceneKey === 'Level3Scene') {
         return { width: 2, color: 0x17382d, alpha: 0.4 };
     }
-    return { width: 1, color: 0x17382d, alpha: 0.22 };
+    return { width: 1.5, color: 0x17382d, alpha: 0.3 };
 }
 
 export function isLevel2Walkable(column, row) {

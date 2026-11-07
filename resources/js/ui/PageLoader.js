@@ -13,8 +13,8 @@ export function initPageLoader() {
                 <span class="page-loader__eyebrow">MENU UTAMA</span>
                 <img src="/assets/ui/logo-pyrorescue.webp" alt="PyroRescue" width="210" height="70">
                 <div class="page-loader__track" aria-hidden="true"><span class="page-loader__runner"></span></div>
-                <strong>Menyiapkan petualanganmu...</strong>
-                <span class="page-loader__hint">Pemadam sedang menuju misi berikutnya</span>
+                <strong>Memuat permainan...</strong>
+                <span class="page-loader__hint">Menyiapkan aset dan halaman tujuan</span>
                 <div class="page-loader__route" aria-hidden="true"><span>MASUK</span><span>PETA</span><span>MISI</span></div>
                 <div class="page-loader__progress" aria-hidden="true"><span></span></div>
             </div>`;

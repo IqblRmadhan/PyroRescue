@@ -27,12 +27,21 @@ test('isi_air must contain exactly the amount requested by Challenge 1', () => {
             commands: [{ type: 'setWater', amount: water }],
         });
     }
-    for (const water of [4, 5, 6, 10]) {
+    for (const water of [4, 5]) {
+        const result = validator.validateVariable(`isi_air = ${water}`, 3);
+        assert.equal(result.syntaxValid, true);
+        assert.equal(result.missionSuccess, false);
+        assert.deepEqual(result.actions, {
+            water,
+            commands: [{ type: 'setWater', amount: water }],
+        });
+    }
+    for (const water of [6, 10]) {
         const result = validator.validateVariable(`isi_air = ${water}`, 3);
         assert.equal(result.syntaxValid, false);
         assert.equal(result.exceededWaterTarget, true);
         assert.equal(result.actions, null);
-        assert.match(result.message, /3 unit/);
+        assert.match(result.message, /5 unit/);
     }
 });
 
@@ -208,7 +217,7 @@ test('unsupported movement and more than 120 commands are rejected', () => {
     assert.equal(tooLong.actions, null);
 });
 
-test('Level 1 evaluation accepts movement to FINISH and rejects new assignments', () => {
+test('Level 1 FINISH accepts movement and rejects new assignments without an evaluation', () => {
     const movement = validator.validateVariable('kanan(15)', 5, 4);
     assert.equal(movement.syntaxValid, true);
     assert.equal(movement.conceptValid, true);

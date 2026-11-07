@@ -3,7 +3,7 @@
     $navIsGuest = $isGuest ?? ! $navPlayer;
     $navPlayerName = $playerName ?? $navPlayer?->name ?? 'Pemain Tamu';
     $navCurrent = $currentNav ?? '';
-    $menuMusicFile = 'assets/audio/elevenlabs/menu-action-loop.mp3';
+    $menuMusicFile = 'assets/audio/menu-action-loop.wav';
 @endphp
 <header class="adventure-topbar">
     <a class="adventure-brand" href="{{ route('home') }}" aria-label="PyroRescue, ke beranda">

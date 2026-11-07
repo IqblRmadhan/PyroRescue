@@ -64,6 +64,10 @@ export function getLevel1ActionTiles(map) {
     };
 }
 
+export function getLevel1GridStyle() {
+    return { width: 1.5, color: 0x17382d, alpha: 0.3 };
+}
+
 export function getTerrain(column, row) {
     return level1Map.terrain[row]?.[column] ?? '~';
 }

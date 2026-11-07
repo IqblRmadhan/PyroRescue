@@ -35,6 +35,14 @@ test('one grid step moves exactly 40 pixels', () => {
     assert.equal(next.y - start.y, 0);
 });
 
+test('Level 1 grid is slightly thicker without covering the map', () => {
+    assert.deepEqual(Level1Map.getLevel1GridStyle(), {
+        width: 1.5,
+        color: 0x17382d,
+        alpha: 0.3,
+    });
+});
+
 test('player respawns on the left-bottom brown road facing north', () => {
     assert.deepEqual(level1Map.start, {
         column: 4,

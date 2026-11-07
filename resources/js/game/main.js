@@ -42,7 +42,21 @@ import {
     level2TutorialSteps,
     level3TutorialSteps,
 } from './levels/level1/Level1Tutorial.js';
-import { deductScore, getMistakePenalty, starsForFinish, badgeForScore, canFinishLevel, getLevelCompletionMessage } from './core/GameScore.js';
+import {
+    deductScore,
+    getMistakePenalty,
+    starsForFinish,
+    badgeForScore,
+    canFinishLevel,
+    getLevelCompletionMessage,
+    getLevelCompletionAchievementKey,
+    isFirstLevelCompletion,
+} from './core/GameScore.js';
+import {
+    getDebugStoryButtonPresentation,
+    readDebugStoryDisabled,
+    setDebugStoryDisabled,
+} from './ui/DebugStoryPreference.js';
 
 // 1. Ambil elemen halaman dan siapkan data challenge yang sedang dimainkan.
 const validator = new CodeValidator();
@@ -66,6 +80,7 @@ const debugPreviousMissionButton = document.getElementById('debug-previous-missi
 const debugSkipMissionButton = document.getElementById('debug-skip-mission');
 const debugSkipChallengeButton = document.getElementById('debug-skip-challenge');
 const debugAnswerButton = document.getElementById('debug-answer');
+const debugStoryToggleButton = document.getElementById('debug-story-toggle');
 const materialButton = document.getElementById('material-open');
 const feedback = document.getElementById('feedback');
 const feedbackMessage = document.getElementById('feedback-message');
@@ -148,9 +163,12 @@ const progressSync = gameContainer.dataset.progressUrl ? new ProgressSync({
     level: levelNumber,
     onStatus: showSaveStatus,
     onSaved: data => {
+        const completionAchievementKey = getLevelCompletionAchievementKey(levelNumber);
         for (const achievement of data.achievements ?? []) {
             if (!achievement.earned || earnedAchievementKeys.has(achievement.key)) continue;
             earnedAchievementKeys.add(achievement.key);
+            // Lencana penyelesaian sudah ditampilkan oleh showLevelResult().
+            if (achievement.key === completionAchievementKey) continue;
             achievementQueue.push(achievement);
         }
         showNextAchievement();
@@ -545,10 +563,6 @@ function renderMissionState(state = {}) {
         renderFireStatus(fireStatus, latestState.sprays, latestState.requiredWater);
     }
 
-    if (isLevel2) {
-        materialButton.hidden = currentChallenge === 4 || !latestState.atFire;
-    }
-
     if (isLevel3) {
         const visibleHud = new Set(latestState.hud ?? []);
         document.getElementById('hud-water').hidden = false;
@@ -596,6 +610,7 @@ function renderTargets() {
         return item;
     });
 
+    targetList.classList.toggle('target-list--compact', items.length > 3);
     targetList.replaceChildren(...items);
 }
 
@@ -625,8 +640,8 @@ function configureChallenge({ updateScene = true } = {}) {
     hideHint();
     const isEvaluation = hasEvaluation && currentChallenge === 4;
     prototypePage.classList.toggle('is-evaluation', isEvaluation);
+    materialButton.hidden = isEvaluation;
     hintButton.hidden = isEvaluation;
-    document.getElementById('code-suggestion-help').hidden = isEvaluation;
     editor.value = '';
     updateLineNumbers();
     renderTargets();
@@ -673,7 +688,10 @@ function showLevelResult(missionComplete = true) {
     } else if (progressSync) showSaveStatus(savingState);
     prototypePage.inert = true;
     (resultReplay.disabled ? resultTitle : resultReplay).focus();
-    if (missionComplete) showBadge(badge);
+    if (missionComplete && isFirstLevelCompletion(levelNumber, earnedAchievementKeys)) {
+        earnedAchievementKeys.add(getLevelCompletionAchievementKey(levelNumber));
+        showBadge(badge);
+    }
 }
 
 function advanceChallenge({ focusTarget = true, saveProgress = true } = {}) {
@@ -781,6 +799,23 @@ document.getElementById('tutorial-open')?.addEventListener('click', () => {
     gameTutorial.open(updateControls, { steps: tutorialSteps });
     updateControls();
 });
+
+function renderDebugStoryToggle() {
+    if (!debugStoryToggleButton) return;
+    const presentation = getDebugStoryButtonPresentation(readDebugStoryDisabled());
+    debugStoryToggleButton.textContent = presentation.label;
+    debugStoryToggleButton.setAttribute('aria-pressed', String(presentation.pressed));
+    debugStoryToggleButton.title = presentation.status;
+}
+
+debugStoryToggleButton?.addEventListener('click', () => {
+    const disabled = setDebugStoryDisabled(!readDebugStoryDisabled());
+    const presentation = getDebugStoryButtonPresentation(disabled);
+    renderDebugStoryToggle();
+    document.getElementById('editor-action-status').textContent = presentation.status;
+});
+renderDebugStoryToggle();
+
 missionFocusButton.addEventListener('click', () => {
     if (areControlsLocked()) return;
     gameAudio.play('uiClick');
@@ -880,8 +915,6 @@ const autocomplete = new CodeAutocomplete(
     editor,
     document.getElementById('code-suggestions'),
     createSuggestions(challengeDefinitions[1].requiredWater, 1),
-    document.getElementById('code-suggestion-help'),
-    document.getElementById('command-reference-list'),
 );
 
 // 4. Validasi dahulu, jalankan aksi, lalu tampilkan hasilnya.
@@ -915,7 +948,7 @@ async function runCode() {
         try {
             gameAudio.play('commandError');
             showCodeError(result.message);
-            const penalty = getMistakePenalty(levelNumber, currentChallenge, false, result.exceededWaterTarget);
+            const penalty = getMistakePenalty(levelNumber, currentChallenge, false);
             if (penalty > 0) await applyDamage(penalty);
         } finally {
             operationInProgress = false;
@@ -963,7 +996,9 @@ async function runCode() {
                 completedChallenges.add(currentChallenge);
                 if (progressSync && !debugProgressActive) void progressSync.save(currentChallenge);
             }
-            const reminder = 'FINISH belum dapat menyelesaikan level. Selesaikan challenge dan evaluasi aktif, lalu kembali ke FINISH.';
+            const reminder = levelNumber === 1
+                ? 'FINISH belum dapat menyelesaikan level. Selesaikan ketiga challenge, lalu kembali ke FINISH.'
+                : 'FINISH belum dapat menyelesaikan level. Selesaikan challenge dan evaluasi aktif, lalu kembali ke FINISH.';
             guideDialogue.start([{ message: reminder, state: 'instruction' }]);
             renderGuide(true);
             return;

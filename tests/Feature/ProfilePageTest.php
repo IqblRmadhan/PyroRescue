@@ -114,7 +114,7 @@ class ProfilePageTest extends TestCase
 
         $this->patch(route('profile.avatar.update'), [
             'avatar_type' => 'photo',
-            'avatar_photo' => UploadedFile::fake()->image('pemain.jpg', 200, 200),
+            'avatar_photo' => UploadedFile::fake()->createWithContent('pemain.jpg', 'not an image'),
         ])->assertSessionHasErrors('avatar_character');
         $this->patch(route('profile.avatar.update'), [
             'avatar_character' => 'tidak-ada',

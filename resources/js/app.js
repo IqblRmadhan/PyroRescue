@@ -12,6 +12,7 @@ import '../css/site-footer.css';
 import { initPageLoader, waitForStoryImages } from './ui/PageLoader.js';
 import { initMenuMusic } from './game/audio/MenuMusic.js';
 import { initPlayerPreferences } from './game/ui/PlayerPreferences.js';
+import { readDebugStoryDisabled } from './game/ui/DebugStoryPreference.js';
 
 initPlayerPreferences();
 
@@ -91,7 +92,7 @@ if (isGamePage) {
             const levelNumber = document.getElementById('game-container').dataset.level;
             const gamePage = document.getElementById('prototype-page');
             if (showLoader) {
-                pageLoader.show(`Menyiapkan peta Level ${levelNumber}...`, 'Memuat peta, karakter, dan animasi');
+                pageLoader.show(`Memuat Level ${levelNumber}...`, 'Menyiapkan peta, karakter, dan animasi');
             } else {
                 pageLoader.hide();
             }
@@ -107,8 +108,15 @@ if (isGamePage) {
     })();
 
     const storyElement = document.getElementById('level-story');
+    const gameContainer = document.getElementById('game-container');
+    const skipDisabledAdminStory = gameContainer?.dataset.debugAdmin === 'true'
+        && readDebugStoryDisabled();
 
-    if (storyElement) {
+    if (storyElement && skipDisabledAdminStory) {
+        storyElement.hidden = true;
+        document.getElementById('prototype-page').removeAttribute('inert');
+        startGame();
+    } else if (storyElement) {
         import('./game/ui/StoryIntro.js')
             .then(({ default: StoryIntro }) => {
                 storyElement.classList.add('story-entering');

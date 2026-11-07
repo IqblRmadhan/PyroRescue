@@ -29,7 +29,7 @@
   Carousel tetap memakai ketiga gambar pulau semula dan tombol panahnya;
   navigasi angka di bawah carousel dihapus.
 - Akun baru memulai dari Level 1. Level berikutnya terbuka setelah seluruh
-  challenge dan evaluasi level sebelumnya selesai, tanpa syarat nilai minimum.
+  seluruh tahap wajib level sebelumnya selesai, tanpa syarat nilai minimum.
   Tamu tidak memiliki kunci prasyarat.
 - `PlayerProgress` menghitung status level, bintang, dan sembilan pencapaian dari
   `user_level_progress`. Kolom `completed_challenges` menyimpan checkpoint
@@ -57,14 +57,24 @@ perintah. Pada layar kecil, map dan PyroPad disusun vertikal.
 Pemandu tampil sebagai dialog di bagian bawah layar, dengan karakter besar di
 kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuka.
 
-- `LearningPanel.js` membaca materi dari `Level*Challenges.js` untuk ketiga level. Pada Level 1: menyimpan 3 unit,
-  menambah 2 unit dengan `isi_air += 2` di Pos 1, lalu mengirim 5 unit dengan `air_pos += isi_air` dan mengosongkan tangki di Pos 2.
+- Workspace Level 1–3 memakai tampilan pusat kendali biru-hutan dengan kartu
+  misi terang, tombol Run hijau, tombol materi kuning, serta panel dan kontrol
+  transparan agar peta, misi, editor, dan aksi utama lebih mudah dibedakan.
+- Cerita pembuka menyediakan tombol Lewati Cerita, sedangkan tur Cara Bermain
+  menyediakan tombol Lewati. Keduanya juga tersedia untuk admin agar pengujian
+  dapat dipercepat tanpa melewati konten secara otomatis. Layar teks PyroPad
+  diberi jarak atas lebih besar agar bingkai perangkat terlihat lebih seimbang.
+- Footer debug admin menyediakan tombol Nonaktifkan Cerita. Pilihan disimpan di
+  browser sehingga cerita tetap tidak muncul setelah refresh dan saat admin
+  membuka level lain. Tombol berubah menjadi Aktifkan Cerita untuk memulihkannya.
+
+- `LearningPanel.js` membaca materi dari `Level*Challenges.js` untuk ketiga level. Baca Materi memakai contoh Python umum yang berbeda dari jawaban misi. Level 1 memperkenalkan integer, string, float, Boolean, assignment, dan operator sebelum Level 2 menjelaskan `for/range()` dan Level 3 menjelaskan percabangan.
 - Setelah Run gerakan selesai tepat di penanda challenge Level 1, kode gerakan
   diganti satu kali dengan `isi_air = ...`, `isi_air += ...`, atau tiga baris `air_pos = ...`, `air_pos += ...`, dan `isi_air = ...` sesuai challenge.
   Melewati penanda biru atau merah tidak mengganti kode. Isian juga tidak menimpa
   kode baru yang sedang diketik pemain selama gerakan berjalan.
-- Kamus perintah tersedia di popup Baca Materi. Klik tombol
-  perintah untuk mengganti penjelasan, termasuk dengan Enter atau Spasi lewat keyboard.
+- Kamus gerakan tersedia di popup Baca Materi. Klik tombol arah untuk mengganti
+  penjelasan, termasuk dengan Enter atau Spasi lewat keyboard. Saran kode editor tetap mengikuti challenge aktif.
 - `atas()`, `bawah()`, `kanan()`, dan `kiri()` merupakan perintah yang disediakan
   game. Materi membedakannya dari assignment Python.
 - Di Pos 2, pemain menginisialisasi `air_pos = 0`, menjalankan `air_pos += isi_air`,
@@ -77,7 +87,8 @@ kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuk
 - `MissionGuide.js` menentukan arahan menurut posisi dan keadaan misi terkini:
   menuju pompa, mengisi air, menuju Pos 1, menuju Pos 2, lalu FINISH.
 - Dialog pengerjaan Level 1 memakai konteks singkat dan bagian **Misi** yang
-  terpisah. Evaluasi Level 1 tetap memeriksa seluruh challenge di FINISH.
+  terpisah. Level 1 tidak memiliki evaluasi; FINISH hanya tersedia setelah
+  seluruh challenge selesai.
 - Setelah Run, pemandu menjelaskan aksi yang benar-benar selesai. Scene melaporkan
   tiap aksi berhasil melalui callback `onCommandComplete`; aksi yang gagal atau
   belum dijalankan tidak disebut berhasil. Teks kode disalin sebelum Run sehingga
@@ -295,8 +306,9 @@ kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuk
 
 - HUD memakai bar HP 0–100 sebagai tampilan nilai permainan. Pada Challenge
   1–3 di setiap level, kesalahan kode tidak mengurangi HP dan tabrakan mengurangi
-  5 HP. Evaluasi memakai penalti penuh: kode atau aksi salah mengurangi 5 HP,
-  sedangkan tabrakan mengurangi 10 HP satu kali dan menghentikan Run.
+  5 HP. Aturan yang sama berlaku sampai FINISH di Level 1 karena tidak ada
+  evaluasi. Evaluasi Level 2 dan 3 memakai penalti penuh: kode atau aksi salah
+  mengurangi 5 HP, sedangkan tabrakan mengurangi 10 HP satu kali dan menghentikan Run.
 - Saat tabrakan atau kode salah, karakter memerah selama 360 ms, kamera bergetar ringan selama
   220 ms, dan tepi peta memerah singkat. Dialog pemandu tidak dibuka.
   Preferensi reduced motion mematikan getaran dan mengurangi efek merah.
@@ -339,14 +351,14 @@ arahan sesuai posisi pemain. Tur tidak mengubah challenge atau progres akun.
 - Musik dan efek baru dapat dibuat melalui ElevenLabs memakai perintah
   `php artisan audio:generate-elevenlabs`. API key hanya dibaca server dari
   `ELEVENLABS_API_KEY` di `.env`. Petunjuk ada di `docs/11_ELEVENLABS_AUDIO.md`.
-- Hasil generasi MP3 disimpan di `public/assets/audio/elevenlabs` dan diputar
-  lebih dahulu. Efek suara WAV lama tetap menjadi cadangan jika MP3 efek
-  belum tersedia.
+- Hasil generasi disimpan sebagai WAV mono 22,05 kHz langsung di
+  `public/assets/audio`. Setiap nama hanya memiliki satu file aktif; subfolder
+  ElevenLabs dan salinan audio lama tidak digunakan lagi.
 - `GameAudio.js` memuat musik latar, ambience api berbasis jarak, dan efek
   suara dari `public/assets/audio` melalui Web Audio API. `fire.wav`
   merupakan hasil konversi `fire.mp3`.
-- Menu memakai hasil ElevenLabs `menu-action-loop.mp3`. Musik game memakai
-  `music-loop.mp3`; kedua file WAV musik lama telah dihapus. Tombol Musik di
+- Menu memakai hasil ElevenLabs `menu-action-loop.wav`. Musik game memakai
+  `music-loop.wav`. Tombol Musik di
   navbar menu dapat memutar atau menghentikannya. Browser mulai memainkan lagu
   setelah interaksi pertama jika autoplay belum diizinkan.
 - Pada Level 2, `fire.wav` berulang hanya ketika pemain berada dalam area
@@ -368,6 +380,8 @@ arahan sesuai posisi pemain. Tur tidak mengubah challenge atau progres akun.
   membuka versi baru agar pengaturan pemain sebelumnya tetap berlaku.
 - Scene hanya mengirim nama cue melalui callback `onAudio`; pembuatan dan
   pengaturan suara tetap menjadi tanggung jawab `GameAudio.js`.
+- Awan langit bergerak dan bayangannya memakai `MovingClouds.js` pada ketiga
+  level. Kabut rute Level 3 tetap merupakan objek misi terpisah.
 
 Contoh prototype awal di bawah tetap menjadi referensi dasar integrasi Phaser.
 
@@ -611,7 +625,7 @@ Kisi-kisi PyroPad: ChallengeStarterCode.js menyediakan kerangka dengan ... untuk
 
 Penyempurnaan arahan: checklist submisi diberi nomor, papan MISI dihapus (marker merah tetap ada), grid Level 3 memakai garis 1,5 px beropasitas 0,48. Arahan perjalanan hanya menjelaskan lokasi dan tujuan; instruksi serta kerangka kode muncul setelah tiba pada penanda pengerjaan. Potongan kode dialog memakai blok pre/code dengan textContent. Pengisian pompa hanya menganimasikan tambahan air, bukan seluruh isi akhir. Habitat terakhir berada di lahan cokelat pulau kiri atas: penanda (20,4), checkpoint (19,4).
 
-Level 1 terbaru: isi tepat 3 unit di pompa; pengisian berlebih ditolak dan mengurangi 5 poin, sedangkan kapasitas tangki tetap 5. Di Pos 1 tambahkan 2 dengan `isi_air += 2`. Di Pos 2 inisialisasi `air_pos = 0`, gunakan `air_pos += isi_air`, lalu kosongkan tangki dengan `isi_air = 0` dalam satu Run. Validator masih menerima bentuk kode lama untuk progres yang tersimpan. Evaluasi di FINISH hanya memakai gerakan karena nilai air telah diserahkan. Nilai akhir mengatur kualitas lencana; aturan membuka level berikutnya mengikuti syarat hasil yang diterapkan game.
+Level 1 terbaru: target pompa adalah tepat 3 unit, tetapi assignment 0–5 tetap dijalankan agar pemain dapat mencoba nilai berbeda; hanya nilai 3 yang menyelesaikan challenge. Nilai di atas kapasitas 5 ditolak tanpa mengurangi HP. Di Pos 1 tambahkan 2 dengan `isi_air += 2`. Di Pos 2 inisialisasi `air_pos = 0`, gunakan `air_pos += isi_air`, lalu kosongkan tangki dengan `isi_air = 0` dalam satu Run. Setiap unit air yang ditambahkan pada pompa Level 1–3 menjalankan satu siklus animasi dengan audio pompa dan air. Validator masih menerima bentuk kode lama untuk progres yang tersimpan. Level 1 tidak memiliki evaluasi; setelah tiga challenge selesai, pemain hanya perlu bergerak ke FINISH. Nilai akhir mengatur kualitas lencana; aturan membuka level berikutnya mengikuti syarat hasil yang diterapkan game.
 
 ## Akun pengujian
 

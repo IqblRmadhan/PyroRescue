@@ -164,8 +164,8 @@ export default class Level3Scene extends Level2Scene {
         return !this.routeFogCleared && shouldBlockLevel3RouteFog(challenge, phase);
     }
 
-    update() {
-        super.update();
+    update(time, delta) {
+        super.update(time, delta);
         this.postLabel?.setZoom(this.cameras.main.zoom);
         for (const label of this.locationLabels ?? []) label.setZoom(this.cameras.main.zoom);
         if (!this.routeFogTransitionActive) this.routeFog?.setVisible(this.isRouteFogLocked());

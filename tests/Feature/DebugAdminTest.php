@@ -23,6 +23,9 @@ class DebugAdminTest extends TestCase
             $this->get("/game/{$level}")->assertOk()
                 ->assertSee('data-debug-admin="true"', false)
                 ->assertSee('data-progress-url=""', false)
+                ->assertSee('id="story-skip"', false)
+                ->assertSee('id="debug-story-toggle"', false)
+                ->assertSee('Nonaktifkan Cerita')
                 ->assertSee('id="debug-answer"', false);
         }
         $this->postJson('/progress/challenge', ['level' => 1, 'challenge' => 1])->assertForbidden();

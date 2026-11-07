@@ -1,11 +1,12 @@
 export const CODE_ERROR_PENALTY = 5;
 export const COLLISION_PENALTY = 10;
 
-export function getMistakePenalty(levelNumber, challengeNumber, collision = false, exceededWaterTarget = false) {
-    if (Number(levelNumber) === 1 && [1, 2].includes(Number(challengeNumber)) && exceededWaterTarget) {
-        return CODE_ERROR_PENALTY;
-    }
-    if ([1, 2, 3].includes(Number(levelNumber)) && Number(challengeNumber) < 4) {
+export function getMistakePenalty(levelNumber, challengeNumber, collision = false) {
+    const level = Number(levelNumber);
+    const challenge = Number(challengeNumber);
+
+    // Level 1 tidak memiliki evaluasi. Seluruh alurnya memakai aturan latihan.
+    if (level === 1 || ([2, 3].includes(level) && challenge < 4)) {
         return collision ? CODE_ERROR_PENALTY : 0;
     }
 
@@ -37,12 +38,24 @@ export function badgeForScore(levelNumber, score) {
     };
 }
 
+export function getLevelCompletionAchievementKey(levelNumber) {
+    return { 1: 'supply', 2: 'shield', 3: 'rescue' }[Number(levelNumber)] ?? null;
+}
+
+export function isFirstLevelCompletion(levelNumber, earnedAchievementKeys) {
+    const completionKey = getLevelCompletionAchievementKey(levelNumber);
+    return Boolean(completionKey && !earnedAchievementKeys.has(completionKey));
+}
+
 export function getLevelCompletionMessage(levelNumber, score, hasAccount = true) {
     const tier = badgeForScore(levelNumber, score).tier;
     const outcome = levelNumber === 1 && !hasAccount
         ? 'Masuk atau buat akun untuk melanjutkan ke Level 2.'
         : levelNumber < 3 ? `Level ${levelNumber + 1} terbuka!` : 'Penyelamatan tuntas!';
-    return `Semua challenge dan evaluasi selesai. ${outcome} Lencana ${tier} diraih. Nilai hanya menentukan kualitas lencana.`;
+    const completion = levelNumber === 1
+        ? 'Semua challenge selesai dan FINISH tercapai.'
+        : 'Semua challenge dan evaluasi selesai.';
+    return `${completion} ${outcome} Lencana ${tier} diraih. Nilai hanya menentukan kualitas lencana.`;
 }
 
 export function canFinishLevel(completedChallenges, currentChallenge, outcome, levelNumber = 1) {

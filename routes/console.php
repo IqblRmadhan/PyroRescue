@@ -33,11 +33,11 @@ Artisan::command('audio:generate-elevenlabs {--list} {--type=} {--only=} {--forc
         return 1;
     }
 
-    $directory = public_path('assets/audio/elevenlabs');
+    $directory = public_path('assets/audio');
     if ($this->option('list')) {
         foreach ($assets as $asset) {
-            $status = File::exists($directory.'/'.$asset['name'].'.mp3') ? 'sudah ada' : 'belum dibuat';
-            $this->line("{$asset['type']} / {$asset['name']}.mp3 / {$status}");
+            $status = File::exists($directory.'/'.$asset['name'].'.wav') ? 'sudah ada' : 'belum dibuat';
+            $this->line("{$asset['type']} / {$asset['name']}.wav / {$status}");
         }
         return 0;
     }
@@ -54,10 +54,21 @@ Artisan::command('audio:generate-elevenlabs {--list} {--type=} {--only=} {--forc
         return 1;
     }
 
+    $wrapPcmAsWav = static function (string $pcm): string {
+        if (strlen($pcm) % 2 !== 0) $pcm = substr($pcm, 0, -1);
+        $dataLength = strlen($pcm);
+        $header = pack(
+            'a4Va4a4VvvVVvva4V',
+            'RIFF', 36 + $dataLength, 'WAVE', 'fmt ', 16, 1, 1,
+            22_050, 44_100, 2, 16, 'data', $dataLength,
+        );
+        return $header.$pcm;
+    };
+
     $failed = 0;
     foreach ($assets as $asset) {
         $name = $asset['name'];
-        $target = $directory.'/'.$name.'.mp3';
+        $target = $directory.'/'.$name.'.wav';
         if (File::exists($target) && !$this->option('force')) {
             $this->line("Lewati {$name}: file sudah ada. Gunakan --force untuk membuat ulang.");
             continue;
@@ -65,7 +76,7 @@ Artisan::command('audio:generate-elevenlabs {--list} {--type=} {--only=} {--forc
 
         if ($asset['type'] === 'effects') {
             $settings = $asset['settings'];
-            $endpoint = 'https://api.elevenlabs.io/v1/sound-generation?output_format=mp3_44100_128';
+            $endpoint = 'https://api.elevenlabs.io/v1/sound-generation?output_format=pcm_22050';
             $payload = [
                 'text' => $settings['prompt'],
                 'duration_seconds' => $settings['duration'],
@@ -74,7 +85,7 @@ Artisan::command('audio:generate-elevenlabs {--list} {--type=} {--only=} {--forc
             ];
         } else {
             $settings = $asset['settings'];
-            $endpoint = 'https://api.elevenlabs.io/v1/music?output_format=mp3_44100_128';
+            $endpoint = 'https://api.elevenlabs.io/v1/music?output_format=pcm_22050';
             $payload = [
                 'prompt' => $settings['prompt'],
                 'music_length_ms' => $settings['duration_ms'],
@@ -86,7 +97,7 @@ Artisan::command('audio:generate-elevenlabs {--list} {--type=} {--only=} {--forc
         $this->line("Membuat {$name}...");
         try {
             $request = Http::withHeaders(['xi-api-key' => $apiKey])
-                ->accept('audio/mpeg')
+                ->accept('application/octet-stream')
                 ->connectTimeout(15)
                 ->timeout(180);
             if ($caBundle !== '') $request = $request->withOptions(['verify' => $caBundle]);
@@ -94,7 +105,7 @@ Artisan::command('audio:generate-elevenlabs {--list} {--type=} {--only=} {--forc
 
             if (!$response->successful() && $asset['type'] === 'music' && $response->status() === 402) {
                 $this->warn("Music API tidak tersedia untuk {$name}; mencoba Sound Effects API sebagai loop musik 30 detik.");
-                $fallbackEndpoint = 'https://api.elevenlabs.io/v1/sound-generation?output_format=mp3_44100_128';
+                $fallbackEndpoint = 'https://api.elevenlabs.io/v1/sound-generation?output_format=pcm_22050';
                 $fallbackPayload = [
                     'text' => $settings['prompt'],
                     'duration_seconds' => 30,
@@ -111,12 +122,13 @@ Artisan::command('audio:generate-elevenlabs {--list} {--type=} {--only=} {--forc
                 continue;
             }
 
-            $audio = $response->body();
-            if (strlen($audio) < 1000 || !(str_starts_with($audio, 'ID3') || ord($audio[0]) === 255)) {
-                $this->error("Gagal {$name}: respons bukan file MP3 yang valid.");
+            $pcm = $response->body();
+            if (strlen($pcm) < 1000) {
+                $this->error("Gagal {$name}: respons PCM terlalu kecil.");
                 $failed++;
                 continue;
             }
+            $audio = $wrapPcmAsWav($pcm);
 
             File::ensureDirectoryExists($directory);
             if (File::put($target, $audio) === false) {
@@ -124,7 +136,7 @@ Artisan::command('audio:generate-elevenlabs {--list} {--type=} {--only=} {--forc
                 $failed++;
                 continue;
             }
-            $this->info("Tersimpan: public/assets/audio/elevenlabs/{$name}.mp3");
+            $this->info("Tersimpan: public/assets/audio/{$name}.wav");
         } catch (\Throwable $error) {
             $message = substr(str_replace($apiKey, '[redacted]', $error->getMessage()), 0, 240);
             $this->error("Gagal {$name}: {$message}");

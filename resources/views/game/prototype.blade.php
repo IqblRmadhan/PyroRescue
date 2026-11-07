@@ -90,7 +90,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @include('partials.favicon')
 </head>
-<body class="game-prototype game-workspace game-scale-80 is-page-loading{{ $isLevel3 ? ' game-level3' : '' }}" data-audio-base-url="{{ asset('assets/audio') }}" @if(is_dir(public_path('assets/audio/elevenlabs'))) data-audio-generated-base-url="{{ asset('assets/audio/elevenlabs') }}" @endif style="--icon-sheet: url('{{ asset('assets/ui/icons.webp') }}')">
+<body class="game-prototype game-workspace game-scale-80 is-page-loading{{ $isLevel3 ? ' game-level3' : '' }}" data-audio-base-url="{{ asset('assets/audio') }}" style="--icon-sheet: url('{{ asset('assets/ui/icons.webp') }}')">
     @include('partials.page-loader')
     <section id="level-story" class="level-story" role="dialog" aria-modal="true" aria-labelledby="story-title" inert
              data-game-page="prototype-page" data-level-number="{{ $levelNumber }}">
@@ -160,7 +160,7 @@
                     @if($hasEvaluation)
                     <div id="hud-fire-status" class="hud-fire-status" role="status" aria-live="polite" title="Kebutuhan semprotan api" hidden></div>
                     @endif
-                    <div class="hud-health" title="Latihan: kode salah tidak mengurangi HP dan tabrakan mengurangi 5 HP. Evaluasi memakai penalti penuh.">
+                    <div class="hud-health" title="{{ $hasEvaluation ? 'Latihan: kode salah tidak mengurangi HP dan tabrakan mengurangi 5 HP. Evaluasi memakai penalti penuh.' : 'Level 1: kode salah tidak mengurangi HP dan tabrakan mengurangi 5 HP. Tidak ada evaluasi.' }}">
                         <span class="hud-health__badge" aria-hidden="true">
                             <span class="hud-health__icon">&#9829;</span>
                         </span>
@@ -312,6 +312,7 @@
         <footer class="game-debug-footer" aria-label="Kontrol debug Level {{ $levelNumber }}">
             <span>Debug Level {{ $levelNumber }} · progres tidak disimpan</span>
             <div>
+                <button id="debug-story-toggle" type="button" aria-pressed="false">Nonaktifkan Cerita</button>
                 <button id="debug-previous-mission" type="button" disabled>Sebelumnya</button>
                 <button id="debug-skip-mission" type="button" disabled>Berikutnya</button>
                 <button id="debug-skip-challenge" type="button" disabled>Lewati Challenge</button>
@@ -380,47 +381,38 @@
                 <section class="learning-card">
                     <span class="learning-eyebrow">BELAJAR SAMBIL MENYELAMATKAN</span>
                     @if($isLevel3)
-                    <h2>Percabangan &amp; penyelamatan bekantan</h2>
-                    <p>Jika pemeriksaan <code>api_padam</code> benar (<code>True</code>), kode di dalam <code>if</code> dijalankan. Jika salah (<code>False</code>), api masih menyala dan kode di dalam <code>else</code> dijalankan. Sistem memperbarui kondisi setelah penyemprotan.</p>
+                    <h2>Percabangan: memilih tindakan</h2>
+                    <p>Program dapat memilih tindakan berdasarkan kondisi. <code>if</code> menangani kondisi benar (<code>True</code>), sedangkan <code>else</code> menangani kondisi salah (<code>False</code>). <code>elif</code> memeriksa pilihan lain jika kondisi sebelumnya salah. Pada misi, variabel seperti <code>api_padam</code> berasal dari keadaan dunia game dan berubah setelah aksi selesai.</p>
                     @elseif($isLevel2)
-                    <h2>Semprotan &amp; perulangan</h2>
-                    <p>Di pompa, <code>isi_air = 6</code> mengisi tangki untuk enam semprotan. Setiap <code>semprot()</code> memakai satu unit. Gunakan <code>for</code> dan <code>range()</code> untuk mengulang aksi sesuai kebutuhan api.</p>
+                    <h2>Perulangan: mengerjakan aksi berulang</h2>
+                    <p>Ketika suatu aksi perlu dilakukan beberapa kali, <code>for</code> dan <code>range()</code> membantu menulis satu blok yang diulang. Level ini berfokus pada <code>for</code>. Setiap <code>semprot()</code> dalam game menghabiskan satu unit air.</p>
                     @else
-                    <h2>Variabel &amp; persediaan air</h2>
-                    <p>Variabel menyimpan angka yang dipakai game. Di penanda biru pompa, <code>isi_air = 3</code> mengisi tangki dengan tepat 3 unit. Mengambil lebih dari target membatalkan pengisian dan mengurangi nilai; kapasitas tangki maksimal 5 unit. Di Pos 1, <code>isi_air += 2</code> menambah nilai 3 menjadi 5. Di Pos 2, tulis <code>air_pos = 0</code>, lalu <code>air_pos += isi_air</code> untuk mengirim 5 unit. Terakhir, <code>isi_air = 0</code> mengosongkan tangki.</p>
+                    <h2>Variabel, lalu operator</h2>
+                    <p>Variabel memberi nama pada nilai agar dapat dibaca dan diubah. Setelah mengenal variabel, pelajari operator untuk menghitung, membandingkan, dan memperbarui nilainya. Di game, <code>isi_air</code> menyimpan persediaan air, sedangkan target setiap misi ada pada checklist.</p>
+                    <table class="learning-types">
+                        <caption>Contoh nilai yang bisa disimpan variabel di Python</caption>
+                        <thead><tr><th scope="col">Jenis</th><th scope="col">Contoh</th><th scope="col">Artinya</th></tr></thead>
+                        <tbody>
+                            <tr><th scope="row">Integer</th><td><code>jumlah_bibit = 4</code></td><td>Bilangan bulat</td></tr>
+                            <tr><th scope="row">String</th><td><code>nama_pos = "Sungai"</code></td><td>Teks dalam tanda petik</td></tr>
+                            <tr><th scope="row">Float</th><td><code>suhu = 28.5</code></td><td>Bilangan desimal dengan titik</td></tr>
+                            <tr><th scope="row">Boolean</th><td><code>sedang_hujan = True</code></td><td>Benar atau salah</td></tr>
+                        </tbody>
+                    </table>
                     @endif
-                    <ol class="learning-steps" aria-label="Tahapan materi">
-                        <li data-lesson-step="1">1. {{ $isLevel3 ? 'if / else' : ($isLevel2 ? 'Semprot' : 'Simpan') }}</li>
-                        <li data-lesson-step="2">2. {{ $isLevel3 ? 'Perbandingan' : ($isLevel2 ? 'Ulangi' : 'Tambah') }}</li>
-                        <li data-lesson-step="3">3. {{ $isLevel3 ? 'if bersarang' : ($isLevel2 ? 'Variabel + for' : 'Kirim') }}</li>
+                    <ol class="learning-steps" aria-label="Pilih tahapan materi">
+                        <li><button type="button" data-lesson-step="1">1. {{ $isLevel3 ? 'if / else' : ($isLevel2 ? 'Semprot' : 'Simpan') }}</button></li>
+                        <li><button type="button" data-lesson-step="2">2. {{ $isLevel3 ? 'Perbandingan' : ($isLevel2 ? 'Ulangi' : 'Tambah') }}</button></li>
+                        <li><button type="button" data-lesson-step="3">3. {{ $isLevel3 ? 'if bersarang' : ($isLevel2 ? 'Variabel + for' : 'Kirim') }}</button></li>
                     </ol>
-                    <h3 id="lesson-title"></h3>
-                    <code id="lesson-code" class="lesson-code"></code>
-                    <p id="lesson-explanation"></p>
-                    <p id="lesson-effect" class="lesson-effect"></p>
-                    <p class="learning-note">@if($isLevel3) <code>True</code> dan <code>False</code> ditulis tanpa tanda petik. Header <code>if</code> dan <code>else</code> diakhiri <code>:</code>. Bloknya menjorok dengan indentasi konsisten. Bandingkan <code>isi_air &gt;= kebutuhan_air</code> untuk memeriksa kecukupan air. Gunakan percabangan bersarang untuk memeriksa satwa, api, dan jalur sebelum <code>selamatkan_bekantan()</code>. Kondisi <code>api_padam</code>, <code>jalur_aman</code>, <code>bekantan_terjebak</code>, dan <code>kebutuhan_air</code> disediakan game. Kamu tidak dapat mengubahnya lewat assignment. @elseif($isLevel2) Tanda <code>=</code> menyimpan nilai air. Berkurangnya air saat <code>semprot()</code> adalah aturan game. Akhiri header <code>for</code> dengan <code>:</code> dan beri empat spasi sebelum <code>semprot()</code>. @else Tanda <code>=</code> mengganti nilai. <code>+=</code> menambah ke nilai yang sudah ada. Jangan gunakan <code>+=</code> sebelum variabel memiliki nilai. Python juga punya <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>//=</code>, dan <code>%=</code>. PyroPad Level 1 menerima <code>isi_air += 2</code> di Pos 1 serta <code>air_pos += isi_air</code> setelah <code>air_pos = 0</code> di Pos 2. Di FINISH, gunakan perintah gerak karena penyerahan air sudah dilakukan. @endif</p>
-                </section>
-
-                <section class="command-reference learning-card" aria-labelledby="command-reference-title">
-                    <h3 id="command-reference-title">Kamus perintah</h3>
-                    <p>Klik tombol perintah untuk membaca penjelasannya.</p>
-                    <div id="command-reference-list" class="command-reference-list"></div>
-                <aside id="code-suggestion-help" class="code-suggestion-help" aria-label="Penjelasan perintah" aria-live="polite" hidden>
-                    <div class="code-suggestion-help__heading">
-                        <code data-help-command></code>
-                        <span data-help-kind></span>
+                    <div class="learning-lesson" aria-live="polite">
+                        <h3 id="lesson-title"></h3>
+                        <p class="learning-example-label">Contoh Python umum</p>
+                        <code id="lesson-code" class="lesson-code"></code>
+                        <p id="lesson-explanation"></p>
+                        <p id="lesson-effect" class="lesson-effect"></p>
                     </div>
-                    <p data-help-description></p>
-                    <div class="code-suggestion-help__example">
-                        <strong>Contoh</strong>
-                        <code data-help-example></code>
-                    </div>
-                    <div class="code-suggestion-help__parameter">
-                        <strong>Parameter</strong>
-                        <p><code data-help-parameter></code> <span data-help-parameter-description></span></p>
-                    </div>
-                    <small>Contoh dibaca dari atas ke bawah. Tulis satu perintah di setiap baris PyroPad.</small>
-                </aside>
+                    <p class="learning-note">Contoh di atas menjelaskan Python secara umum. PyroPad hanya menerima perintah yang didukung misi. Gunakan checklist, kerangka editor, dan Hint untuk mengerjakan challenge.</p>
                 </section>
 
             </section>
@@ -443,7 +435,7 @@
         <div class="level-result__card">
             <span id="result-eyebrow" class="level-result__eyebrow">HASIL PERMAINAN</span>
             <h2 id="result-title" tabindex="-1">Level {{ $levelNumber }} Berhasil!</h2>
-            <p id="result-subtitle" class="level-result__subtitle">Hasil evaluasi penyelamatanmu.</p>
+            <p id="result-subtitle" class="level-result__subtitle">{{ $hasEvaluation ? 'Hasil evaluasi penyelamatanmu.' : 'Hasil penyelesaian misimu.' }}</p>
             <div id="result-stars" class="level-result__stars" role="img" aria-label="0 dari 3 bintang">
                 <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
             </div>

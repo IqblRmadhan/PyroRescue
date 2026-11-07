@@ -7,6 +7,8 @@ import * as gameAudioModule from '../../resources/js/game/audio/GameAudio.js';
 const audioDirectory = resolve('public/assets/audio');
 const expectedAudioFiles = [
     'fire.wav',
+    'menu-action-loop.wav',
+    'music-loop.wav',
     'ui-click.wav',
     'typing.wav',
     'story-next.wav',
@@ -68,13 +70,12 @@ test('every game sound is stored as a valid WAV asset', () => {
     }
 });
 
-test('menu and game music use generated MP3 files without legacy WAV copies', () => {
-    for (const fileName of ['menu-action-loop', 'music-loop']) {
-        const generatedFile = resolve(audioDirectory, 'elevenlabs', `${fileName}.mp3`);
-        assert.equal(existsSync(generatedFile), true, `${fileName}.mp3 is missing`);
-        assert.ok(readFileSync(generatedFile).length > 1_000, `${fileName}.mp3 is empty`);
-        assert.equal(existsSync(resolve(audioDirectory, `${fileName}.wav`)), false);
-    }
+test('all audio is kept directly in the main folder without MP3 or legacy subfolders', () => {
+    assert.equal(existsSync(resolve(audioDirectory, 'elevenlabs')), false);
+    assert.deepEqual(
+        expectedAudioFiles.filter(fileName => existsSync(resolve(audioDirectory, fileName))),
+        expectedAudioFiles,
+    );
 });
 
 test('the replacement fire ambience is web-sized PCM audio', () => {
@@ -111,7 +112,7 @@ test('audio cue names resolve to their physical files', () => {
 
 test('music stays in the background player while fire uses proximity audio', () => {
     assert.deepEqual(gameAudioModule.backgroundAudioFiles, {
-        music: 'music-loop.mp3',
+        music: 'music-loop.wav',
     });
     assert.deepEqual(gameAudioModule.proximityAudioFiles, {
         fire: 'fire.wav',

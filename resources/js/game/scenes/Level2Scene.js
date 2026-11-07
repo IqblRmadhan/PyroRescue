@@ -36,6 +36,7 @@ import {
     getWaterSprayNozzlePosition,
     playWaterSprayEffect,
 } from '../world/WaterSprayEffect.js';
+import { createMovingClouds } from '../world/MovingClouds.js';
 
 export default class Level2Scene extends GameSceneBase {
     constructor({
@@ -101,6 +102,7 @@ export default class Level2Scene extends GameSceneBase {
         this.createAnimations();
         this.drawMap();
         this.drawMissionObjects();
+        this.atmosphere = createMovingClouds(this, this.map);
         this.configureCamera();
         if (this.debugTeleportEnabled) enableDebugTeleport(this, {
             worldToTile: this.debugWorldToTile,
@@ -202,7 +204,8 @@ export default class Level2Scene extends GameSceneBase {
             .setDisplaySize(markerSize, markerSize).setDepth(7).play('level2-pump-marker');
     }
 
-    update() {
+    update(time, delta) {
+        this.atmosphere?.update(delta);
         const zoom = this.cameras.main.zoom;
         this.pumpLabel?.setZoom(zoom);
         this.evaluationPumpLabel?.setZoom(zoom);
@@ -342,18 +345,18 @@ export default class Level2Scene extends GameSceneBase {
 
     async fillWater(amount, pump = this.pump) {
         const cycleCount = getPumpAnimationCycleCount(amount, this.water);
-        if (cycleCount > 0) this.onAudio('pump');
         for (let cycle = 0; cycle < cycleCount; cycle += 1) {
+            this.onAudio('pump');
             await new Promise((resolve) => {
                 pump.once(Phaser.Animations.Events.ANIMATION_COMPLETE, resolve);
                 pump.play('level2-pump-flow');
             });
             pump.stop().setFrame('idle');
             this.water += 1;
+            this.onAudio('water');
             this.publishState();
         }
         this.water = amount;
-        if (cycleCount > 0) this.onAudio('water');
         this.publishState();
     }
 

@@ -120,7 +120,7 @@ const challengeBridges = {
             'Air sudah disimpan, dibawa, lalu diserahkan dengan variabel. Sekarang ikuti jalan menuju FINISH agar seluruh rangkaian misi diperiksa.',
             'Menambahkan 5 unit dari isi_air ke air_pos lalu mengubah isi_air menjadi 0.',
             'Apakah seluruh urutan pengiriman sudah selesai?',
-            'Capai FINISH untuk menjalankan evaluasi akhir.',
+            'Capai FINISH untuk menyelesaikan Level 1.',
         ),
     },
 };
@@ -137,7 +137,7 @@ export function getGuideInstruction({ levelNumber, challengeNumber, state = {} }
     }
     if (levelNumber === 1) {
         if (challengeNumber === 4) {
-            return 'Tiga challenge selesai. Ikuti jalan ke kanan sampai petak FINISH untuk evaluasi hasil misi.';
+            return 'Tiga challenge selesai. Ikuti jalan ke kanan sampai petak FINISH untuk menyelesaikan level.';
         }
         if (challengeNumber === 1) {
             return state.atPump
@@ -150,7 +150,7 @@ export function getGuideInstruction({ levelNumber, challengeNumber, state = {} }
                 ? 'Kamu sudah berada di Pos 1. isi_air berisi 3 unit. Misi: gunakan isi_air += 2 agar tangki menjadi 5 unit.'
                 : 'Pergi ke Pos 1 sambil membawa 3 unit air dari pompa. Di sana kamu akan menambah 2 unit.';
         }
-        if (state.hasDeliveredWater) return 'Air diterima Pos 2, tangki kosong. Lanjutkan evaluasi dengan menuju FINISH.';
+        if (state.hasDeliveredWater) return 'Air diterima Pos 2, tangki kosong. Lanjutkan menuju FINISH untuk menyelesaikan level.';
         return state.atPost2
             ? 'Kamu sudah berada di Pos 2. Misi: tulis air_pos = 0, air_pos += isi_air, lalu isi_air = 0. Jalankan ketiga baris berurutan dalam satu Run.'
             : 'Pergi ke Pos 2. Bawa 5 unit air untuk diserahkan kepada penjaga pos.';

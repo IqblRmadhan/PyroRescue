@@ -156,20 +156,22 @@ Tidak perlu reload seluruh halaman.
 challenge 1 selesai
 AND challenge 2 selesai
 AND challenge 3 selesai
-AND evaluasi selesai
+AND FINISH tercapai
+AND evaluasi selesai (khusus Level 2 dan 3)
 ```
 
-Pada Level 1, evaluasi akhir dimulai setelah air sampai di Pos 2. Pemain menuju
-FINISH untuk memeriksa hasil tiga challenge. Jika challenge atau evaluasi belum
-selesai, pemandu meminta pemain menyelesaikan semua misi; permainan tetap aktif.
+Level 1 tidak memiliki evaluasi. Setelah air sampai di Pos 2, pemain menuju
+FINISH untuk menyelesaikan level. Jika challenge belum selesai, pemandu meminta
+pemain menyelesaikan semua misi dan permainan tetap aktif.
 HP awal 100 dan penalti bergantung pada fase permainan. Pada tiga challenge
 latihan di setiap level, kesalahan kode tidak mengurangi HP dan tabrakan hanya
-mengurangi 5. Penalti penuh 5/10 kembali berlaku pada evaluasi.
+mengurangi 5. Aturan latihan berlaku sepanjang Level 1, termasuk perjalanan
+menuju FINISH. Penalti penuh 5/10 hanya berlaku pada evaluasi Level 2 dan 3.
 Keduanya membuat karakter memerah, kamera bergetar, dan tepi peta memerah singkat.
 Saat HP habis, level aktif diulang dari Challenge 1 dengan HP 100; pencapaian
 terbaik akun tetap tersimpan. Tombol Ulangi tetap mengulang challenge aktif.
-Seluruh challenge dan evaluasi wajib terpenuhi untuk menyelesaikan level dan
-membuka level berikutnya. Persentase hanya menentukan kualitas badge:
+Seluruh tahap wajib terpenuhi untuk menyelesaikan level dan membuka level
+berikutnya. Persentase hanya menentukan kualitas badge:
 Tuntas di bawah 70%, Perunggu 70–84%, Perak 85–99%, dan Emas 100%.
 Badge penyelesaian muncul dari kanan layar, termasuk pada mode tamu tanpa simpan.
 Setelah menyelesaikan Level 1 sebagai tamu, pemain diarahkan untuk masuk atau membuat akun.

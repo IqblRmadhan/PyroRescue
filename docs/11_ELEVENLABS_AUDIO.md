@@ -2,7 +2,7 @@
 
 PyroRescue memakai 21 aset audio: 19 efek suara termasuk ambience api, serta
 musik menu dan musik game. Aset dibuat satu kali lewat perintah Laravel, lalu
-browser memutar file MP3 yang tersimpan di `public/assets/audio/elevenlabs`.
+browser memutar file WAV mono 22,05 kHz dari `public/assets/audio`.
 API key tidak pernah dikirim ke JavaScript atau halaman pemain.
 
 ## Menyiapkan API key
@@ -50,18 +50,17 @@ Perintah melewati file yang sudah ada. Gunakan `--force` bersama `--only=nama`
 untuk membuat ulang satu aset. Setiap permintaan generasi memakai kredit
 ElevenLabs. Prompt dan durasi tiap suara ada di `config/elevenlabs_audio.php`.
 
-## Cara game memilih audio
+## Penyimpanan audio
 
-- Efek suara game mencoba MP3 ElevenLabs terlebih dahulu dan memakai WAV lama
-  jika MP3 belum ada atau gagal dimuat.
-- Musik menu dan game memakai MP3 ElevenLabs. Dua WAV musik lama telah dihapus.
+- Efek suara, ambience, dan musik memakai WAV langsung dari folder audio utama.
+- Tidak ada subfolder `elevenlabs`, salinan MP3, atau fallback audio lama.
 - Tidak ada panggilan ElevenLabs dari browser saat pemain membuka game.
 - Preferensi mute Musik dan SFX tetap sama seperti sebelumnya.
 
 Efek suara memakai endpoint `POST /v1/sound-generation` dengan model
 `eleven_text_to_sound_v2`. Musik memakai `POST /v1/music` dengan model
-`music_v1`. Keduanya menghasilkan `mp3_44100_128`, sehingga tidak memerlukan
-konversi WAV lokal.
+`music_v1`. Perintah meminta PCM 22,05 kHz lalu membungkusnya sebagai WAV mono
+16-bit agar browser dapat memuat satu format yang sama.
 
 Jika akun belum memiliki akses Music API dan mengembalikan HTTP 402, perintah
 otomatis mencoba Sound Effects API untuk membuat loop musik instrumental

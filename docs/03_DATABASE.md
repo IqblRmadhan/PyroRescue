@@ -119,11 +119,12 @@ unlocked
 completed
 ```
 
-`completed_challenges` menyimpan tiga challenge dan tahap evaluasi secara berurutan.
-`score` menyimpan nilai terbaik (0–100) saat evaluasi mencapai FINISH.
+`completed_challenges` menyimpan tiga challenge dan tahap akhir secara berurutan.
+Level 1 berakhir di FINISH tanpa evaluasi, sedangkan Level 2 dan 3 memiliki
+tahap evaluasi. `score` menyimpan nilai terbaik (0–100) saat level mencapai FINISH.
 `stars` bernilai 1 untuk 70–84%, 2 untuk 85–99%, dan 3 untuk 100%.
 Nilai hanya menentukan kualitas badge: Tuntas di bawah 70%, Perunggu 70–84%,
-Perak 85–99%, dan Emas 100%. Seluruh challenge dan evaluasi yang selesai membuka
+Perak 85–99%, dan Emas 100%. Seluruh tahap yang diwajibkan level membuka
 level berikutnya tanpa syarat bintang. Hasil terbaik tidak turun saat level diulang.
 Pencapaian pada profil pemain dihitung dari progres tersebut. Mode tamu tidak menulis progres
 dan hanya dapat memainkan Level 1. Level 2 dan Level 3 memerlukan akun masuk.

@@ -277,7 +277,9 @@ export default class CodeAutocomplete {
     renderReference() {
         if (!this.referenceList) return;
 
-        this.referenceList.replaceChildren(...this.suggestions.map((suggestion) => {
+        // Kamus materi menjelaskan gerakan; saran editor tetap mengikuti challenge aktif.
+        const movementSuggestions = this.suggestions.filter((suggestion) => suggestion.kind === 'Perintah gerak');
+        this.referenceList.replaceChildren(...movementSuggestions.map((suggestion) => {
             const button = document.createElement('button');
             button.type = 'button';
             button.textContent = suggestion.label;
@@ -285,7 +287,7 @@ export default class CodeAutocomplete {
             button.addEventListener('click', () => this.renderDocumentation(suggestion));
             return button;
         }));
-        this.renderDocumentation(this.suggestions.at(-1));
+        this.renderDocumentation(movementSuggestions[0]);
     }
 
     update(showAll = false) {

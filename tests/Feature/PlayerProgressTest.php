@@ -54,13 +54,13 @@ class PlayerProgressTest extends TestCase
         $this->get('/game/3')->assertOk();
         $this->assertSame(2, UserLevelProgress::where('user_id', $user->id)->where('status', 'completed')->count());
         $this->get('/main-menu')->assertOk()->assertSee(route('profile'), false);
-        $this->get('/profile')->assertOk()->assertSee('<strong>6</strong> / 9 bintang', false);
+        $this->get('/profile')->assertOk()->assertSee('<strong>6<small> / 9</small></strong><span>Bintang terkumpul</span>', false);
         $this->post('/logout');
         $this->post('/login', ['email' => $user->email, 'password' => 'password'])->assertRedirect(route('main-menu'));
-        $this->get('/profile')->assertOk()->assertSee('<strong>6</strong> / 9 bintang', false);
+        $this->get('/profile')->assertOk()->assertSee('<strong>6<small> / 9</small></strong><span>Bintang terkumpul</span>', false);
         $this->actingAs(User::factory()->create());
         $this->get('/game/2')->assertRedirect(route('main-menu'));
-        $this->get('/profile')->assertOk()->assertSee('<strong>0</strong> / 9 bintang', false);
+        $this->get('/profile')->assertOk()->assertSee('<strong>0<small> / 9</small></strong><span>Bintang terkumpul</span>', false);
     }
 
     public function test_finish_requires_all_challenges_but_no_minimum_score_to_unlock_next_level(): void

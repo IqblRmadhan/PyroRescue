@@ -13,7 +13,7 @@ isi_air = 3
 ```
 
 Kisi-kisi PyroPad menampilkan isi_air = ... untuk dilengkapi pemain.
-Target pompa adalah tepat 3 unit. Percobaan mengambil lebih dari 3 unit ditolak sebelum aksi dijalankan dan mengurangi nilai misi 5 poin. Air yang sudah ada tidak berubah; kapasitas tangki tetap maksimal 5 unit.
+Target challenge adalah tepat 3 unit, tetapi pompa tetap menerima assignment 0–5 agar pemain dapat melihat akibat nilai yang berbeda. Nilai yang belum tepat tidak menyelesaikan challenge dan dapat diganti lewat Run berikutnya. Nilai di atas 5 ditolak tanpa mengurangi HP. Setiap unit yang benar-benar ditambahkan menjalankan satu animasi serta audio pompa dan air.
 
 ### Challenge 2 - Menambah Air di Pos 1
 
@@ -23,7 +23,7 @@ Bawa tiga unit ke penanda Pos 1, lalu jalankan:
 isi_air += 2
 ```
 
-`+=` membaca nilai lama 3, menambah 2, kemudian menyimpan hasil 5 kembali. Variabel harus berisi nilai sebelum `+=` digunakan. Tambahan lebih dari 2 ditolak dan mengurangi 5 poin agar tangki tidak melewati 5 unit. PyroPad Level 1 menampilkan bentuk ini sebagai cara utama; validator masih menerima bentuk panjang `isi_air = isi_air + 2` untuk kode lama. Kedatangan di Pos 1 saja belum menyelesaikan challenge.
+`+=` membaca nilai lama 3, menambah 2, kemudian menyimpan hasil 5 kembali. Variabel harus berisi nilai sebelum `+=` digunakan. Tambahan lebih dari 2 ditolak tanpa mengurangi HP agar tangki tidak melewati 5 unit. PyroPad Level 1 menampilkan bentuk ini sebagai cara utama; validator masih menerima bentuk panjang `isi_air = isi_air + 2` untuk kode lama. Kedatangan di Pos 1 saja belum menyelesaikan challenge.
 
 ### Challenge 3 - Pasok Air ke Pos 2
 
@@ -35,18 +35,18 @@ air_pos += isi_air
 isi_air = 0
 ```
 
-`air_pos += isi_air` menambahkan 5 ke nilai awal 0, menghasilkan 5. Tanpa `air_pos = 0` terlebih dahulu, operator `+=` tidak memiliki nilai lama untuk dibaca. Penambahan tidak mengosongkan `isi_air`, sehingga baris terakhir diperlukan. Validator masih menerima urutan lama `air_pos = isi_air` diikuti `isi_air = 0` untuk kode tersimpan, tetapi kisi-kisi dan materi pemain hanya menampilkan urutan tiga baris.
+`air_pos += isi_air` menambahkan 5 ke nilai awal 0, menghasilkan 5. Tanpa `air_pos = 0` terlebih dahulu, operator `+=` tidak memiliki nilai lama untuk dibaca. Penambahan tidak mengosongkan `isi_air`, sehingga baris terakhir diperlukan. Validator masih menerima urutan lama `air_pos = isi_air` diikuti `isi_air = 0` untuk kode tersimpan. Kisi-kisi editor menampilkan urutan tiga baris, sedangkan Baca Materi menjelaskan konsep dengan contoh lain tanpa menampilkan jawaban lengkap.
 
-### Evaluasi
+### FINISH (tanpa evaluasi)
 
-Capai FINISH setelah tiga challenge selesai. Evaluasi memeriksa hasil aksi sebelumnya, sehingga pemain memakai perintah gerak dan tidak menulis ulang assignment air di FINISH. Tidak ada kisi-kisi pada evaluasi.
+Capai FINISH setelah tiga challenge selesai. Level 1 tidak memiliki evaluasi,
+sehingga pemain cukup memakai perintah gerak dan tidak menulis ulang assignment
+air di FINISH. Tidak ada kisi-kisi pada tahap FINISH.
 Checkpoint C2 membawa 3 unit dari pompa; checkpoint C3 membawa 5 unit dari Pos 1.
-Alur evaluasi Level 1 tetap berupa pemeriksaan seluruh challenge di FINISH.
-Selama Challenge 1–3, kesalahan kode biasa tidak mengurangi nilai, kecuali
-percobaan mengambil lebih dari 3 unit pada Challenge 1 atau menambahkan lebih
-dari 2 unit pada Challenge 2. Tabrakan mengurangi
-5 poin. Marker merah hanya menampilkan tujuan challenge aktif; marker pompa tetap
-tersedia.
+FINISH hanya memastikan seluruh challenge Level 1 sudah selesai. Sepanjang
+Level 1, kesalahan kode tidak mengurangi HP, termasuk percobaan mengambil atau
+menambahkan air melebihi target. Tabrakan mengurangi 5 HP. Marker merah hanya
+menampilkan tujuan challenge aktif; marker pompa tetap tersedia.
 
 # Level 2 — Hutan Gambut Berasap
 
@@ -71,7 +71,9 @@ Pompa menerima assignment sebagian sampai kapasitas enam unit. Contohnya,
 karena assignment mengganti nilai. Nilai lebih dari enam ditolak.
 
 Pemandu hanya memberi arahan perjalanan saat pemain belum tiba di lokasi.
-Materi challenge baru muncul setelah pemain menginjak penanda merah api.
+Dialog pemandu membahas challenge baru setelah pemain menginjak penanda merah api.
+Tombol Baca Materi tetap tersedia sepanjang challenge latihan agar pemain dapat
+mempelajari konsep sebelum dan sesudah tiba di api. Tombol disembunyikan saat evaluasi.
 Setelah C1–C3 selesai, satu feedback menjelaskan hasil kode sekaligus
 mengarahkan pemain ke titik berikutnya; tidak ada dialog sukses terpisah.
 Kotak kisi-kisi di dalam dialog tidak ditampilkan. Editor tetap kosong di pompa,
@@ -97,7 +99,7 @@ for i in range(4):
 ```
 
 Api membutuhkan **4 semprotan**, dengan `for/range`. Materi yang muncul di C2
-membedah `for`, penghitung `i`, `range(4)`, tanda `:`, dan indentasi blok.
+membedah `for`, penghitung, `range()`, tanda `:`, dan indentasi blok melalui contoh Python umum yang berbeda dari jawaban challenge.
 Pemain dapat menekan Tab untuk membuat indentasi pada baris setelah tanda `:`.
 Gunakan sprite `LEVEL2-C2.webp`.
 

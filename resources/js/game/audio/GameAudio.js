@@ -8,6 +8,10 @@ import {
 
 const masterVolume = 1.35;
 const sourceVolume = 1;
+const audioCueVolumes = Object.freeze({
+    run: 0.45,
+    pump: 1.12,
+});
 
 export const audioCueFiles = Object.freeze({
     uiClick: 'ui-click.wav',
@@ -31,7 +35,7 @@ export const audioCueFiles = Object.freeze({
 });
 
 export const backgroundAudioFiles = Object.freeze({
-    music: 'music-loop.mp3',
+    music: 'music-loop.wav',
 });
 
 export const proximityAudioFiles = Object.freeze({
@@ -60,15 +64,10 @@ function getAudioBaseUrl() {
     return globalThis.document?.body?.dataset.audioBaseUrl ?? '/assets/audio';
 }
 
-function getGeneratedAudioBaseUrl() {
-    return globalThis.document?.body?.dataset.audioGeneratedBaseUrl ?? null;
-}
-
 export function createWebAudioEngine({
     AudioContextClass = globalThis.AudioContext ?? globalThis.webkitAudioContext,
     fetchFile = globalThis.fetch?.bind(globalThis),
     baseUrl = getAudioBaseUrl(),
-    generatedBaseUrl = getGeneratedAudioBaseUrl(),
     now = () => Date.now(),
     retryDelayMs = 10_000,
 } = {}) {
@@ -91,7 +90,6 @@ export function createWebAudioEngine({
     const retryAfter = new Map();
     const startedBackgroundTracks = new Set();
     const normalizedBaseUrl = baseUrl.replace(/\/$/, '');
-    const normalizedGeneratedBaseUrl = generatedBaseUrl?.replace(/\/$/, '');
     let backgroundRequested = false;
     let fireNearbyRequested = false;
     let fireSource = null;
@@ -113,11 +111,7 @@ export function createWebAudioEngine({
         };
 
         const loading = (async () => {
-            const urls = fileName.endsWith('.mp3')
-                ? [`${normalizedGeneratedBaseUrl ?? normalizedBaseUrl}/${fileName}`]
-                : normalizedGeneratedBaseUrl
-                ? [`${normalizedGeneratedBaseUrl}/${fileName.replace(/\.wav$/, '.mp3')}`, `${normalizedBaseUrl}/${fileName}`]
-                : [`${normalizedBaseUrl}/${fileName}`];
+            const urls = [`${normalizedBaseUrl}/${fileName}`];
 
             for (const url of urls) {
                 try {
@@ -235,7 +229,7 @@ export function createWebAudioEngine({
             }
         },
         playCue(name) {
-            return Boolean(playBuffer(name, { volume: sourceVolume }));
+            return Boolean(playBuffer(name, { volume: audioCueVolumes[name] ?? sourceVolume }));
         },
         destroy() {
             for (const source of backgroundSources) {
