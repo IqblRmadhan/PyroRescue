@@ -7,25 +7,25 @@ const guideAnalogies = {
     1: {
         1: {
             title: 'Tangki Berlabel',
-            intro: 'Bayangkan variabel sebagai tangki yang diberi nama agar isinya dapat dikenali.',
+            intro: 'Variabel adalah tempat bernama untuk menyimpan nilai.',
             rows: [
-                { label: 'Nama tangki', text: 'isi_air', type: 'question' },
-                { label: 'Nilai yang disimpan', text: '3 unit air', type: 'answer' },
-                { label: 'Hasil', text: 'Nama isi_air sekarang mewakili angka 3.', type: 'yes' },
+                { label: 'Nama variabel', text: 'isi_air', type: 'question' },
+                { label: 'Nilai', text: 'Angka 3 berarti tangki menyimpan 3 unit air.', type: 'answer' },
+                { label: 'Penulisan', text: 'isi_air = 3', type: 'yes' },
             ],
         },
         2: {
             title: 'Pertambahan Persediaan',
-            intro: 'Nilai lama dibaca lebih dulu, lalu hasil pertambahan disimpan kembali.',
+            intro: 'Operator += menambah nilai lama lalu menyimpan hasilnya kembali.',
             rows: [
                 { label: 'Nilai lama', text: 'isi_air berisi 3 unit.', type: 'question' },
-                { label: 'Hitung', text: '3 + 2 menghasilkan 5.', type: 'answer' },
-                { label: 'Simpan ulang', text: 'isi_air sekarang bernilai 5.', type: 'yes' },
+                { label: 'Tambahkan', text: 'isi_air += 2 menghitung 3 + 2.', type: 'answer' },
+                { label: 'Hasil', text: 'isi_air sekarang berisi 5 unit.', type: 'yes' },
             ],
         },
         3: {
             title: 'Catatan Penyerahan Air',
-            intro: 'Catatan pos dimulai dari 0, lalu menerima air yang dibawa dalam tangki.',
+            intro: 'Pindahkan nilai tangki ke catatan pos dalam tiga langkah.',
             rows: [
                 { label: 'Mulai', text: 'air_pos = 0 menyiapkan nilai awal.', type: 'question' },
                 { label: 'Tambahkan', text: 'air_pos += isi_air mencatat 0 + 5 = 5.', type: 'answer' },
@@ -45,31 +45,29 @@ const guideAnalogies = {
     2: {
         1: {
             title: 'Aksi Selang Pemadam',
-            intro: 'semprot() adalah perintah untuk menjalankan satu aksi penyemprotan di dalam game.',
+            intro: 'Satu semprot() menghasilkan satu aksi penyemprotan.',
             rows: [
-                { label: 'Jalankan aksi', text: 'Satu semprot() menghasilkan satu semprotan.', type: 'question' },
-                { label: 'Ulangi manual', text: 'Tulis semprot() pada dua baris untuk dua aksi.', type: 'answer' },
-                { label: 'Air otomatis', text: 'Setiap aksi mengurangi 1 unit air dalam tangki.', type: 'yes' },
+                { label: 'Semprotan pertama', text: 'Tulis semprot() satu kali.', type: 'question' },
+                { label: 'Semprotan kedua', text: 'Tulis semprot() sekali lagi.', type: 'answer' },
+                { label: 'Pemakaian air', text: 'Setiap semprotan memakai 1 unit air.', type: 'yes' },
             ],
         },
         2: {
             title: 'Membedah for dan range',
-            intro: 'Perulangan menjalankan satu blok kode beberapa kali tanpa menyalin baris yang sama.',
+            intro: 'for mengulang perintah tanpa menulis baris yang sama berkali-kali.',
             rows: [
-                { label: 'for', text: 'Memulai perulangan untuk setiap nilai yang diberikan range().', type: 'question' },
-                { label: 'i', text: 'i adalah variabel penghitung perulangan. Namanya boleh diganti, misalnya putaran atau urutan.', type: 'answer' },
-                { label: 'range(n)', text: 'Menentukan bahwa blok kode dijalankan sebanyak n kali. Contoh: range(4) berarti 4 kali.', type: 'answer' },
-                { label: 'Tanda :', text: 'Titik dua mengakhiri baris for dan membuka blok kode yang akan diulang.', type: 'answer' },
-                { label: 'Indentasi', text: 'Setelah tanda (:), baris berikutnya harus memakai indentasi. Tekan Tab untuk membuat indentasi.', type: 'yes' },
+                { label: 'Jumlah pengulangan', text: 'range(4) berarti ulangi sebanyak 4 kali.', type: 'question' },
+                { label: 'Blok perintah', text: 'Letakkan semprot() di bawah for.', type: 'answer' },
+                { label: 'Indentasi', text: 'Tekan Tab sebelum semprot() agar masuk ke dalam perulangan.', type: 'yes' },
             ],
         },
         3: {
             title: 'Panel Penghitung Semprotan',
-            intro: 'Angka pengulangan disimpan pada variabel jumlah_semprot.',
+            intro: 'Jumlah pengulangan dapat dibaca dari sebuah variabel.',
             rows: [
-                { label: 'Simpan angka', text: 'Variabel jumlah_semprot menyimpan jumlah semprot yang diperlukan.', type: 'question' },
-                { label: 'Baca angka', text: 'range(nama variabel) artinya melakukan perulangan sebanyak angka yang disimpan dalam variabel tersebut.', type: 'answer' },
-                { label: 'Ulangi', text: 'for menjalankan semprot() sebanyak nilai itu.', type: 'yes' },
+                { label: 'Simpan jumlah', text: 'jumlah_semprot menyimpan angka yang diperlukan.', type: 'question' },
+                { label: 'Baca jumlah', text: 'range(jumlah_semprot) membaca angka tersebut.', type: 'answer' },
+                { label: 'Jalankan', text: 'for mengulang semprot() sebanyak nilai itu.', type: 'yes' },
             ],
         },
         4: {
@@ -141,18 +139,18 @@ export function getGuideInstruction({ levelNumber, challengeNumber, state = {} }
         }
         if (challengeNumber === 1) {
             return state.atPump
-                ? 'Kamu sudah berada di pompa air. isi_air menyimpan jumlah air dalam tangki. Misi: tulis isi_air = 3 untuk menyimpan 3 unit air.'
+                ? 'Kamu sudah berada di pompa air. Variabel isi_air menyimpan jumlah air dalam tangki. Misi: Simpan 3 unit air dengan menulis isi_air = 3.'
                 : 'Pergi ke pompa air di tepi sungai. Gunakan perintah gerak untuk mencapai penandanya.';
         }
         if (challengeNumber === 2) {
             if (state.water === 5) return 'Penjumlahan selesai. isi_air sekarang 5. Lanjutkan pengiriman ke Pos 2.';
             return state.atPost1
-                ? 'Kamu sudah berada di Pos 1. isi_air berisi 3 unit. Misi: gunakan isi_air += 2 agar tangki menjadi 5 unit.'
+                ? 'Tangki berisi 3 unit air. Tambahkan persediaan di Pos 1. Misi: Tambahkan 2 unit dengan isi_air += 2. | Pastikan isi_air menjadi 5.'
                 : 'Pergi ke Pos 1 sambil membawa 3 unit air dari pompa. Di sana kamu akan menambah 2 unit.';
         }
         if (state.hasDeliveredWater) return 'Air diterima Pos 2, tangki kosong. Lanjutkan menuju FINISH untuk menyelesaikan level.';
         return state.atPost2
-            ? 'Kamu sudah berada di Pos 2. Misi: tulis air_pos = 0, air_pos += isi_air, lalu isi_air = 0. Jalankan ketiga baris berurutan dalam satu Run.'
+            ? 'Kamu sudah berada di Pos 2. Serahkan air dan kosongkan tangki. Misi: Siapkan catatan dengan air_pos = 0. | Tambahkan air dengan air_pos += isi_air. | Kosongkan tangki dengan isi_air = 0.'
             : 'Pergi ke Pos 2. Bawa 5 unit air untuk diserahkan kepada penjaga pos.';
     }
 
@@ -167,7 +165,7 @@ export function getGuideInstruction({ levelNumber, challengeNumber, state = {} }
     if (needsLevel2Water(challengeNumber, state.water, state.sprays, level2Challenges)) {
         const refillTarget = completedSprays > 0 ? remaining : waterTarget;
         return state.atPump
-            ? `Kamu sudah berada di pompa air! Misi: Isi tangki dengan ${refillTarget} unit air.`
+            ? `Kamu sudah berada di pompa air. Misi: Isi tangki dengan ${refillTarget} unit air.`
             : 'Pergi ke penanda pompa untuk mengambil air sebelum mendekati api.';
     }
     if (!state.atFire) {
@@ -176,16 +174,16 @@ export function getGuideInstruction({ levelNumber, challengeNumber, state = {} }
     if (challengeNumber === 1) {
         const sprayTask = remaining === 1
             ? 'Misi: lakukan satu semprotan lagi agar api benar-benar padam.'
-            : 'Misi: lakukan 2 kali penyemprotan supaya api kebakaran bisa padam.';
-        return `Kamu sudah tiba di Challenge 1. semprot() memanggil satu aksi penyemprotan. ${sprayTask}`;
+            : 'Misi: Tulis semprot() pada dua baris. | Jalankan kode untuk memadamkan api.';
+        return `Kamu sudah tiba di api pertama. Satu semprot() menghasilkan satu semprotan. ${sprayTask}`;
     }
     if (challengeNumber === 2) {
         const sprayTask = completedSprays > 0
             ? `Misi: lakukan ${remaining} semprotan lagi menggunakan perulangan.`
-            : 'Misi: jalankan 4 kali penyemprotan menggunakan perulangan.';
-        return `Kamu sudah tiba di Challenge 2. Gunakan for dan range() agar semprot() dapat dijalankan berulang tanpa menulis perintah yang sama berkali-kali. ${sprayTask}`;
+            : 'Misi: Buat perulangan 4 kali dengan for dan range(4). | Letakkan semprot() di dalam perulangan.';
+        return `Kamu sudah tiba di api kedua. Gunakan perulangan agar semprot() dijalankan beberapa kali. ${sprayTask}`;
     }
-    return `Kamu sudah tiba di Challenge 3. Variabel jumlah_semprot menyimpan jumlah yang diperlukan. Misi: simpan angka ${remaining} pada variabel jumlah_semprot, lalu gunakan range(nama variabel) agar for menjalankan semprot() sebanyak nilai tersebut.`;
+    return `Kamu sudah tiba di api ketiga. Simpan jumlah semprotan dalam variabel. Misi: Simpan angka ${remaining} pada jumlah_semprot. | Gunakan range(jumlah_semprot) pada perulangan. | Letakkan semprot() di dalam perulangan.`;
 }
 
 export function getGuidePresentation({ levelNumber, challengeNumber, state = {} }) {

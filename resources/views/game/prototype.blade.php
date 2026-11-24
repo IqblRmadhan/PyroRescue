@@ -90,7 +90,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @include('partials.favicon')
 </head>
-<body class="game-prototype game-workspace game-scale-80 is-page-loading{{ $isLevel3 ? ' game-level3' : '' }}" data-audio-base-url="{{ asset('assets/audio') }}" style="--icon-sheet: url('{{ asset('assets/ui/icons.webp') }}')">
+<body class="game-prototype game-workspace game-scale-80 is-page-loading{{ $isLevel3 ? ' game-level3' : '' }}{{ ($isDebugAdmin ?? false) ? ' game-has-debug' : '' }}" data-audio-base-url="{{ asset('assets/audio') }}" style="--icon-sheet: url('{{ asset('assets/ui/icons.webp') }}')">
     @include('partials.page-loader')
     <section id="level-story" class="level-story" role="dialog" aria-modal="true" aria-labelledby="story-title" inert
              data-game-page="prototype-page" data-level-number="{{ $levelNumber }}">

@@ -1,10 +1,12 @@
 function appendAnalogy(root, analogy) {
     if (!analogy) return;
-    const card = document.createElement('section');
+    const card = document.createElement('details');
     card.className = 'guide-analogy';
-    const title = document.createElement('strong');
-    title.className = 'guide-analogy__title';
-    title.textContent = `CATATAN LAPANGAN · ${analogy.title ?? 'Cara berpikir'}`;
+    const summary = document.createElement('summary');
+    summary.className = 'guide-analogy__summary';
+    summary.textContent = analogy.title
+        ? `Butuh bantuan? Lihat ${analogy.title.toLowerCase()}`
+        : 'Butuh bantuan? Lihat cara berpikir';
     const intro = document.createElement('p');
     intro.className = 'guide-analogy__intro';
     intro.textContent = analogy.intro;
@@ -22,7 +24,7 @@ function appendAnalogy(root, analogy) {
         row.append(label, text);
         rows.append(row);
     }
-    card.append(title, intro, rows);
+    card.append(summary, intro, rows);
     root.append(card);
 }
 
@@ -67,6 +69,34 @@ function appendTokenizedText(root, message) {
     }
 }
 
+export function splitMissionSteps(mission) {
+    return String(mission)
+        .split('|')
+        .map((item) => item.trim())
+        .filter(Boolean);
+}
+
+function appendMissionText(root, mission) {
+    const steps = splitMissionSteps(mission);
+
+    if (steps.length <= 1) {
+        const missionText = document.createElement('p');
+        missionText.className = 'guide-message__mission-text';
+        appendTokenizedText(missionText, steps[0] ?? '');
+        root.append(missionText);
+        return;
+    }
+
+    const list = document.createElement('ol');
+    list.className = 'guide-message__mission-steps';
+    for (const step of steps) {
+        const item = document.createElement('li');
+        appendTokenizedText(item, step);
+        list.append(item);
+    }
+    root.append(list);
+}
+
 // Semua konten dimasukkan sebagai textContent, termasuk potongan kode pemain.
 export function renderGuideMessage(root, message, code = '', analogy = null, topic = '') {
     root.replaceChildren();
@@ -92,10 +122,7 @@ export function renderGuideMessage(root, message, code = '', analogy = null, top
         missionLabel.textContent = 'MISI';
         const missionBody = document.createElement('div');
         missionBody.className = 'guide-message__mission-body';
-        const missionText = document.createElement('p');
-        missionText.className = 'guide-message__mission-text';
-        appendTokenizedText(missionText, mission);
-        missionBody.append(missionText);
+        appendMissionText(missionBody, mission);
         missionCard.append(missionLabel, missionBody);
         root.append(missionCard);
     }

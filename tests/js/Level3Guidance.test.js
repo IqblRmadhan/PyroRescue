@@ -9,7 +9,7 @@ test('travel guidance names the upcoming variables without revealing the code an
  assert.match(travel.message,/unit air.*kebutuhan air/i);
  assert.doesNotMatch(travel.message,/>=|if\s|range\(|semprot\(/);
  const arrived = getLevel3Guidance(2,{step:1,atObjective:true});
- assert.match(arrived.message,/Kamu sudah/); assert.equal(arrived.code,'');
+ assert.match(arrived.message,/Api kedua membutuhkan 3 semprotan/); assert.equal(arrived.code,'');
  assert.match(arrived.message,/Misi:/);
  assert.equal(arrived.analogy.rows[2].text,'Apakah isi_air >= kebutuhan_air?');
  assert.notEqual(travel.message,arrived.message);
@@ -17,10 +17,10 @@ test('travel guidance names the upcoming variables without revealing the code an
 
 test('first route decision connects the visible fog with jalur_aman', () => {
     const guide = getLevel3Guidance(1, { step: 2, atObjective: true });
-    assert.match(guide.message, /kabut tebal/i);
+    assert.match(guide.message, /kabut.*jalur utama/i);
     assert.match(guide.message, /jalur_aman/);
-    assert.match(guide.message, /jika kondisinya benar \(True\).*atas\(3\)/i);
-    assert.match(guide.message, /jika kondisinya salah \(False\).*else.*kanan\(2\)/i);
+    assert.match(guide.message, /Jika aman.*if.*atas\(3\)/i);
+    assert.match(guide.message, /Jika tidak aman.*else.*kanan\(2\)/i);
 });
 
 test('arriving at the first marker introduces the evacuation post before the pump', () => {
@@ -77,11 +77,9 @@ test('horizontal route guidance explains the three route branches',()=>{
  const guide=getLevel3Guidance(3,{step:1,atObjective:true});
  assert.match(guide.message,/jalur_atas_aman.*jalur_kiri_aman/i);
  assert.deepEqual(guide.analogy.rows.map((row)=>row.text),[
-  'Apakah jalur_atas_aman menunjukkan jalan atas aman?',
-  'Kode atas(3) dijalankan.',
-  'Jika jalur atas tidak aman, apakah jalur_kiri_aman menunjukkan jalan kiri aman?',
-  'Kode kiri(2) dijalankan.',
-  'Kode bawah(1) dijalankan menuju titik aman.',
+  'if jalur_atas_aman menjalankan atas(3).',
+  'Jika pilihan pertama salah, elif jalur_kiri_aman menjalankan kiri(2).',
+  'Jika keduanya salah, else menjalankan bawah(1).',
  ]);
  assert.equal(guide.code,'');
 });
@@ -89,14 +87,13 @@ test('water guidance explains the variables and greater-than-or-equal operator',
  const guide=getLevel3Guidance(2,{step:1,atObjective:true});
  assert.match(guide.message,/isi_air/);
  assert.match(guide.message,/kebutuhan_air/);
- assert.match(guide.message,/range\(2\) atau range\(3\)/);
- assert.match(guide.message,/range\(kebutuhan_air\)/);
+ assert.match(guide.message,/ulang.*semprot\(\).*kebutuhan_air/i);
  assert.match(guide.analogy.intro,/lebih besar atau sama dengan/i);
  assert.equal(guide.analogy.rows[0].text,'kebutuhan_air = 3');
  assert.match(guide.analogy.rows[1].text,/range\(kebutuhan_air\)/);
  assert.match(guide.analogy.rows[2].text,/isi_air >= kebutuhan_air/);
  assert.match(guide.analogy.rows[4].text,/kiri\(1\)/);
- assert.match(guide.message,/else.*kiri\(1\)/i);
+ assert.match(guide.message,/Jika kurang.*kiri\(1\)/i);
 });
 test('evaluation explains the simple if-elif loop without giving starter code',()=>{
  const guide=getLevel3Guidance(4,{step:1,atObjective:true});

@@ -22,7 +22,7 @@ function readMetric(html, name) {
     return match[1];
 }
 
-function measureGameViewport(width, height) {
+function measureGameViewport(width, height, { debug = false } = {}) {
     const temporaryDirectory = mkdtempSync(path.join(tmpdir(), 'pyrorescue-viewport-'));
     const htmlPath = path.join(temporaryDirectory, 'viewport.html');
     const appCss = pathToFileURL(path.resolve('resources/css/app.css')).href;
@@ -34,7 +34,7 @@ function measureGameViewport(width, height) {
             <meta name="viewport" content="width=device-width, initial-scale=1">
             <link rel="stylesheet" href="${appCss}">
             <link rel="stylesheet" href="${tutorialCss}">
-        </head><body class="game-prototype game-workspace game-scale-80">
+        </head><body class="game-prototype game-workspace game-scale-80${debug ? ' game-has-debug' : ''}">
             <div class="prototype-page">
                 <header class="game-header">
                     <div class="game-brand-logo"></div>
@@ -53,6 +53,10 @@ function measureGameViewport(width, height) {
                     </aside>
                 </main>
                 <footer class="game-tutorial-footer"><button class="game-tutorial-open">Cara Bermain</button></footer>
+                ${debug ? `<footer class="game-debug-footer">
+                    <span>Debug Level 1</span>
+                    <div><button>Nonaktifkan Cerita</button><button>Berikutnya</button><button>Jawab</button></div>
+                </footer>` : ''}
             </div>
             <output id="metrics"></output>
             <script>
@@ -71,6 +75,10 @@ function measureGameViewport(width, height) {
                 metrics.dataset.wrapperHeight = Math.round(wrapperRect.height);
                 metrics.dataset.screenTopInset = Math.round(screenRect.top - wrapperRect.top);
                 metrics.dataset.screenLeftInset = Math.round(screenRect.left - wrapperRect.left);
+                metrics.dataset.editorBottom = Math.ceil(wrapperRect.bottom);
+                metrics.dataset.buttonsTop = Math.floor(document.querySelector('.game-buttons').getBoundingClientRect().top);
+                metrics.dataset.panelBottom = Math.ceil(document.querySelector('.game-panel').getBoundingClientRect().bottom);
+                metrics.dataset.debugFooterBottom = Math.ceil(document.querySelector('.game-debug-footer')?.getBoundingClientRect().bottom ?? 0);
             </script>
         </body></html>`);
 
@@ -95,6 +103,10 @@ function measureGameViewport(width, height) {
             wrapperHeight: Number(readMetric(html, 'wrapper-height')),
             screenTopInset: Number(readMetric(html, 'screen-top-inset')),
             screenLeftInset: Number(readMetric(html, 'screen-left-inset')),
+            editorBottom: Number(readMetric(html, 'editor-bottom')),
+            buttonsTop: Number(readMetric(html, 'buttons-top')),
+            panelBottom: Number(readMetric(html, 'panel-bottom')),
+            debugFooterBottom: Number(readMetric(html, 'debug-footer-bottom')),
         };
     } finally {
         rmSync(temporaryDirectory, { recursive: true, force: true });
@@ -117,6 +129,19 @@ test('desktop game fills common laptop viewports without page scrolling', { skip
         assert.ok(metrics.screenTopInset > 0);
         assert.ok(metrics.screenLeftInset > 0);
     }
+});
+
+test('short laptop viewport keeps PyroPad clear of controls in debug mode', { skip: !chromePath }, () => {
+    const metrics = measureGameViewport(1600, 720, { debug: true });
+
+    assert.ok(metrics.innerWidth >= 901);
+    assert.ok(metrics.editorBottom <= metrics.buttonsTop, `PyroPad must not cover the action buttons: ${JSON.stringify(metrics)}`);
+    assert.ok(metrics.panelBottom <= metrics.innerHeight, 'game panel must stay inside the viewport');
+    assert.ok(metrics.debugFooterBottom <= metrics.innerHeight, 'debug controls must stay inside the viewport');
+    assert.ok(
+        Math.abs((metrics.wrapperWidth / metrics.wrapperHeight) - 1.5) < 0.05,
+        `PyroPad frame keeps its 3:2 ratio, received ${metrics.wrapperWidth}x${metrics.wrapperHeight}`,
+    );
 });
 
 test('mobile game keeps its vertical scrolling layout', { skip: !chromePath }, () => {

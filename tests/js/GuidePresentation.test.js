@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { splitGuideMission, tokenizeGuideMessage } from '../../resources/js/game/ui/GuideMessage.js';
+import { splitGuideMission, splitMissionSteps, tokenizeGuideMessage } from '../../resources/js/game/ui/GuideMessage.js';
 import { getGuidePresentation } from '../../resources/js/game/core/MissionGuide.js';
 
 test('instruction code stays inline instead of becoming separate full-width blocks', () => {
@@ -54,6 +54,13 @@ test('mission text is separated from the dialogue explanation', () => {
     });
 });
 
+test('long missions become short ordered steps', () => {
+    assert.deepEqual(
+        splitMissionSteps('Periksa jalur atas. | Coba jalur kiri. | Kembali ke titik aman.'),
+        ['Periksa jalur atas.', 'Coba jalur kiri.', 'Kembali ke titik aman.'],
+    );
+});
+
 test('Level 1 challenges receive field analogies without duplicating editor scaffolds', () => {
     const variable = getGuidePresentation({
         levelNumber: 1, challengeNumber: 1, state: { atPump: true, water: 0 },
@@ -73,7 +80,7 @@ test('Level 1 challenges receive field analogies without duplicating editor scaf
     assert.equal(delivery.code, '');
 });
 
-test('Level 2 loop challenges explain repetition with boxed steps', () => {
+test('Level 2 loop challenges explain repetition with concise help rows', () => {
     const guide = getGuidePresentation({
         levelNumber: 2,
         challengeNumber: 2,
@@ -82,11 +89,23 @@ test('Level 2 loop challenges explain repetition with boxed steps', () => {
 
     assert.match(guide.analogy.title, /Membedah for dan range/);
     assert.deepEqual(guide.analogy.rows.map(row => row.label), [
-        'for', 'i', 'range(n)', 'Tanda :', 'Indentasi',
+        'Jumlah pengulangan', 'Blok perintah', 'Indentasi',
     ]);
-    assert.match(guide.analogy.rows[1].text, /variabel penghitung/);
-    assert.doesNotMatch(guide.analogy.rows[1].text, /inisialisasi/);
+    assert.match(guide.analogy.rows[0].text, /range\(4\).*4 kali/);
+    assert.match(guide.analogy.rows[1].text, /semprot\(\).*for/);
     assert.equal(guide.code, '');
+});
+
+test('Level 1 and 2 multi-action missions are split into numbered steps', () => {
+    const level1 = getGuidePresentation({
+        levelNumber: 1, challengeNumber: 3, state: { atPost2: true, water: 5 },
+    });
+    assert.equal(splitMissionSteps(splitGuideMission(level1.message).mission).length, 3);
+
+    const level2 = getGuidePresentation({
+        levelNumber: 2, challengeNumber: 2, state: { atFire: true, water: 4, sprays: 0 },
+    });
+    assert.equal(splitMissionSteps(splitGuideMission(level2.message).mission).length, 2);
 });
 
 test('Level 2 travel instructions do not show lesson details before the fire marker', () => {

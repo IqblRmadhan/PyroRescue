@@ -37,13 +37,11 @@ const decisionAnalogies = {
         ],
     },
     routeHorizontal: {
-        intro: 'Kabut berpindah ke jalur atas dan kanan persimpangan. Gunakan tiga pilihan jalan dengan if, elif, dan else.',
+        intro: 'Python memeriksa pilihan dari atas ke bawah dan berhenti pada kondisi pertama yang benar.',
         rows: [
-            { label: 'Pertanyaan 1', text: 'Apakah jalur_atas_aman menunjukkan jalan atas aman?', type: 'question' },
-            { label: 'Jika benar (if)', text: 'Kode atas(3) dijalankan.', type: 'yes' },
-            { label: 'Pertanyaan 2 (elif)', text: 'Jika jalur atas tidak aman, apakah jalur_kiri_aman menunjukkan jalan kiri aman?', type: 'question' },
-            { label: 'Jika benar (elif)', text: 'Kode kiri(2) dijalankan.', type: 'yes' },
-            { label: 'Jika semua salah (else)', text: 'Kode bawah(1) dijalankan menuju titik aman.', type: 'no' },
+            { label: '1. Cek jalur atas', text: 'if jalur_atas_aman menjalankan atas(3).', type: 'question' },
+            { label: '2. Cek jalur kiri', text: 'Jika pilihan pertama salah, elif jalur_kiri_aman menjalankan kiri(2).', type: 'yes' },
+            { label: '3. Pilihan terakhir', text: 'Jika keduanya salah, else menjalankan bawah(1).', type: 'no' },
         ],
     },
     water: {
@@ -146,12 +144,12 @@ export function getLevel3Guidance(challenge, state = {}) {
         analogy = null;
     } else if (starter) {
         const instructions = {
-            route: 'Wah, ada kabut tebal yang menutup jalur utama! Kita harus memeriksa keadaan jalan sebelum bergerak. Misi: Cek kabut di jalur utama. Gunakan Variabel boolean jalur_aman. jika kondisinya benar (True) maka menjalankan atas(3) melewati jalur utama. Jika kondisinya salah (False) maka kode di dalam else dijalankan kanan(2) melewati jalur alternatif.',
-            routeHorizontal: 'Kabut sudah berpindah ke jalur atas dan kanan persimpangan. Misi: gunakan if jalur_atas_aman untuk menjalankan atas(3). Jika jalur atas tidak aman, gunakan elif jalur_kiri_aman untuk menjalankan kiri(2). Jika keduanya tidak aman, gunakan else dengan bawah(1).',
-            water: 'Kamu sudah di area kebakaran kedua. Api ini saat ini membutuhkan 3 semprotan, sehingga nilai kebutuhan_air adalah 3. Namun jangan menulis range(2) atau range(3). Misi: gunakan range(kebutuhan_air) agar perulangan membaca kebutuhan dari variabel. Variabel isi_air menyimpan jumlah air di tangki. Operator >= berarti “lebih besar atau sama dengan”. Jika perbandingannya benar (True), kode di dalam if menjalankan semprot(). Jika salah (False), kode di dalam else menjalankan kiri(1) agar kembali ke jalan aman.',
-            rescue: 'Kamu melihat bekantan pertama yang butuh pertolongan. Selamatkan bekantannya dengan mengecek apakah api sudah padam. Misi: Lakukan pengecekkan api dengan variabel boolean api_padam. Jika kondisinya benar (True) maka selamatkan_bekantan(). Jika kondisinya salah (False), api masih berbahaya dan menjalankan perintah bawah(1).',
-            nested: 'Kamu melihat bekantan kedua yang butuh pertolongan. Periksa apakah bekatannya terjebak terlebih dahulu sebelum menyelamatkannya. Misi: Gunakan variabel boolean bekantan_terjebak. Jika benar (True), kode di dalam if melanjutkan pemeriksaan api_padam. Jika api_padam juga benar, jalankan selamatkan_bekantan(). Jika salah, jalankan kiri(1) menuju jalan aman. Jika bekantan_terjebak salah (False), kode di dalam else menjalankan lanjut_patroli().',
-            habitat: 'Kamu melihat bekantan ketiga yang butuh pertolongan. Periksa bekantan_terjebak, jalur_aman, lalu api_padam secara berurutan. Misi: jika semua kondisi benar (True), kode selamatkan_bekantan() dijalankan. Jika jalur atau api salah (False), kode kiri(1) dijalankan. Jika bekantan_terjebak salah, kode lanjut_patroli() dijalankan.',
+            route: 'Kabut menutup jalur utama. Pilih jalan berdasarkan kondisi jalur_aman. Misi: Jika aman, gunakan if untuk menjalankan atas(3). | Jika tidak aman, gunakan else untuk menjalankan kanan(2).',
+            routeHorizontal: 'Jalur atas dan kanan tertutup kabut. Pilih jalan aman dengan urutan if, elif, lalu else. Misi: Cek jalur_atas_aman dan jalankan atas(3) jika benar. | Jika salah, cek jalur_kiri_aman dan jalankan kiri(2). | Jika keduanya salah, jalankan bawah(1).',
+            water: 'Api kedua membutuhkan 3 semprotan. Bandingkan persediaan dengan kebutuhan sebelum bertindak. Misi: Periksa apakah isi_air >= kebutuhan_air. | Jika cukup, ulangi semprot() sebanyak kebutuhan_air. | Jika kurang, gunakan kiri(1) untuk kembali ke jalan aman.',
+            rescue: 'Bekantan hanya boleh didekati setelah api padam. Misi: Periksa kondisi api_padam. | Jika benar, jalankan selamatkan_bekantan(). | Jika salah, gunakan bawah(1) untuk menjauh.',
+            nested: 'Periksa keadaan bekantan sebelum mendekatinya. Misi: Periksa bekantan_terjebak terlebih dahulu. | Jika terjebak, periksa api_padam lalu selamatkan ketika aman. | Jika api masih menyala, gunakan kiri(1). Jika bekantan tidak terjebak, jalankan lanjut_patroli().',
+            habitat: 'Penyelamatan ketiga membutuhkan tiga pemeriksaan keselamatan. Misi: Periksa bekantan_terjebak, lalu jalur_aman, kemudian api_padam. | Selamatkan bekantan hanya jika ketiganya benar. | Jika jalur atau api tidak aman, gunakan kiri(1). Jika bekantan tidak terjebak, lanjutkan patroli.',
         };
         message = instructions[mission.behavior] ?? 'Kamu sudah berada di area api pertama. Untuk memadamkan api membutuhkan 2 semprotan. Misi: gunakan perulangan for i in range(jumlah semprotan), lalu jalankan semprot().';
         analogy = decisionAnalogies[mission.behavior] ?? decisionAnalogies.loop;
