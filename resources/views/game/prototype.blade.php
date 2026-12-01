@@ -444,39 +444,58 @@
     </div>
     <section id="level-result" class="level-result" role="dialog" aria-modal="true" aria-labelledby="result-title" hidden>
         <div class="level-result__card">
-            <span id="result-eyebrow" class="level-result__eyebrow">HASIL PERMAINAN</span>
-            <h2 id="result-title" tabindex="-1">Level {{ $levelNumber }} Berhasil!</h2>
-            <p id="result-subtitle" class="level-result__subtitle">{{ $hasEvaluation ? 'Hasil evaluasi penyelamatanmu.' : 'Hasil penyelesaian misimu.' }}</p>
-            <div id="result-stars" class="level-result__stars" role="img" aria-label="0 dari 3 bintang">
-                <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
-            </div>
-            <div class="level-result__score"><span>NILAI MISI</span><strong id="result-score">100%</strong><span id="result-star-count">3 / 3 bintang</span></div>
-            <div id="result-reward" class="level-result__reward">
-                <div id="result-badge" class="level-result__badge">
-                    @include('game.partials.achievement-badge', ['kind' => [1 => 'supply', 2 => 'shield', 3 => 'rescue'][$levelNumber]])
+            <div class="level-result__hero">
+                <div class="level-result__topline">
+                    <span>PYRORESCUE <span aria-hidden="true">/</span> LEVEL {{ str_pad($levelNumber, 2, '0', STR_PAD_LEFT) }}</span>
+                    <span class="level-result__topline-mark" aria-hidden="true">✦ MISI PENYELAMATAN</span>
                 </div>
-                <div><span class="level-result__reward-label">BADGE DIRAIH</span><strong id="result-rating"></strong><span id="result-tier" class="level-result__tier"></span></div>
+                <div class="level-result__heading">
+                    <span id="result-eyebrow" class="level-result__eyebrow">HASIL PERMAINAN</span>
+                    <h2 id="result-title" tabindex="-1">Level {{ $levelNumber }} Berhasil!</h2>
+                </div>
+                <div class="level-result__star-stage">
+                    <div id="result-stars" class="level-result__stars" role="img" aria-label="0 dari 3 bintang">
+                        <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+                    </div>
+                    <div class="level-result__star-caption">
+                        <strong id="result-star-count">3 / 3 bintang</strong>
+                        <button id="result-star-replay" type="button" aria-label="Putar ulang animasi bintang" title="Putar ulang animasi bintang">↻ Putar kilau</button>
+                    </div>
+                </div>
+                <div class="level-result__confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
             </div>
-            @if($isLevel3)
-            <ul class="level3-result-summary"><li>Titik api dipadamkan: 3/3</li><li>Bekantan diselamatkan: 3/3</li><li>Challenge selesai: 3/3</li><li>Evaluasi akhir: LULUS</li></ul>
-            @endif
-            <details class="level-result__learning"><summary>Bekal yang kamu kuasai</summary>
-            <p id="result-recap" class="level-result__recap">@if($isLevel3) Kamu menggabungkan variabel, <code>for/range</code>, dan <code>if/else</code> bersama operator perbandingan dan percabangan bersarang untuk menyelamatkan satwa. Tiga level PyroRescue selesai! @elseif($isLevel2) Kamu memakai <code>semprot()</code>, mengulang aksi dengan <code>for/range</code>, lalu menentukan iterasi melalui <code>jumlah_semprot</code>. @else Kamu menyimpan 3 unit di <code>isi_air</code>, menambah 2 unit di Pos 1, menyerahkan 5 unit ke <code>air_pos</code>, lalu mengubah <code>isi_air</code> menjadi 0. @endif</p>
-            </details>
-            <p id="progress-sync-status" class="progress-sync-status" role="status">{{ ($saveProgress ?? false) ? 'Hasil akan tersimpan di akunmu.' : 'Mode tamu: hasil dan pencapaian tidak disimpan.' }}</p>
-            <button id="progress-sync-retry" class="progress-sync-retry" type="button" hidden>Coba simpan lagi</button>
-            <div class="level-result__actions">
-                <button id="result-replay" type="button">Main Lagi</button>
-                @if($levelNumber === 1 && !($saveProgress ?? false))
-                    <a id="next-level-link" href="{{ route('login') }}">Masuk untuk Level 2</a>
-                    <a href="{{ route('register') }}">Buat Akun</a>
-                @elseif($levelNumber < 3)
-                    <a id="next-level-link" href="{{ route('game.level'.($levelNumber + 1)) }}" data-level-entry="{{ $levelNumber + 1 }}" data-requires-save>Lanjut Level {{ $levelNumber + 1 }}</a>
+            <div class="level-result__content">
+                <p id="result-subtitle" class="level-result__subtitle">{{ $hasEvaluation ? 'Hasil evaluasi penyelamatanmu.' : 'Hasil penyelesaian misimu.' }}</p>
+                <div class="level-result__summary">
+                    <div class="level-result__score"><span>NILAI MISI</span><strong id="result-score">100%</strong><small>Persentase penyelesaian</small></div>
+                    <div id="result-reward" class="level-result__reward">
+                        <div id="result-badge" class="level-result__badge">
+                            @include('game.partials.achievement-badge', ['kind' => [1 => 'supply', 2 => 'shield', 3 => 'rescue'][$levelNumber]])
+                        </div>
+                        <div><span class="level-result__reward-label">LENCANA PEMBELAJARAN</span><strong id="result-rating"></strong><span id="result-tier" class="level-result__tier"></span></div>
+                    </div>
+                </div>
+                @if($isLevel3)
+                <ul class="level3-result-summary"><li>Titik api dipadamkan: 3/3</li><li>Bekantan diselamatkan: 3/3</li><li>Challenge selesai: 3/3</li><li>Evaluasi akhir: LULUS</li></ul>
                 @endif
-                @if($saveProgress ?? false)
-                    <a class="result-certificate-link" href="{{ route('certificates.checkout', $levelNumber) }}" @if(!($isDebugAdmin ?? false)) data-requires-save @endif>Sertifikat Level {{ $levelNumber }}</a>
-                @endif
-                <a href="{{ route('main-menu') }}">Menu Utama</a>
+                <details class="level-result__learning"><summary>Konsep Python yang kamu pelajari</summary>
+                <p id="result-recap" class="level-result__recap">@if($isLevel3) Kamu menggabungkan variabel, <code>for/range</code>, dan <code>if/else</code> bersama operator perbandingan dan percabangan bersarang untuk menyelamatkan satwa. Tiga level PyroRescue selesai! @elseif($isLevel2) Kamu memakai <code>semprot()</code>, mengulang aksi dengan <code>for/range</code>, lalu menentukan iterasi melalui <code>jumlah_semprot</code>. @else Kamu menyimpan 3 unit di <code>isi_air</code>, menambah 2 unit di Pos 1, menyerahkan 5 unit ke <code>air_pos</code>, lalu mengubah <code>isi_air</code> menjadi 0. @endif</p>
+                </details>
+                <p id="progress-sync-status" class="progress-sync-status" role="status">{{ ($saveProgress ?? false) ? 'Hasil akan tersimpan di akunmu.' : 'Mode tamu: hasil dan pencapaian tidak disimpan.' }}</p>
+                <button id="progress-sync-retry" class="progress-sync-retry" type="button" hidden>Coba simpan lagi</button>
+                <div class="level-result__actions">
+                    @if($levelNumber === 1 && !($saveProgress ?? false))
+                        <a id="next-level-link" href="{{ route('login') }}">Masuk untuk Level 2 <span aria-hidden="true">&rarr;</span></a>
+                        <a class="result-register-link" href="{{ route('register') }}">Buat Akun</a>
+                    @elseif($levelNumber < 3)
+                        <a id="next-level-link" href="{{ route('game.level'.($levelNumber + 1)) }}" data-level-entry="{{ $levelNumber + 1 }}" data-requires-save>Lanjut Level {{ $levelNumber + 1 }} <span aria-hidden="true">&rarr;</span></a>
+                    @endif
+                    @if($saveProgress ?? false)
+                        <a class="result-certificate-link" href="{{ route('certificates.checkout', $levelNumber) }}" @if(!($isDebugAdmin ?? false)) data-requires-save @endif>Sertifikat Level {{ $levelNumber }}</a>
+                    @endif
+                    <button id="result-replay" type="button">Main Lagi</button>
+                    <a href="{{ route('main-menu') }}">Menu Utama</a>
+                </div>
             </div>
         </div>
     </section>

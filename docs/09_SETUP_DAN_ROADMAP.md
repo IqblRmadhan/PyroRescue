@@ -73,6 +73,9 @@ https://domain-publik.test/payments/midtrans/notification
 Untuk pengembangan lokal, gunakan tunnel HTTPS agar Midtrans dapat mengakses
 webhook. Pembayaran di aplikasi menggunakan kanal Sandbox yang telah diaktifkan
 pada akun Midtrans dan ditampilkan otomatis oleh Snap.
+Nama toko pada panel Snap diatur di dashboard Midtrans, bukan di kode aplikasi.
+Gunakan **pyrorescuestore** pada Settings > Snap Preferences > Display Name
+untuk akun Sandbox; atur lagi pada akun Production saat mulai digunakan.
 Setelah pembayaran, aplikasi juga mengecek status langsung ke Midtrans ketika
 pemain menekan tombol konfirmasi, sehingga pengujian tetap dapat dilanjutkan
 ketika webhook lokal belum tersedia.

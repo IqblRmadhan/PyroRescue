@@ -19,22 +19,34 @@
         </section>
         @if($errors->any())<div class="profile-errors" role="alert"><strong>Belum dapat melanjutkan:</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
         <div class="certificate-checkout-grid">
-            <article class="certificate-preview-card">
-                <span>PYRORESCUE VERIFIED ACHIEVEMENT</span>
-                <h2>{{ $level->title }}</h2>
-                <p>{{ $level->learning_objective }}</p>
-                <dl><div><dt>Nilai</dt><dd>{{ $result['score'] }}%</dd></div><div><dt>Bintang</dt><dd>{{ $result['stars'] }} / 3</dd></div><div><dt>Harga</dt><dd>Rp{{ number_format($price, 0, ',', '.') }}</dd></div></dl>
-            </article>
+            <div class="certificate-preview-wrap">
+                <p class="certificate-preview-caption"><span>PRATINJAU SERTIFIKAT</span><small>Nama akan mengikuti isian di samping</small></p>
+                <article class="certificate-preview-card" aria-label="Pratinjau sertifikat Level {{ $level->level_number }}">
+                    <div class="certificate-preview-card__inner">
+                        <div class="certificate-preview-card__brand"><span class="certificate-preview-card__monogram" aria-hidden="true">✦</span><span>PYRORESCUE</span></div>
+                        <span class="certificate-preview-card__type">SERTIFIKAT PENCAPAIAN · LEVEL {{ str_pad($level->level_number, 2, '0', STR_PAD_LEFT) }}</span>
+                        <p class="certificate-preview-card__awarded">Diberikan kepada</p>
+                        <h2 data-certificate-name>{{ old('recipient_name', $player->name) }}</h2>
+                        <span class="certificate-preview-card__rule" aria-hidden="true"></span>
+                        <p class="certificate-preview-card__achievement">atas keberhasilan menyelesaikan <strong>{{ $level->title }}</strong></p>
+                        <p class="certificate-preview-card__competency">{{ $level->learning_objective }}</p>
+                        <div class="certificate-preview-card__metrics"><span>NILAI <strong>{{ $result['score'] }}%</strong></span><span>BINTANG <strong>{{ $result['stars'] }} / 3</strong></span></div>
+                        <span class="certificate-preview-card__foot">BUKTI BELAJAR PYTHON · PYRORESCUE</span>
+                    </div>
+                </article>
+                <p class="certificate-preview-note">Nomor sertifikat dan QR verifikasi muncul setelah pembayaran berhasil.</p>
+            </div>
             <form class="profile-card certificate-name-form" method="POST" action="{{ route('certificates.store', $level->level_number) }}">
                 @csrf
+                <span class="certificate-name-form__eyebrow">DATA PENERIMA · LEVEL {{ str_pad($level->level_number, 2, '0', STR_PAD_LEFT) }}</span>
                 <h2>Nama pada sertifikat</h2>
-                <p>Gunakan nama lengkap dengan ejaan dan kapitalisasi yang benar.</p>
+                <p>Periksa penulisan nama lengkapmu. Pratinjau di samping mengikuti isian ini.</p>
                 <label>Nama lengkap<input name="recipient_name" value="{{ old('recipient_name', $player->name) }}" minlength="3" maxlength="100" autocomplete="name" required></label>
                 <label>Ulangi nama lengkap<input name="recipient_name_confirmation" value="{{ old('recipient_name_confirmation') }}" minlength="3" maxlength="100" autocomplete="off" required></label>
                 <label class="certificate-confirmation"><input type="checkbox" name="name_is_final" value="1" @checked(old('name_is_final')) required><span>Saya sudah memeriksa nama di atas dan menyetujui nama tersebut dicetak pada sertifikat.</span></label>
                 <div class="certificate-order-total"><span>Total pembayaran</span><strong>Rp{{ number_format($price, 0, ',', '.') }}</strong></div>
                 <button type="submit">Lanjut Pembayaran</button>
-                <small>Pembayaran diproses melalui layanan pembayaran yang aman.</small>
+                <small>Pembayaran melalui Midtrans. Sertifikat dapat diunduh setelah pembayaran berhasil.</small>
             </form>
         </div>
     </main>

@@ -1,0 +1,131 @@
+/* Alur sertifikat: pratinjau dan dokumen mengikuti satu bahasa visual. */
+.certificate-flow { width: min(1260px, calc(100% - 44px)); padding: 44px 0 88px; }
+.certificate-flow__header { max-width: 900px; margin: 20px 0 31px; }
+.certificate-flow__header h1 { margin: 9px 0 10px; color: #fff5dd; font: 400 clamp(34px, 4.5vw, 52px)/1.15 'PixelFont', 'Trebuchet MS', sans-serif; }
+.certificate-flow__header p { margin: 0; max-width: 720px; color: #bbd6d6; font-size: 15px; }
+.certificate-checkout-grid { grid-template-columns: minmax(0, 1.08fr) minmax(360px, .92fr); gap: 26px; }
+.certificate-preview-wrap { min-width: 0; }
+.certificate-preview-caption { display: flex; justify-content: space-between; gap: 15px; margin: 0 0 12px; color: #f2c571; font-size: 11px; font-weight: 900; letter-spacing: .12em; }
+.certificate-preview-caption small { color: #a4c4c2; font-size: 11px; font-weight: 400; letter-spacing: 0; }
+.certificate-preview-card {
+    position: relative;
+    display: block;
+    min-height: 440px;
+    padding: 11px;
+    border: 1px solid #e3bc72;
+    border-radius: 4px;
+    background: #f7edce;
+    box-shadow: 0 18px 42px #0316237a;
+    color: #173949;
+}
+.certificate-preview-card__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 416px;
+    padding: 25px clamp(18px, 4vw, 38px) 19px;
+    border: 2px solid #c99349;
+    background: radial-gradient(circle at 50% 43%, #fffcf3, #f7edce 86%);
+}
+.certificate-preview-card__brand { display: flex; align-items: center; gap: 8px; color: #b44d2d; font: 900 18px/1 'Trebuchet MS', sans-serif; letter-spacing: .14em; }
+.certificate-preview-card__monogram { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid currentColor; border-radius: 50%; font-size: 18px; }
+.certificate-preview-card__type { margin-top: 19px; color: #9a7037; font-size: 9px; font-weight: 900; letter-spacing: .19em; }
+.certificate-preview-card__awarded { margin: 23px 0 3px; color: #647b75; font-size: 12px; }
+.certificate-preview-card h2 { max-width: 100%; margin: 0; color: #174758; font: 400 clamp(24px, 3vw, 36px)/1.25 Georgia, serif; overflow-wrap: anywhere; }
+.certificate-preview-card__rule { width: min(270px, 70%); margin: 10px auto 13px; border-top: 1px solid #d3ab65; }
+.certificate-preview-card__achievement { max-width: 380px; margin: 0; color: #46656c; font-size: 13px; line-height: 1.55; }
+.certificate-preview-card__achievement strong { color: #173b4c; }
+.certificate-preview-card__competency { max-width: 440px; margin: 7px auto 0; color: #407266; font-size: 11px; line-height: 1.5; }
+.certificate-preview-card__metrics { display: flex; justify-content: center; gap: 35px; width: min(310px, 100%); margin-top: 22px; padding-top: 11px; border-top: 1px solid #dec795; color: #876f45; font-size: 9px; letter-spacing: .1em; }
+.certificate-preview-card__metrics span { display: grid; gap: 4px; }
+.certificate-preview-card__metrics strong { color: #163d4b; font-size: 15px; letter-spacing: 0; }
+.certificate-preview-card__foot { margin-top: auto; padding-top: 14px; color: #9a7037; font-size: 8px; letter-spacing: .16em; }
+.certificate-preview-note { margin: 11px 0 0; color: #a9c8c6; font-size: 12px; line-height: 1.6; }
+.certificate-name-form { padding: clamp(23px, 3vw, 35px); border: 1px solid #6d9b9f; border-radius: 14px; background: linear-gradient(155deg, #17465a, #102c3f 80%); box-shadow: 0 18px 38px #04162065; }
+.certificate-name-form__eyebrow { color: #eec36f; font-size: 10px; font-weight: 900; letter-spacing: .15em; }
+.certificate-name-form h2 { margin: 10px 0 7px; color: #fff3da; font-size: clamp(23px, 3vw, 29px); }
+.certificate-name-form > p { color: #bed5d3; font-size: 13px; line-height: 1.7; }
+.certificate-name-form label:not(.certificate-confirmation) { margin: 17px 0; color: #f3e9d5; }
+.certificate-name-form input:not([type]) { border-color: #8db6b4; border-radius: 8px; background: #fffaf0; }
+.certificate-name-form input:not([type]):focus-visible { outline: 3px solid #ffd483; outline-offset: 2px; }
+.certificate-confirmation { padding: 11px 0; border-top: 1px solid #8eada33b; }
+.certificate-order-total { margin: 14px 0 19px; padding: 14px 0; color: #d9e9e3; }
+.certificate-name-form button { min-height: 53px; background: #f2c671; box-shadow: 0 4px #98682c; }
+.certificate-name-form button:hover { background: #ffda91; }
+
+/* Sertifikat yang sudah terbit. */
+.certificate-document {
+    position: relative;
+    padding: 11px;
+    border: 1px solid #d4a55c;
+    border-radius: 3px;
+    background: #143d4a;
+    box-shadow: 0 23px 55px #020d18a3;
+}
+.certificate-document__border {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 625px;
+    padding: 32px clamp(32px, 5vw, 65px) 28px;
+    border: 2px solid #cb9a54;
+    outline: 1px solid #e4c78b;
+    outline-offset: -10px;
+    background: radial-gradient(circle at 50% 45%, #fffdf6, #f7edcf 90%);
+    text-align: center;
+}
+.certificate-document__corner { width: 28px; height: 28px; color: #bf8740; }
+.certificate-document__corner--tl { top: 17px; left: 17px; border-top: 2px solid; border-left: 2px solid; }
+.certificate-document__corner--tr { top: 17px; right: 17px; border-top: 2px solid; border-right: 2px solid; }
+.certificate-document__corner--bl { bottom: 17px; left: 17px; border-bottom: 2px solid; border-left: 2px solid; }
+.certificate-document__corner--br { bottom: 17px; right: 17px; border-right: 2px solid; border-bottom: 2px solid; }
+.certificate-document__header { display: flex !important; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #d9bf8c; padding-bottom: 16px; }
+.certificate-document__brandlockup { display: flex; align-items: center; gap: 10px; text-align: left; }
+.certificate-document__emblem { display: grid !important; place-items: center; width: 42px; height: 42px; flex: 0 0 42px; margin: 0; border: 2px solid #b75130; border-radius: 50%; color: #b75130 !important; font: 900 11px 'Trebuchet MS', sans-serif !important; letter-spacing: .02em !important; }
+.certificate-document__brand { display: block; color: #b75130 !important; font: 900 clamp(17px, 3vw, 24px)/1 'Trebuchet MS', sans-serif !important; letter-spacing: .12em !important; }
+.certificate-document__brandlockup small { display: block; margin-top: 5px; color: #697d75; font-size: 8px; font-weight: 800; letter-spacing: .13em; }
+.certificate-document__header-mark { color: #936b31; font-size: 10px; font-weight: 900; letter-spacing: .15em; white-space: nowrap; }
+.certificate-document__body { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; padding: 22px 0 5px; }
+.certificate-document__eyebrow { margin: 0 0 9px; color: #a57431; font-size: 10px; letter-spacing: .22em; }
+.certificate-document h1 { margin: 0; color: #183f4d; font: 400 clamp(25px, 4vw, 42px)/1.25 Georgia, serif; }
+.certificate-document h1 span { color: #b65331; }
+.certificate-document__intro { margin: 19px 0 3px; color: #647973; font-size: 12px; }
+.certificate-document h2 { width: auto; max-width: 90%; margin: 0 auto 12px; padding: 0 25px 8px; border-bottom: 1px solid #cda75d; color: #15475a; font: 400 clamp(27px, 5vw, 46px)/1.25 Georgia, serif; overflow-wrap: anywhere; }
+.certificate-document__statement { max-width: 670px; margin: 0; color: #405e62; font-size: 13px; line-height: 1.6; }
+.certificate-document__statement strong { color: #173e4b; }
+.certificate-document__competency { max-width: 620px; margin: 6px 0 0; color: #286c5b; font-size: 13px; line-height: 1.5; }
+.certificate-document__stats { display: flex; width: min(630px, 100%); justify-content: space-around; gap: 10px; margin: 8px auto 20px; padding: 13px 0; border-block: 1px solid #dac395; }
+.certificate-document__stats span { color: #806f4e; font-size: 9px; font-weight: 800; letter-spacing: .08em; }
+.certificate-document__stats strong { color: #174455; font-size: 15px; letter-spacing: 0; }
+.certificate-document__footer { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(120px, .75fr) minmax(0, 1fr) !important; align-items: end !important; gap: 15px; min-height: 96px !important; padding-top: 8px !important; border: 0 !important; text-align: left; }
+.certificate-document__identity { align-self: end; overflow-wrap: anywhere; }
+.certificate-document__identity small, .certificate-document__signature small { color: #7d866f; font-size: 9px; }
+.certificate-document__identity strong { margin: 5px 0; color: #173c49; font-size: 10px; }
+.certificate-document__signature { text-align: center; }
+.certificate-document__signature::after { margin: 6px auto 3px; }
+.certificate-document__seal { width: 32px; height: 32px; font-size: 10px; font-weight: 900; }
+.certificate-document__signature strong { color: #173e49; font-size: 11px; }
+.certificate-document__verification { justify-self: end; }
+.certificate-document__verification img { width: 74px; height: 74px; }
+.certificate-document__verification strong { color: #8b682e; font-size: 8px; }
+.certificate-document__verification span { font-size: 8px; }
+@media (max-width: 920px) {
+    .certificate-checkout-grid { grid-template-columns: 1fr; }
+    .certificate-preview-wrap { max-width: 680px; }
+}
+@media (max-width: 650px) {
+    .certificate-flow { width: calc(100% - 30px); padding-top: 27px; }
+    .certificate-preview-caption { flex-wrap: wrap; }
+    .certificate-preview-card { min-height: 0; }
+    .certificate-preview-card__inner { min-height: 380px; padding: 24px 16px 17px; }
+    .certificate-document__border { min-height: 0; padding: 29px 20px 23px; }
+    .certificate-document__header { gap: 8px; }
+    .certificate-document__brandlockup small { font-size: 6px; }
+    .certificate-document__header-mark { font-size: 8px; }
+    .certificate-document__body { padding: 28px 0 20px; }
+    .certificate-document__stats { flex-wrap: wrap; }
+    .certificate-document__footer { grid-template-columns: 1fr 1fr !important; row-gap: 18px; }
+    .certificate-document__signature { grid-column: 1 / -1; grid-row: 1; }
+    .certificate-document__verification img { width: 64px; height: 64px; }
+}

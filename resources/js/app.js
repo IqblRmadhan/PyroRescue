@@ -10,6 +10,8 @@ import '../css/profile.css';
 import '../css/profile-refresh.css';
 import '../css/certificate.css';
 import '../css/site-footer.css';
+import '../css/result-refresh.css';
+import '../css/certificate-refresh.css';
 import { initPageLoader, waitForStoryImages } from './ui/PageLoader.js';
 import { initMenuMusic } from './game/audio/MenuMusic.js';
 import { initPlayerPreferences } from './game/ui/PlayerPreferences.js';
@@ -26,6 +28,9 @@ if (document.body.matches('.auth-page')) {
 initMenuMusic(document.querySelector('[data-menu-music-toggle]'));
 if (document.body.matches('.certificate-payment-page')) {
     import('./certificates/CertificatePayment.js').then(({ initCertificatePayment }) => initCertificatePayment());
+}
+if (document.body.matches('.certificate-checkout-page')) {
+    import('./certificates/CertificateCheckout.js').then(({ initCertificateCheckout }) => initCertificateCheckout());
 }
 if (document.body.matches('.main-menu-page')) {
     window.addEventListener('pageshow', event => {

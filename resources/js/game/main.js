@@ -115,6 +115,8 @@ const resultReward = document.getElementById('result-reward');
 const resultTitle = document.getElementById('result-title');
 const resultEyebrow = document.getElementById('result-eyebrow');
 const resultSubtitle = document.getElementById('result-subtitle');
+const resultStars = document.getElementById('result-stars');
+const resultStarReplay = document.getElementById('result-star-replay');
 const nextLevelLink = document.getElementById('next-level-link');
 const resultReplay = document.getElementById('result-replay');
 const prototypePage = document.getElementById('prototype-page');
@@ -147,6 +149,31 @@ const progressStatus = document.getElementById('progress-sync-status');
 const progressRetry = document.getElementById('progress-sync-retry');
 const saveWarning = document.getElementById('game-sync-warning');
 let savingState = 'saved';
+let starRevealTimers = [];
+
+function revealResultStars(stars, celebrate = true) {
+    starRevealTimers.forEach(clearTimeout);
+    starRevealTimers = [];
+    const starImages = [...resultStars.querySelectorAll('span')];
+    starImages.forEach(star => star.classList.remove('is-revealed'));
+    levelResult.classList.remove('is-celebrating');
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        starImages.slice(0, stars).forEach(star => star.classList.add('is-revealed'));
+        return;
+    }
+
+    // Mulai ulang kilau saat pemain menekan tombol putar animasi.
+    void levelResult.offsetWidth;
+    if (stars > 0 && celebrate) levelResult.classList.add('is-celebrating');
+    starImages.slice(0, stars).forEach((star, index) => {
+        starRevealTimers.push(setTimeout(() => {
+            star.classList.add('is-revealed');
+            if (!levelResult.hidden) gameAudio.play('target');
+        }, 260 + index * 330));
+    });
+}
+
 function showSaveStatus(state) {
     savingState = state;
     progressStatus.textContent = state === 'saving' ? 'Menyimpan progres dan pencapaian…'
@@ -727,15 +754,20 @@ function showLevelResult(missionComplete = true) {
     document.getElementById('result-tier').textContent = badge.tier;
     document.getElementById('result-score').textContent = `${score}%`;
     document.getElementById('result-star-count').textContent = `${stars} / 3 bintang${missionComplete ? '' : ' percobaan'}`;
-    document.getElementById('result-stars').setAttribute('aria-label', `${stars} dari 3 bintang`);
+    resultStars.setAttribute('aria-label', `${stars} dari 3 bintang`);
     levelResult.querySelectorAll('.level-result__stars span').forEach((star, index) => {
         star.classList.toggle('is-unearned', index >= stars);
     });
+    resultStarReplay.hidden = stars === 0;
+    resultStarReplay.dataset.stars = String(stars);
+    resultStarReplay.dataset.celebrate = String(missionComplete);
     resultBadge.className = `level-result__badge badge--${badge.style}`;
     resultReward.hidden = !missionComplete;
     document.getElementById('progress-sync-status').hidden = !missionComplete;
     if (nextLevelLink) nextLevelLink.hidden = !resultCanAdvance;
+    levelResult.classList.toggle('is-incomplete', !missionComplete);
     levelResult.hidden = false;
+    revealResultStars(stars, missionComplete);
     if (debugProgressActive) {
         progressStatus.hidden = false;
         progressStatus.textContent = 'Mode debug aktif. Hasil sesi ini tidak disimpan ke akun.';
@@ -1250,6 +1282,10 @@ resultReplay.addEventListener('click', () => {
     const url = new URL(window.location.href);
     url.searchParams.set('replay', '1');
     window.location.assign(url);
+});
+resultStarReplay.addEventListener('click', () => {
+    gameAudio.play('uiClick');
+    revealResultStars(Number(resultStarReplay.dataset.stars || 0), resultStarReplay.dataset.celebrate === 'true');
 });
 initGameAudioControls(document.getElementById('music-toggle'), document.getElementById('audio-toggle'));
 updateLineNumbers();
