@@ -27,6 +27,7 @@ export class MenuMusic {
         this.button.setAttribute('aria-label', this.muted ? 'Nyalakan musik menu' : this.playing ? 'Matikan musik menu' : 'Putar musik menu');
         this.button.setAttribute('aria-pressed', String(this.playing));
         this.button.classList.toggle('is-playing', this.playing);
+        this.button.classList.toggle('is-muted', this.muted);
     }
 
     async start() {

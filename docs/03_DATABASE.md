@@ -16,6 +16,8 @@ levels
 challenges
 user_level_progress
 challenge_attempts
+certificate_purchases
+certificates
 ```
 
 Kolom `avatar_character` pada `users` menyimpan pilihan salah satu dari delapan
@@ -107,6 +109,11 @@ completed_challenges
 level3_checkpoint (JSON nullable)
 stars
 score
+play_seconds
+run_attempts
+mistake_count
+hints_used
+last_played_at
 created_at
 updated_at
 ```
@@ -128,6 +135,12 @@ Perak 85–99%, dan Emas 100%. Seluruh tahap yang diwajibkan level membuka
 level berikutnya tanpa syarat bintang. Hasil terbaik tidak turun saat level diulang.
 Pencapaian pada profil pemain dihitung dari progres tersebut. Mode tamu tidak menulis progres
 dan hanya dapat memainkan Level 1. Level 2 dan Level 3 memerlukan akun masuk.
+
+Kolom `play_seconds` hanya bertambah saat halaman game terlihat. `run_attempts`
+mencatat setiap eksekusi Run, `mistake_count` mencatat validasi atau aksi pemain
+yang gagal, dan `hints_used` mencatat setiap hint yang dibuka. Endpoint
+`POST /progress/activity` mengirim penambahan metrik secara berkala dan saat
+pemain meninggalkan halaman. `last_played_at` menyimpan aktivitas game terakhir.
 
 ## `challenge_attempts`
 
@@ -159,7 +172,31 @@ UserLevelProgress belongsTo Level
 
 ChallengeAttempt belongsTo User
 ChallengeAttempt belongsTo Challenge
+
+CertificatePurchase belongsTo User
+CertificatePurchase belongsTo Level
+CertificatePurchase hasOne Certificate
+
+Certificate belongsTo User
+Certificate belongsTo Level
+Certificate belongsTo CertificatePurchase
 ```
+
+## Pembelian dan sertifikat level
+
+`certificate_purchases` menyimpan pesanan Midtrans per pengguna dan level,
+termasuk harga, status pembayaran, Snap token, serta snapshot nilai, bintang,
+dan waktu penyelesaian. Status yang digunakan adalah `pending`, `paid`,
+`failed`, `expired`, `cancelled`, dan `refunded`.
+
+`certificates` dibuat hanya setelah pembayaran berstatus `paid`. Satu pengguna
+hanya memiliki satu sertifikat untuk setiap level. Nomor sertifikat dan kode
+verifikasi bersifat unik; kode verifikasi dipakai oleh QR pada dokumen PDF.
+
+Akun debug `admin@admin.com` boleh membuat sertifikat semua level untuk
+pengujian tanpa menulis `user_level_progress`. Pembelian dan sertifikat tersebut
+ditandai `is_debug`, memakai snapshot 100/3 bintang, dan dokumennya menampilkan
+label mode pengujian admin.
 
 ## Kenapa sederhana?
 

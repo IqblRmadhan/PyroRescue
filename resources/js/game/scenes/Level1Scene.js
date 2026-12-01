@@ -451,7 +451,7 @@ export default class Level1Scene extends GameSceneBase {
             return {
                 status: 'success',
                 missionSuccess: true,
-                message: `Berhasil! Pos 2 menerima ${this.postWater} unit air. Lanjutkan ke FINISH untuk menyelesaikan level.`,
+                message: `Pos 2 menerima ${this.postWater} unit air dan jalur bantuan kembali terbuka. Lanjutkan ke FINISH untuk menyelesaikan operasi Level 1.`,
             };
         }
 
@@ -500,12 +500,18 @@ export default class Level1Scene extends GameSceneBase {
 
     async fillWater(amount) {
         if (!Number.isSafeInteger(amount) || amount < 0 || amount > 5) {
-            return { success: false, message: 'Kapasitas tangki maksimal 5 unit air.' };
+            return { success: false, message: 'Isi air melebihi kapasitas tangki 5 unit. Kurangi nilai isi_air lalu jalankan kembali.' };
         }
         if (!isOnTile(this.playerColumn, this.playerRow, level1Map.waterAction)) {
             return {
                 success: false,
                 message: 'Untuk mengisi isi_air, berdirilah tepat di penanda biru dekat pompa.',
+            };
+        }
+        if (amount !== this.requiredWater) {
+            return {
+                success: false,
+                message: `Kamu mengisi isi_air = ${amount}, tetapi misi membutuhkan tepat ${this.requiredWater} unit air. Ganti menjadi isi_air = ${this.requiredWater}, lalu jalankan kembali.`,
             };
         }
 

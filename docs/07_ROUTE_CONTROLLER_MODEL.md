@@ -4,7 +4,17 @@ Contoh dibuat sesederhana mungkin.
 
 ## Implementasi aktif
 
-Menu petualangan berada di `/main-menu`. Profil pemain berada di `/profile` dan menampilkan identitas, progres, pencapaian, serta pengaturan. `ProfileController` menerima perubahan nama/email dan kata sandi untuk akun masuk; penghapusan akun memerlukan kata sandi saat ini dan konfirmasi `HAPUS`. Tautan profil bagi tamu mengarah ke pendaftaran; akses langsung ke `/profile` juga dialihkan ke `/register`. Tamu tidak dapat mengubah atau menghapus akun. Preferensi audio dan tampilan disimpan di browser; progres dan pencapaian akun dihitung dari `PlayerProgress` di database. Route permainan aktif adalah `/game/1`, `/game/2`, dan `/game/3`; progres challenge disimpan melalui `/progress/challenge`. Mode tamu hanya dapat membuka `/game/1`. Akses tamu ke `/game/2` atau `/game/3` dialihkan ke login, sementara kartu level menampilkan pilihan masuk dan buat akun.
+Menu petualangan berada di `/main-menu`. Profil pemain berada di `/profile` dan menampilkan identitas, progres, pencapaian, serta pengaturan. `ProfileController` menerima perubahan nama/email dan kata sandi untuk akun masuk; penghapusan akun memerlukan kata sandi saat ini dan konfirmasi `HAPUS`. Tautan profil bagi tamu mengarah ke pendaftaran; akses langsung ke `/profile` juga dialihkan ke `/register`. Tamu tidak dapat mengubah atau menghapus akun. Preferensi audio dan tampilan disimpan di browser; progres dan pencapaian akun dihitung dari `PlayerProgress` di database. Route permainan aktif adalah `/game/1`, `/game/2`, dan `/game/3`; progres challenge disimpan melalui `/progress/challenge`, sedangkan waktu aktif, Run, kesalahan, dan hint ditambahkan melalui `/progress/activity`. Rekap tersedia bagi admin debug di `/admin/data-pengujian`; admin dapat menghapus akun pemain beserta progresnya setelah konfirmasi, tetapi tidak dapat menghapus akun admin. Mode tamu hanya dapat membuka `/game/1`. Akses tamu ke `/game/2` atau `/game/3` dialihkan ke login, sementara kartu level menampilkan pilihan masuk dan buat akun.
+
+Sertifikat memiliki halaman tersendiri di `/sertifikat` dan tidak ditempatkan di
+profil pemain. Sertifikat per level dibeli melalui `/sertifikat/level/{level}` setelah
+level selesai. `CertificateController` membuat pesanan, membuka pembayaran Snap
+Midtrans Sandbox, mengonfirmasi status, menampilkan sertifikat, dan menghasilkan
+PDF. `MidtransNotificationController` menerima webhook di
+`POST /payments/midtrans/notification` serta memverifikasi signature sebelum
+memperbarui pembayaran. Halaman verifikasi QR bersifat publik di
+`/sertifikat/verifikasi/{code}`. Akun debug admin boleh menguji semua level tanpa
+membuat progres penelitian; sertifikatnya diberi label mode pengujian.
 
 Avatar akun diubah melalui `PATCH /profile/avatar`: pemain memilih salah satu
 dari delapan karakter PyroRescue. Gambar avatar adalah aset tetap di `public/assets/characters/avatars`;

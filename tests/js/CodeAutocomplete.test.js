@@ -101,6 +101,11 @@ test('Level 2 shortcut recommendations only contain movement sequences, includin
     }
 });
 
+test('Level 3 evaluation keeps movement shortcuts without exposing a code answer', () => {
+    const values = createLevel3Suggestions(4, 4).map(({ value }) => value);
+    assert.deepEqual(values, ['atas(1)', 'bawah(1)', 'kanan(1)', 'kiri(1)']);
+});
+
 test('Level 3 shortcuts only contain the four map directions like Level 2', () => {
     const values = createLevel3Suggestions(3, 3).map(({ value }) => value);
 

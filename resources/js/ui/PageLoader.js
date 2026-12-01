@@ -1,5 +1,9 @@
 const transitionDuration = 700;
 
+export function shouldUsePageLoader({ isMainMenu, isLevelEntry }) {
+    return !isMainMenu || isLevelEntry;
+}
+
 export function initPageLoader() {
     let overlay = document.querySelector('.page-loader');
     if (!overlay) {
@@ -46,6 +50,10 @@ export function initPageLoader() {
         if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         const link = event.target.closest?.('a[href]');
         if (!link || link.hasAttribute('download') || link.hasAttribute('data-no-page-loader') || (link.target && link.target !== '_self')) return;
+        if (!shouldUsePageLoader({
+            isMainMenu: document.body.matches('.main-menu-page'),
+            isLevelEntry: link.hasAttribute('data-level-entry'),
+        })) return;
         const destination = new URL(link.href, location.href);
         if (destination.origin !== location.origin || destination.protocol !== 'http:' && destination.protocol !== 'https:') return;
         if (destination.pathname === location.pathname && destination.search === location.search) return;

@@ -217,6 +217,14 @@ test('unsupported movement and more than 120 commands are rejected', () => {
     assert.equal(tooLong.actions, null);
 });
 
+test('Level 1 feedback identifies the incorrect line and shows the expected code form', () => {
+    const result = validator.validateVariable('isi_air == 3', 3);
+    assert.equal(result.syntaxValid, false);
+    assert.match(result.message, /Baris 1/);
+    assert.match(result.message, /isi_air == 3/);
+    assert.match(result.message, /isi_air = angka/);
+});
+
 test('Level 1 FINISH accepts movement and rejects new assignments without an evaluation', () => {
     const movement = validator.validateVariable('kanan(15)', 5, 4);
     assert.equal(movement.syntaxValid, true);

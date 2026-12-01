@@ -31,4 +31,9 @@ class Level extends Model
     {
         return $this->hasMany(UserLevelProgress::class);
     }
+
+    public function certificates(): HasMany
+    {
+        return $this->hasMany(Certificate::class);
+    }
 }

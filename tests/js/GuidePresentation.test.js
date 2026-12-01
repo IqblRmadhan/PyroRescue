@@ -96,7 +96,7 @@ test('Level 2 loop challenges explain repetition with concise help rows', () => 
     assert.equal(guide.code, '');
 });
 
-test('Level 1 and 2 multi-action missions are split into numbered steps', () => {
+test('Only missions with multiple actions are split into numbered steps', () => {
     const level1 = getGuidePresentation({
         levelNumber: 1, challengeNumber: 3, state: { atPost2: true, water: 5 },
     });
@@ -105,7 +105,7 @@ test('Level 1 and 2 multi-action missions are split into numbered steps', () => 
     const level2 = getGuidePresentation({
         levelNumber: 2, challengeNumber: 2, state: { atFire: true, water: 4, sprays: 0 },
     });
-    assert.equal(splitMissionSteps(splitGuideMission(level2.message).mission).length, 2);
+    assert.equal(splitMissionSteps(splitGuideMission(level2.message).mission).length, 1);
 });
 
 test('Level 2 travel instructions do not show lesson details before the fire marker', () => {

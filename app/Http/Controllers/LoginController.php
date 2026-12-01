@@ -26,7 +26,8 @@ class LoginController extends Controller
             'password' => ['required'],
         ]);
 
-        if (! Auth::attempt($credentials)) {
+        // Ingat perangkat ini agar pemain tidak perlu masuk lagi setelah sesi biasa berakhir.
+        if (! Auth::attempt($credentials, true)) {
             return back()
                 ->withInput($request->only('email'))
                 ->withErrors(['email' => 'Email atau kata sandi belum tepat.']);
@@ -62,7 +63,7 @@ class LoginController extends Controller
 
         $user = User::create($data);
 
-        Auth::login($user);
+        Auth::login($user, true);
         $request->session()->regenerate();
         $request->session()->forget('guest_player');
 

@@ -43,6 +43,11 @@ DB_PORT=3306
 DB_DATABASE=pyrorescue_db
 DB_USERNAME=root
 DB_PASSWORD=
+
+MIDTRANS_SERVER_KEY=SB-Mid-server-isi_dari_dashboard_sandbox
+MIDTRANS_CLIENT_KEY=SB-Mid-client-isi_dari_dashboard_sandbox
+MIDTRANS_IS_PRODUCTION=false
+CERTIFICATE_PRICE=10000
 ```
 
 Sesuaikan username dan password MySQL kalian.
@@ -52,6 +57,25 @@ Jalankan migration:
 ```bash
 php artisan migrate
 ```
+
+## Midtrans Sandbox dan sertifikat
+
+Ambil Server Key dan Client Key dari dashboard Midtrans dengan environment
+Sandbox, lalu simpan hanya di `.env`. Server Key tidak boleh dikirim ke browser
+atau dimasukkan ke repository.
+
+Atur Payment Notification URL pada Midtrans ke URL publik aplikasi berikut:
+
+```text
+https://domain-publik.test/payments/midtrans/notification
+```
+
+Untuk pengembangan lokal, gunakan tunnel HTTPS agar Midtrans dapat mengakses
+webhook. Pembayaran di aplikasi menggunakan kanal Sandbox yang telah diaktifkan
+pada akun Midtrans dan ditampilkan otomatis oleh Snap.
+Setelah pembayaran, aplikasi juga mengecek status langsung ke Midtrans ketika
+pemain menekan tombol konfirmasi, sehingga pengujian tetap dapat dilanjutkan
+ketika webhook lokal belum tersedia.
 
 ## Menjalankan project
 

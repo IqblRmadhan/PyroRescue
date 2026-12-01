@@ -28,6 +28,11 @@ class User extends Authenticatable
         return $this->hasMany(UserLevelProgress::class);
     }
 
+    public function certificates(): HasMany
+    {
+        return $this->hasMany(Certificate::class);
+    }
+
     /**
      * Get the attributes that should be cast.
      *

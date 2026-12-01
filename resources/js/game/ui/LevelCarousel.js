@@ -46,7 +46,11 @@ export function initLevelCarousel(root) {
                 index,
             });
             if (action.type === 'select') showLevel(action.index);
-            if (action.type === 'navigate') window.location.href = action.href;
+            if (action.type === 'navigate') {
+                const levelLink = level.querySelector('a[data-level-entry]');
+                if (levelLink) levelLink.click();
+                else window.location.href = action.href;
+            }
         });
     });
     root.addEventListener('keydown', (event) => {

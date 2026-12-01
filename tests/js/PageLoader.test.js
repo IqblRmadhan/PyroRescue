@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { waitForStoryImages } from '../../resources/js/ui/PageLoader.js';
+import { shouldUsePageLoader, waitForStoryImages } from '../../resources/js/ui/PageLoader.js';
+
+test('main menu loader is reserved for entering a game level', () => {
+    assert.equal(shouldUsePageLoader({ isMainMenu: true, isLevelEntry: true }), true);
+    assert.equal(shouldUsePageLoader({ isMainMenu: true, isLevelEntry: false }), false);
+    assert.equal(shouldUsePageLoader({ isMainMenu: false, isLevelEntry: false }), true);
+});
 
 test('story loading waits until every image can be decoded', async () => {
     let finishFirst;

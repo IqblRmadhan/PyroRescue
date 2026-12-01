@@ -93,6 +93,9 @@ export function validateLevel3(code, requiredCount, challengeNumber = 1) {
                 } else if ((match = entry.text.match(/^([A-Za-z_]\w*)\s*=\s*(\w+)$/))) {
                     if (match[1] !== 'isi_air') localName(match[1]);
                     const amount = value(match[2]);
+                    if (match[1] === 'isi_air' && bound(amount) > 5) {
+                        fail('Isi air melebihi kapasitas tangki 5 unit. Kurangi nilai isi_air lalu jalankan kembali.');
+                    }
                     if (match[1] === 'isi_air') integer(bound(amount), 5);
                     else bounds.set(match[1], Math.max(bounds.get(match[1]) ?? 0, bound(amount)));
                     node = { type: 'assign', variable: match[1], value: amount };
@@ -213,7 +216,7 @@ function simulateAction(action, state) {
     if (action.type === 'setWater') state.isi_air = action.amount;
     if (action.type === 'spray') {
         if (state.isi_air < 1) fail('Air tidak cukup untuk semprot.');
-        if (state.api_padam) fail('Api sudah padam. Semprotan berlebih.');
+        if (state.api_padam) fail('Semprotan melebihi sisa api. Kurangi jumlah semprotan lalu jalankan kembali.');
         state.isi_air -= 1;
         state.sisa_api = (state.sisa_api ?? state.kebutuhan_air) - 1;
         state.api_padam = state.sisa_api <= 0;
@@ -251,6 +254,33 @@ function describeActions(actions) {
     return descriptions.join(', ');
 }
 
+function describeScenario(kind, state, label) {
+    if (kind === 'route') return `jalur_aman = ${state.jalur_aman ? 'True' : 'False'}`;
+    if (kind === 'routeHorizontal') {
+        return `jalur_atas_aman = ${state.jalur_atas_aman ? 'True' : 'False'} dan jalur_kiri_aman = ${state.jalur_kiri_aman ? 'True' : 'False'}`;
+    }
+    if (kind === 'water') return `isi_air = ${state.isi_air} dan kebutuhan_air = ${state.kebutuhan_air}`;
+    if (kind === 'rescue') return `api_padam = ${state.api_padam ? 'True' : 'False'}`;
+    if (kind === 'nested') {
+        return `bekantan_terjebak = ${state.bekantan_terjebak ? 'True' : 'False'} dan api_padam = ${state.api_padam ? 'True' : 'False'}`;
+    }
+    if (kind === 'habitat') {
+        return `bekantan_terjebak = ${state.bekantan_terjebak ? 'True' : 'False'}, jalur_aman = ${state.jalur_aman ? 'True' : 'False'}, dan api_padam = ${state.api_padam ? 'True' : 'False'}`;
+    }
+    return `Kasus ${label}: api_padam = ${state.api_padam ? 'True' : 'False'}, isi_air = ${state.isi_air}, dan kebutuhan_air = ${state.kebutuhan_air}`;
+}
+
+function findFirstCondition(nodes) {
+    for (const node of nodes) {
+        if (node.type === 'if') return node.conditionText;
+        if (node.type === 'for') {
+            const condition = findFirstCondition(node.body);
+            if (condition) return condition;
+        }
+    }
+    return null;
+}
+
 export function validateLevel3Behavior(commands, kind) {
     const features = getLevel3Features(commands);
     if (!features.hasIf || (kind === 'evaluation' ? !features.hasElif : !features.hasElse)) return { valid: false, message: kind === 'evaluation' ? 'Gunakan if dan elif untuk memilih pemadaman atau penyelamatan.' : 'Gunakan if dan else untuk memeriksa kedua keadaan.' };
@@ -284,7 +314,7 @@ export function validateLevel3Behavior(commands, kind) {
         }
     }
     for (const { state, expected, label } of scenarios) {
-        const description = `jalur_aman=${state.jalur_aman}, bekantan_terjebak=${state.bekantan_terjebak}, api_padam=${state.api_padam}, air=${state.isi_air}/${state.kebutuhan_air}`;
+        const scenario = describeScenario(kind, state, label);
         try {
             const actual = [];
             for (const action of program(commands, state)) {
@@ -292,9 +322,23 @@ export function validateLevel3Behavior(commands, kind) {
                 actual.push(action.type === 'move' ? `move:${action.direction}` : action.type);
                 simulateAction(action, state);
             }
-            if (actual.join(',') !== expected.join(',')) fail(`Tindakan belum tepat. Harapan: ${describeActions(expected)}.`);
+            if (actual.join(',') !== expected.join(',')) {
+                const actualText = actual.length ? describeActions(actual) : 'tidak ada aksi';
+                const expectedText = expected.length ? describeActions(expected) : 'tidak ada aksi';
+                return {
+                    valid: false,
+                    message: `Pada kondisi ${scenario}, kode menjalankan ${actualText}. Seharusnya ${expectedText}. Periksa arah dan jumlah langkah pada cabang tersebut.`,
+                };
+            }
         } catch (error) {
-            return { valid: false, message: `Kasus ${label || kind} gagal (${description}): ${error.message}` };
+            if (kind === 'water' && error.message === 'Air tidak cukup untuk semprot.') {
+                const condition = findFirstCondition(commands) ?? 'isi_air <= kebutuhan_air';
+                return {
+                    valid: false,
+                    message: `Pada kondisi ${scenario}, kondisi "${condition}" bernilai True sehingga kode mencoba semprot(). Air belum cukup. Gunakan if isi_air >= kebutuhan_air: untuk semprot(), lalu else: kiri(1).`,
+                };
+            }
+            return { valid: false, message: `Kode belum tepat pada kondisi ${scenario}. ${error.message}` };
         }
     }
     return { valid: true, message: 'Seluruh kondisi pengujian berhasil.' };

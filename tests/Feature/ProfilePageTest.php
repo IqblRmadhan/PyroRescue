@@ -20,13 +20,25 @@ class ProfilePageTest extends TestCase
             ->assertSee('class="site-footer"', false);
     }
 
+    public function test_logged_in_player_can_continue_or_logout_from_the_home_page(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Lanjutkan Permainan')
+            ->assertSee('>Keluar<', false)
+            ->assertSee(route('main-menu'), false);
+    }
+
     public function test_player_finds_progress_achievements_and_settings_in_profile_instead_of_menu(): void
     {
         $user = User::factory()->create(['name' => 'Penjaga Hutan']);
         $this->actingAs($user);
 
         $this->get('/main-menu')->assertOk()->assertSee(route('profile'), false)
-            ->assertDontSee('id="progress"', false)->assertDontSee('id="pencapaian"', false);
+            ->assertDontSee('id="progress"', false)->assertDontSee('id="pencapaian"', false)
+            ->assertDontSee('Unduh Modul')->assertDontSee('/download-modul');
         $this->get('/profile')->assertOk()->assertSee('Penjaga Hutan')
             ->assertSeeInOrder(['id="avatar"', 'id="progres"', 'id="pencapaian"'], false)
             ->assertSee('Progres Level')->assertSee('Pencapaian')

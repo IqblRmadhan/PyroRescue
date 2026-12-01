@@ -52,8 +52,8 @@ export function getAudioFileName(cueName) {
 export function getAudioButtonPresentation(channel, muted) {
     if (channel === 'music') {
         return muted
-            ? { icon: '🎵', label: 'Musik', ariaLabel: 'Nyalakan musik game', pressed: false }
-            : { icon: '🎵', label: 'Musik', ariaLabel: 'Matikan musik game', pressed: true };
+            ? { icon: '🔇', label: 'Musik', ariaLabel: 'Nyalakan musik game', pressed: false }
+            : { icon: '🔊', label: 'Musik', ariaLabel: 'Matikan musik game', pressed: true };
     }
     return muted
         ? { icon: '🔇', label: 'SFX', ariaLabel: 'Nyalakan efek suara dan karakter', pressed: false }
@@ -406,6 +406,7 @@ export function initGameAudioControls(musicButton, effectsButton) {
             button.querySelector('.hint-button__label').textContent = presentation.label;
             button.setAttribute('aria-label', presentation.ariaLabel);
             button.setAttribute('aria-pressed', String(presentation.pressed));
+            button.classList.toggle('is-muted', muted);
         }
     }
 

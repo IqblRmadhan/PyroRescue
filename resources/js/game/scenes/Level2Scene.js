@@ -28,8 +28,10 @@ import { addFireLabel, addPumpLabel, registerMissionLabel } from '../world/PumpL
 import challenges, {
     canBeginLevel2Spraying,
     getFirePresentation,
+    getLevel2WaterTarget,
     getPumpAnimationCycleCount,
     isPlayerNearBurningFire,
+    needsLevel2Water,
 } from '../levels/level2/Level2Challenges.js';
 import { skipLevel2Mission } from '../core/GameDebug.js';
 import {
@@ -220,13 +222,17 @@ export default class Level2Scene extends GameSceneBase {
         this.challengeNumber = challengeNumber;
         this.requiredWater = this.definitions[challengeNumber].requiredWater;
         this.sprays = 0;
-        showChallengeMarker(this.pumpMarker, null, 1, challengeNumber, 'pump');
-        showChallengeMarker(this.evaluationPumpMarker, null, 3, challengeNumber, 'pump');
         this.updateFires();
         this.publishState();
     }
 
     updateFires() {
+        const needsWater = needsLevel2Water(
+            this.challengeNumber,
+            this.water,
+            this.sprays,
+            this.definitions,
+        );
         for (const [number, sprite] of Object.entries(this.fires)) {
             const presentation = getFirePresentation(number, this.challengeNumber, this.sprays);
             if (presentation.completed) sprite.stop().setFrame('extinguished');
@@ -241,8 +247,17 @@ export default class Level2Scene extends GameSceneBase {
                 label.setTheme(isActive ? 'fire' : 'fireInactive');
             }
             showChallengeMarker(marker, null, Number(number), this.challengeNumber);
+            // Api baru menjadi tujuan setelah persediaan air untuk challenge aktif siap.
+            if (Number(number) === this.challengeNumber && needsWater) marker.setVisible(false);
             if (presentation.completed) marker.setVisible(false);
         }
+
+        const activePumpMarker = this.challengeNumber >= 3
+            ? this.evaluationPumpMarker : this.pumpMarker;
+        this.pumpMarker.setVisible(false);
+        this.evaluationPumpMarker.setVisible(false);
+        if (needsWater) activePumpMarker.setVisible(true).setAlpha(1);
+
         const finishedFire = this.challengeNumber === 4 && this.sprays === this.requiredWater;
         this.finishTile.setAlpha(finishedFire ? 1 : this.challengeNumber === 4 ? 0.9 : 0.7);
     }
@@ -284,9 +299,11 @@ export default class Level2Scene extends GameSceneBase {
         const requested = commands.filter((command) => command.type === 'spray').length;
         const remaining = this.requiredWater - this.sprays;
         if (requested > remaining) {
-            return { status: 'error', missionSuccess: false, message: this.challengeNumber === 4
-                ? 'Jumlah semprotan melebihi kebutuhan api evaluasi.'
-                : `Api ini membutuhkan ${remaining} semprotan lagi. Sesuaikan jumlah semprotan sebelum Run.` };
+            return {
+                status: 'error',
+                missionSuccess: false,
+                message: 'Semprotan melebihi sisa api. Kurangi jumlah semprotan lalu jalankan kembali.',
+            };
         }
         this.followPlayer();
         for (const command of commands) {
@@ -306,6 +323,14 @@ export default class Level2Scene extends GameSceneBase {
                 const pump = this.getActivePumpStation();
                 if (!this.isAt(pump.map.action)) {
                     return { status: 'error', missionSuccess: false, message: 'Berdirilah tepat di petak bertanda biru di samping pompa.' };
+                }
+                const target = getLevel2WaterTarget(this.challengeNumber, this.definitions);
+                if (command.amount !== target) {
+                    return {
+                        status: 'error',
+                        missionSuccess: false,
+                        message: `Kamu mengisi isi_air = ${command.amount}, tetapi misi membutuhkan tepat ${target} unit air. Ganti menjadi isi_air = ${target}, lalu jalankan kembali.`,
+                    };
                 }
                 await this.fillWater(command.amount, pump.sprite);
             } else if (command.type === 'spray') {
@@ -332,15 +357,28 @@ export default class Level2Scene extends GameSceneBase {
             onCommandComplete(command);
         }
         const fireOut = this.sprays === this.requiredWater;
+        const remainingAfterSprays = this.requiredWater - this.sprays;
         const missionSuccess = fireOut && (this.challengeNumber < 4 || this.isAt(this.map.finish));
         return {
             status: missionSuccess ? 'success' : 'progress',
             missionSuccess,
-            message: missionSuccess ? 'Berhasil! Api sudah padam dan target challenge terpenuhi.'
+            message: missionSuccess ? 'Berhasil! Titik api telah padam dan jalur operasi kembali aman.'
                 : fireOut ? 'Semua api padam. Ikuti jalan ke petak FINISH untuk menyelesaikan Level 2.'
-                    : this.challengeNumber === 4 ? 'Api evaluasi belum padam.'
-                    : `Api belum padam. Dilakukan: ${this.sprays}. Dibutuhkan: ${this.requiredWater}. Datangi penanda lalu jalankan semprot().`,
+                    : this.getRemainingSprayInstruction(remainingAfterSprays),
         };
+    }
+
+    getRemainingSprayInstruction(remaining) {
+        if (this.challengeNumber === 1) {
+            return `Api belum padam. Sisa ${remaining} semprotan. Tetap di penanda api dan jalankan semprot() lagi.`;
+        }
+        if (this.challengeNumber === 2) {
+            return `Api belum padam. Sisa ${remaining} semprotan. Tetap di penanda api dan ulangi for dengan range(${remaining}).`;
+        }
+        if (this.challengeNumber === 3) {
+            return `Api belum padam. Sisa ${remaining} semprotan. Tetap di penanda api, simpan ${remaining} pada jumlah_semprot, lalu ulangi for dengan range(jumlah_semprot).`;
+        }
+        return `Api evaluasi belum padam. Sisa ${remaining} semprotan. Sesuaikan jumlah_semprot, lalu jalankan loop pemadaman lagi.`;
     }
 
     async fillWater(amount, pump = this.pump) {
@@ -357,6 +395,7 @@ export default class Level2Scene extends GameSceneBase {
             this.publishState();
         }
         this.water = amount;
+        this.updateFires();
         this.publishState();
     }
 

@@ -18,7 +18,7 @@
                     <span class="splash-kicker"><i aria-hidden="true"></i> PYRORESCUE / PETUALANGAN PYTHON</span>
                     <h1 id="hero-title">Belajar Python.<br><em>Jadi pahlawan<br>hutan.</em></h1>
                     <p>Hutan Kalimantan membutuhkanmu. Jelajahi petanya, tulis kode pertamamu, dan bantu pemadam menyelesaikan misi penyelamatan.</p>
-                    <div class="splash-actions"><a class="splash-button" href="{{ route('login') }}" data-no-page-loader><span aria-hidden="true">▶</span> Mulai Petualangan</a><a class="splash-text-link" href="#tentang">Kenali PyroRescue ↓</a></div>
+                    <div class="splash-actions"><a class="splash-button" href="{{ auth()->check() ? route('main-menu') : route('login') }}" @guest data-no-page-loader @endguest><span aria-hidden="true">▶</span> {{ auth()->check() ? 'Lanjutkan Permainan' : 'Mulai Petualangan' }}</a><a class="splash-text-link" href="#tentang">Kenali PyroRescue ↓</a></div>
                     <p class="splash-hero__note">Baru belajar coding? Mulai dari satu baris sederhana.</p>
                 </div>
                 <div class="splash-world home-art" aria-label="Logo PyroRescue dan karakter pemadam hutan">
@@ -51,7 +51,7 @@
                 </div>
             </section>
         </div>
-        <section class="splash-invite splash-container" aria-labelledby="invite-title"><div><span class="splash-kicker">GILIRANMU MENGAMBIL PERAN</span><h2 id="invite-title">Hutan menunggu pahlawan berikutnya.</h2><p>Mulai dari satu misi, satu baris kode, dan rasa ingin tahu.</p></div><a class="splash-button" href="{{ route('login') }}" data-no-page-loader>Mulai Petualangan →</a></section>
+        <section class="splash-invite splash-container" aria-labelledby="invite-title"><div><span class="splash-kicker">GILIRANMU MENGAMBIL PERAN</span><h2 id="invite-title">Hutan menunggu pahlawan berikutnya.</h2><p>Mulai dari satu misi, satu baris kode, dan rasa ingin tahu.</p></div><a class="splash-button" href="{{ auth()->check() ? route('main-menu') : route('login') }}" @guest data-no-page-loader @endguest>{{ auth()->check() ? 'Lanjutkan Permainan →' : 'Mulai Petualangan →' }}</a></section>
     </main>
     @include('partials.site-footer')
 </body>

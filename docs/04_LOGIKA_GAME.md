@@ -163,11 +163,10 @@ AND evaluasi selesai (khusus Level 2 dan 3)
 Level 1 tidak memiliki evaluasi. Setelah air sampai di Pos 2, pemain menuju
 FINISH untuk menyelesaikan level. Jika challenge belum selesai, pemandu meminta
 pemain menyelesaikan semua misi dan permainan tetap aktif.
-HP awal 100 dan penalti bergantung pada fase permainan. Pada tiga challenge
-latihan di setiap level, kesalahan kode tidak mengurangi HP dan tabrakan hanya
-mengurangi 5. Aturan latihan berlaku sepanjang Level 1, termasuk perjalanan
-menuju FINISH. Penalti penuh 5/10 hanya berlaku pada evaluasi Level 2 dan 3.
-Keduanya membuat karakter memerah, kamera bergetar, dan tepi peta memerah singkat.
+HP awal 100. Kesalahan kode, termasuk nilai air yang melebihi kebutuhan, tidak
+mengurangi HP pada seluruh fase permainan. HP hanya berkurang 5 saat pemain
+menabrak jalan atau objek yang tidak dapat dilewati. Tabrakan membuat karakter
+memerah, kamera bergetar, dan tepi peta memerah singkat.
 Saat HP habis, level aktif diulang dari Challenge 1 dengan HP 100; pencapaian
 terbaik akun tetap tersimpan. Tombol Ulangi tetap mengulang challenge aktif.
 Seluruh tahap wajib terpenuhi untuk menyelesaikan level dan membuka level

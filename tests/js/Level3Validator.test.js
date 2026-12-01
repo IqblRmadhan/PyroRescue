@@ -141,6 +141,26 @@ test('behavior errors use player-facing action names', () => {
     assert.doesNotMatch(result.message, /move:|spray|rescue|patrol/);
     assert.match(result.message, /kanan\(2\)|kiri\(2\)/);
 });
+test('behavior errors state the active condition, actual command, and expected command', () => {
+    const result = level3.validateLevel3Behavior(
+        commands('if jalur_aman:\n  atas(2)\nelse:\n  kanan(2)'),
+        'route',
+    );
+    assert.equal(result.valid, false);
+    assert.match(result.message, /jalur_aman = True/);
+    assert.match(result.message, /kode menjalankan atas\(2\)/);
+    assert.match(result.message, /Seharusnya atas\(3\)/);
+});
+test('water comparison feedback explains a reversed operator and gives the required condition', () => {
+    const result = level3.validateLevel3Behavior(
+        commands('if isi_air <= kebutuhan_air:\n  for i in range(kebutuhan_air):\n    semprot()\nelse:\n  kiri(1)'),
+        'water',
+    );
+    assert.equal(result.valid, false);
+    assert.match(result.message, /isi_air <= kebutuhan_air/);
+    assert.match(result.message, /isi_air >= kebutuhan_air/);
+    assert.match(result.message, /else: kiri\(1\)/);
+});
 test('stops when scene rejects an action and never executes later commands', async () => {
     const seen = [];
     await assert.rejects(level3.executeLevel3Program(commands('maju(3)\nsemprot()'), {}, (action) => {

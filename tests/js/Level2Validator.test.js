@@ -17,7 +17,7 @@ test('evaluation accepts a fresh water variable and a variable controlled loop',
         validator.validateLoop('isi_air = 6', 5, 4).actions.commands,
         [{ type: 'setWater', amount: 6 }],
     );
-    assert.match(validator.validateLoop('isi_air = 7', 5, 4).message, /maksimal 6 unit/);
+    assert.match(validator.validateLoop('isi_air = 7', 5, 4).message, /melebihi kapasitas tangki 6 unit/);
     assert.equal(validator.validateLoop('for i in range(5):\n    semprot()', 5, 4).conceptValid, false);
 });
 
@@ -36,7 +36,7 @@ test('Level 2 parser preserves a six-unit assignment before C1 sprays', () => {
         { type: 'setWater', amount: 3 },
     ]);
     assert.equal(partial.missionSuccess, false);
-    assert.match(validator.validateLoop('isi_air = 7', 2, 1).message, /maksimal 6 unit/);
+    assert.match(validator.validateLoop('isi_air = 7', 2, 1).message, /melebihi kapasitas tangki 6 unit/);
 });
 
 test('Level 2 preserves movement order and expands four loop iterations into sprays', () => {
@@ -123,6 +123,18 @@ test('loop mistakes return specific feedback for beginner errors', () => {
     assert.equal(evaluationLiteral.syntaxValid, true);
     assert.equal(evaluationLiteral.conceptValid, false);
     assert.match(evaluationLiteral.message, /variabel jumlah_semprot/i);
+});
+
+test('Level 2 feedback identifies the typed line and the required loop pattern', () => {
+    const unknown = validator.validateLoop('sem prot()', 3, 2);
+    assert.equal(unknown.syntaxValid, false);
+    assert.match(unknown.message, /Baris 1/);
+    assert.match(unknown.message, /sem prot\(\)/);
+
+    const directSprays = validator.validateLoop('semprot()\nsemprot()', 3, 2);
+    assert.equal(directSprays.conceptValid, false);
+    assert.match(directSprays.message, /Kode memakai pola/);
+    assert.match(directSprays.message, /for dan range/);
 });
 
 test('the total expanded action budget includes all loops and movements', () => {

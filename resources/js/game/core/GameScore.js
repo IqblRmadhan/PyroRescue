@@ -1,15 +1,9 @@
-export const CODE_ERROR_PENALTY = 5;
-export const COLLISION_PENALTY = 10;
+export const CODE_ERROR_PENALTY = 0;
+export const COLLISION_PENALTY = 5;
 
 export function getMistakePenalty(levelNumber, challengeNumber, collision = false) {
-    const level = Number(levelNumber);
-    const challenge = Number(challengeNumber);
-
-    // Level 1 tidak memiliki evaluasi. Seluruh alurnya memakai aturan latihan.
-    if (level === 1 || ([2, 3].includes(level) && challenge < 4)) {
-        return collision ? CODE_ERROR_PENALTY : 0;
-    }
-
+    // Kode salah adalah bagian dari proses belajar. Di semua level, hanya
+    // tabrakan saat bergerak yang mengurangi HP, selalu sebesar 5 poin.
     return collision ? COLLISION_PENALTY : CODE_ERROR_PENALTY;
 }
 

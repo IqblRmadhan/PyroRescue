@@ -136,20 +136,6 @@
     </section>
 
     <div id="prototype-page" class="prototype-page" inert>
-        <header class="game-header">
-            <a href="{{ route('main-menu') }}" class="game-brand-logo" aria-label="Kembali ke menu utama PyroRescue"></a>
-
-            <div class="level-title wood-sign">
-                <span class="level-title__eyebrow">MISI PENYELAMATAN · LEVEL 0{{ $levelNumber }}</span>
-                <h1>{{ $levelTitle }}</h1>
-            </div>
-
-            <div class="forest-message wood-sign">
-                <span class="forest-message__label">MODUL BELAJAR</span>
-                <strong>Python · {{ $isLevel3 ? 'If / Else' : ($isLevel2 ? 'Perulangan' : 'Variabel') }}</strong>
-            </div>
-        </header>
-
         <main class="game-layout">
             <section class="game-area wood-frame" aria-label="Area game Level {{ $levelNumber }}">
                 <div class="game-hud" aria-label="Status permainan">
@@ -179,11 +165,12 @@
                 </div>
 
                 <div id="game-container" role="img"
-                     aria-label="Peta hutan Kalimantan. Cubit touchpad untuk zoom, geser dua jari atau klik dan seret untuk menggeser peta. Kamera mengikuti pemadam saat kode dijalankan.@if($isDebugAdmin ?? false) Untuk pengujian, tahan Control lalu klik petak jalan untuk teleport.@endif"
+                     aria-label="Peta hutan Kalimantan. Gunakan tombol zoom atau cubit dua jari untuk mengatur tampilan peta. Geser untuk menggeser peta; kamera mengikuti pemadam saat kode dijalankan.@if($isDebugAdmin ?? false) Untuk pengujian, tahan Control lalu klik petak jalan untuk teleport.@endif"
                      data-level="{{ $levelNumber }}" data-asset-base-url="{{ asset('assets') }}"
                      data-debug-admin="{{ ($isDebugAdmin ?? false) ? 'true' : 'false' }}"
                      data-has-account="{{ ($saveProgress ?? false) ? 'true' : 'false' }}"
                      data-progress-url="{{ ($saveProgress ?? false) && !($isDebugAdmin ?? false) ? route('progress.challenge') : '' }}"
+                     data-activity-url="{{ ($saveProgress ?? false) && !($isDebugAdmin ?? false) ? route('progress.activity') : '' }}"
                      data-checkpoint-url="{{ $isLevel3 && ($saveProgress ?? false) && !($isDebugAdmin ?? false) ? route('progress.level3-checkpoint') : '' }}"
                      data-level3-checkpoint="{{ json_encode($level3Checkpoint ?? null) }}"
                      data-earned-achievements="{{ json_encode($earnedAchievementKeys ?? []) }}"
@@ -192,6 +179,11 @@
                 <div id="damage-overlay" class="game-damage-overlay" aria-hidden="true"></div>
 
                 <div class="game-map-controls" aria-label="Pengaturan dan bantuan game">
+                    <button id="mobile-map-controls-toggle" class="mobile-map-controls-toggle" type="button"
+                            aria-label="Buka tombol bantuan peta" aria-expanded="false">
+                        <span aria-hidden="true">☰</span>
+                        <span>Bantuan</span>
+                    </button>
                     <button id="mission-focus" class="hint-button hint-button--objective" type="button"
                             aria-label="Lihat tujuan misi di peta" title="Lihat tujuan" disabled>
                         <img class="mission-focus-icon control-pixel-icon" src="{{ asset('assets/ui/control-objective-pixel.webp') }}" alt="" width="36" height="36" aria-hidden="true">
@@ -230,8 +222,8 @@
                                 <span class="hint-button__icon" aria-hidden="true">&#128266;</span><strong class="hint-button__label">SFX</strong>
                             </button>
                             <button id="reset" class="game-settings-menu__item" type="button" role="menuitem"
-                                    aria-label="Ulangi challenge saat ini" disabled>
-                                <span aria-hidden="true">&#8635;</span><strong>Ulangi Challenge</strong>
+                                    aria-label="Ulangi game dari titik awal" disabled>
+                                <span aria-hidden="true">&#8635;</span><strong>Ulangi Game</strong>
                             </button>
                             <a class="game-settings-menu__item game-settings-menu__item--exit" href="{{ route('main-menu') }}" role="menuitem">
                                 <span aria-hidden="true">&#10140;</span><strong>Keluar ke Menu</strong>
@@ -243,6 +235,25 @@
             </section>
 
             <aside class="game-panel wood-frame" aria-label="Challenge dan editor PyroPad">
+                <header class="game-panel__context">
+                    <div>
+                        <span>LEVEL 0{{ $levelNumber }}</span>
+                        <strong>{{ $levelTitle }}</strong>
+                    </div>
+                    <div>
+                        <span>MATERI</span>
+                        <strong>Python · {{ $isLevel3 ? 'If / Else' : ($isLevel2 ? 'Perulangan' : 'Variabel') }}</strong>
+                    </div>
+                </header>
+                <aside class="movement-command-card" aria-label="Referensi perintah jalan">
+                    <strong>Perintah Jalan</strong>
+                    <div>
+                        <code>atas(n)</code>
+                        <code>bawah(n)</code>
+                        <code>kiri(n)</code>
+                        <code>kanan(n)</code>
+                    </div>
+                </aside>
                 <section class="mission-card mission-card--briefing" aria-labelledby="mission-title">
                     <span class="mission-card__icon" aria-hidden="true">🎯</span>
                     <div class="mission-card__content">
@@ -313,9 +324,9 @@
             <span>Debug Level {{ $levelNumber }} · progres tidak disimpan</span>
             <div>
                 <button id="debug-story-toggle" type="button" aria-pressed="false">Nonaktifkan Cerita</button>
-                <button id="debug-previous-mission" type="button" disabled>Sebelumnya</button>
-                <button id="debug-skip-mission" type="button" disabled>Berikutnya</button>
-                <button id="debug-skip-challenge" type="button" disabled>Lewati Challenge</button>
+                <button id="debug-previous-mission" type="button" title="Kembali satu misi tanpa mengubah pengaturan cerita" disabled>Sebelumnya</button>
+                <button id="debug-next-mission" type="button" title="Maju satu misi tanpa mengubah pengaturan cerita" disabled>Berikutnya</button>
+                <button id="debug-skip-challenge" type="button" title="Selesaikan challenge aktif tanpa mengubah pengaturan cerita" disabled>Lewati Challenge</button>
                 <button id="debug-answer" type="button" disabled>Jawab</button>
             </div>
         </footer>
@@ -461,6 +472,9 @@
                     <a href="{{ route('register') }}">Buat Akun</a>
                 @elseif($levelNumber < 3)
                     <a id="next-level-link" href="{{ route('game.level'.($levelNumber + 1)) }}" data-level-entry="{{ $levelNumber + 1 }}" data-requires-save>Lanjut Level {{ $levelNumber + 1 }}</a>
+                @endif
+                @if($saveProgress ?? false)
+                    <a class="result-certificate-link" href="{{ route('certificates.checkout', $levelNumber) }}" @if(!($isDebugAdmin ?? false)) data-requires-save @endif>Sertifikat Level {{ $levelNumber }}</a>
                 @endif
                 <a href="{{ route('main-menu') }}">Menu Utama</a>
             </div>

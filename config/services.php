@@ -40,4 +40,12 @@ return [
         'ca_bundle' => env('ELEVENLABS_CA_BUNDLE'),
     ],
 
+    'midtrans' => [
+        'server_key' => env('MIDTRANS_SERVER_KEY'),
+        'client_key' => env('MIDTRANS_CLIENT_KEY'),
+        'is_production' => env('MIDTRANS_IS_PRODUCTION', false),
+        'ca_bundle' => env('MIDTRANS_CA_BUNDLE'),
+        'certificate_price' => (int) env('CERTIFICATE_PRICE', 5000),
+    ],
+
 ];

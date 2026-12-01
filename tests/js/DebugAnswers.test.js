@@ -32,6 +32,7 @@ test('admin answers for Level 3 match every code step and evaluation behavior', 
     for (const [key, behavior] of Object.entries(behaviors)) {
         const [challenge, step] = key.split(':').map(Number);
         const answer = getDebugAnswer(3, challenge, { atObjective: true, step });
+        if (challenge === 4) assert.doesNotMatch(answer, /jalur_aman/);
         const parsed = validator.validateConditional(answer, 4, challenge);
         assert.equal(parsed.syntaxValid, true, `${key}: ${parsed.message}`);
         const result = validateLevel3Behavior(parsed.actions.commands, behavior);

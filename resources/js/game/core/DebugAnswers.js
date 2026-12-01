@@ -44,7 +44,7 @@ export function getDebugAnswer(level, challenge, state = {}) {
             3: 'isi_air = 5',
         },
         4: {
-            1: 'if api_padam:\n    selamatkan_bekantan()\nelif isi_air >= kebutuhan_air:\n    if jalur_aman:\n        for i in range(kebutuhan_air):\n            semprot()\n    else:\n        for i in range(kebutuhan_air):\n            semprot()',
+            1: 'if api_padam:\n    selamatkan_bekantan()\nelif isi_air >= kebutuhan_air:\n    for i in range(kebutuhan_air):\n        semprot()',
         },
     };
     return answers[challenge]?.[step] ?? null;

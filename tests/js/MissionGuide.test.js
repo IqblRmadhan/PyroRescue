@@ -35,16 +35,18 @@ test('challenge conversations connect the previous technique to the next concept
 test('Level 1 guidance follows the current location and delivered water', () => {
     const instruction = (challengeNumber, state) => getGuideInstruction({ levelNumber: 1, challengeNumber, state });
     assert.match(instruction(1, {}), /Pergi ke pompa/);
-    assert.match(instruction(1, { atPump: true }), /isi_air = 3/);
+    assert.match(instruction(1, { atPump: true }), /Buat variabel dengan nama isi_air dengan nilai 3/);
     assert.match(instruction(1, { atPump: true }), /Misi:/);
     assert.match(instruction(2, { water: 3 }), /Pergi ke Pos 1/);
     assert.match(instruction(2, { water: 3, atPost1: true }), /isi_air \+= 2/);
     assert.doesNotMatch(instruction(2, { water: 3, atPost1: true }), /setara|isi_air = isi_air \+ 2/);
     assert.match(instruction(2, { water: 3, atPost1: true }), /Misi:/);
-    assert.match(instruction(2, { water: 5, atPost1: true }), /Penjumlahan selesai/);
+    assert.match(instruction(2, { water: 5, atPost1: true }), /Pergi ke Pos 2/);
     assert.match(instruction(3, { water: 5 }), /Pergi ke Pos 2/);
-    assert.match(instruction(3, { water: 5, atPost2: true }), /air_pos = 0.*air_pos \+= isi_air.*isi_air = 0/);
+    assert.match(instruction(3, { water: 5, atPost2: true }), /air_pos.*nilai 0.*Tambahkan isi_air.*Kosongkan isi_air/i);
     assert.match(instruction(3, { water: 5, atPost2: true }), /Misi:/);
+    assert.match(instruction(3, { water: 5, atPost2: true }), /variabel dengan nama air_pos/i);
+    assert.doesNotMatch(instruction(3, { water: 5, atPost2: true }), /catatan/i);
     assert.match(instruction(3, { water: 0, postWater: 5, hasDeliveredWater: true }), /FINISH/);
     // Visiting a marker earlier must not imply the player is still there.
     assert.match(instruction(2, { water: 3, atPost1: false }), /Pergi ke Pos 1/);
@@ -53,21 +55,20 @@ test('Level 1 guidance follows the current location and delivered water', () => 
 test('Level 2 guides pumping, approaching fires, and the remaining sprays', () => {
     const instruction = (challengeNumber, state) => getGuideInstruction({ levelNumber: 2, challengeNumber, state });
     assert.match(instruction(1, { water: 0 }), /pompa/);
-    assert.match(instruction(1, { water: 0, atPump: true }), /Isi tangki dengan 6 unit air/);
-    assert.doesNotMatch(instruction(1, { water: 0, atPump: true }), /isi_air/);
-    assert.match(instruction(1, { water: 6 }), /titik kebakaran/);
-    assert.match(instruction(1, { water: 5, sprays: 1, atFire: true }), /satu semprotan/);
+    assert.match(instruction(1, { water: 0, atPump: true }), /Buat variabel dengan nama isi_air dengan nilai 6/);
+    assert.match(instruction(1, { water: 6 }), /titik api/);
+    assert.match(instruction(1, { water: 5, sprays: 1, atFire: true }), /semprot\(\) satu kali/);
     assert.doesNotMatch(instruction(1, { water: 5, sprays: 1, atFire: true }), /pompa/);
     assert.match(instruction(2, { water: 4, atFire: true }), /4 kali/);
-    assert.match(instruction(2, { water: 2, sprays: 2, atFire: true }), /2 semprotan lagi/);
+    assert.match(instruction(2, { water: 2, sprays: 2, atFire: true }), /perulangan 2 kali/);
     assert.doesNotMatch(instruction(2, { water: 2, sprays: 2, atFire: true }), /4 kali/);
     assert.match(instruction(2, { water: 0, sprays: 0 }), /pompa/);
     assert.match(instruction(3, { water: 3, atFire: true }), /jumlah_semprot/);
-    assert.match(instruction(3, { water: 2, sprays: 1, atFire: true }), /angka 2/);
+    assert.match(instruction(3, { water: 2, sprays: 1, atFire: true }), /nilai 2/);
     assert.doesNotMatch(instruction(3, { water: 2, sprays: 1, atFire: true }), /pompa/);
     assert.match(instruction(3, { water: 0 }), /pompa/);
-    assert.match(instruction(3, { water: 0, atPump: true }), /3 unit air/);
-    assert.match(instruction(3, { water: 0, sprays: 1, atPump: true }), /2 unit air/);
+    assert.match(instruction(3, { water: 0, atPump: true }), /nilai 3/);
+    assert.match(instruction(3, { water: 0, sprays: 1, atPump: true }), /nilai 2/);
     for (const challengeNumber of [1, 2, 3]) {
         assert.match(instruction(challengeNumber, { water: 6, atFire: true }), /Misi:/);
     }

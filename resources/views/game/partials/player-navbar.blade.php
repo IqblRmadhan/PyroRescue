@@ -17,14 +17,17 @@
             </a>
         @else
             <a href="{{ route('profile') }}" @class(['is-current' => $navCurrent === 'profile']) @if($navCurrent === 'adventure') data-no-page-loader @endif>Profil pemain</a>
+            <a href="{{ route('certificates.index') }}" @class(['is-current' => $navCurrent === 'certificates'])>Sertifikat</a>
         @endif
-        <a href="{{ route('main-menu') }}#modul" @if($navCurrent === 'profile') data-no-page-loader @endif>Modul</a>
+        @if($navPlayer?->isDebugAdmin())
+            <a href="{{ route('admin.research-data') }}" @class(['is-current' => $navCurrent === 'research-data'])>Data Pengujian</a>
+        @endif
     </nav>
     <div class="adventure-account">
         <button class="menu-music-toggle" type="button" data-menu-music-toggle
                 data-music-url="{{ asset($menuMusicFile) }}"
                 aria-label="Putar musik menu" aria-pressed="false">
-            <span class="menu-music-toggle__icon" aria-hidden="true">♫</span>
+            <span class="menu-music-toggle__icon" aria-hidden="true">&#128266;</span>
             <span data-menu-music-label>Putar Musik</span>
         </button>
         <a class="menu-player" href="{{ route($navIsGuest ? 'register' : 'profile') }}" @if($navCurrent === 'adventure' && !$navIsGuest) data-no-page-loader @endif

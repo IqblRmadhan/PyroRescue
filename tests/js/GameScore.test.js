@@ -2,19 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CODE_ERROR_PENALTY, COLLISION_PENALTY, deductScore, getMistakePenalty, starsForScore, starsForFinish, badgeForScore, canFinishLevel, getLevelCompletionMessage, getLevelCompletionAchievementKey, isFirstLevelCompletion } from '../../resources/js/game/core/GameScore.js';
 
-test('wrong code and blocked movement reduce score without dropping below zero', () => {
-    assert.equal(deductScore(100, CODE_ERROR_PENALTY), 95);
-    assert.equal(deductScore(95, COLLISION_PENALTY), 85);
+test('only blocked movement reduces score without dropping below zero', () => {
+    assert.equal(deductScore(100, CODE_ERROR_PENALTY), 100);
+    assert.equal(deductScore(95, COLLISION_PENALTY), 90);
     assert.equal(deductScore(4, COLLISION_PENALTY), 0);
 });
 
-test('training challenges encourage experiments without full HP penalties', () => {
+test('all levels allow code experiments and use a five-point collision penalty', () => {
     for (const levelNumber of [1, 2, 3]) {
         assert.equal(getMistakePenalty(levelNumber, 1, false), 0);
         assert.equal(getMistakePenalty(levelNumber, 3, true), 5);
     }
     assert.equal(getMistakePenalty(1, 4, false), 0);
-    assert.equal(getMistakePenalty(1, 4, true), CODE_ERROR_PENALTY);
+    assert.equal(getMistakePenalty(1, 4, true), COLLISION_PENALTY);
     assert.equal(getMistakePenalty(2, 4, false), CODE_ERROR_PENALTY);
     assert.equal(getMistakePenalty(2, 4, true), COLLISION_PENALTY);
     assert.equal(getMistakePenalty(3, 4, true), COLLISION_PENALTY);

@@ -24,11 +24,11 @@ const guideAnalogies = {
             ],
         },
         3: {
-            title: 'Catatan Penyerahan Air',
-            intro: 'Pindahkan nilai tangki ke catatan pos dalam tiga langkah.',
+            title: 'Penyerahan Air ke Pos 2',
+            intro: 'Buat variabel air_pos untuk menyimpan jumlah air yang diterima Pos 2. Lalu pindahkan air dari tangki dalam tiga langkah.',
             rows: [
-                { label: 'Mulai', text: 'air_pos = 0 menyiapkan nilai awal.', type: 'question' },
-                { label: 'Tambahkan', text: 'air_pos += isi_air mencatat 0 + 5 = 5.', type: 'answer' },
+                { label: 'Buat variabel', text: 'air_pos = 0 membuat variabel penyimpan air Pos 2 dengan nilai awal 0.', type: 'question' },
+                { label: 'Simpan air', text: 'air_pos += isi_air menyimpan 5 unit dari tangki ke dalam air_pos.', type: 'answer' },
                 { label: 'Kosongkan', text: 'isi_air = 0 menandai tangki kosong.', type: 'yes' },
             ],
         },
@@ -101,21 +101,21 @@ const challengeBridges = {
     1: {
         1: bridge(
             'Tambahkan Persediaan',
-            'Tangki menyimpan 3 unit dalam isi_air. Di Pos 1, tulis isi_air += 2. Operator += membaca 3 yang sudah ada, menghitung 3 + 2 = 5, lalu menyimpan 5 kembali. Tangki tidak dapat memuat lebih dari 5 unit.',
+            'Asap makin tebal dan jalur berikutnya belum aman. Tangki menyimpan 3 unit dalam isi_air. Di Pos 1, tulis isi_air += 2. Operator += membaca 3 yang sudah ada, menghitung 3 + 2 = 5, lalu menyimpan 5 kembali. Tangki tidak dapat memuat lebih dari 5 unit.',
             'Menyimpan 3 unit air ke variabel isi_air.',
             'Bagaimana menambah 2 unit tanpa melupakan nilai lama?',
             'Baca isi_air, tambah 2, lalu simpan hasilnya ke isi_air.',
         ),
         2: bridge(
             'Gunakan Nilai yang Sudah Ada',
-            'Tangki sekarang menyimpan 5 unit. Di Pos 2, tulis air_pos = 0 untuk menyiapkan catatan, lalu air_pos += isi_air untuk menambahkan 5 unit ke pos. Terakhir, tulis isi_air = 0 agar tangki kosong. Jalankan ketiga baris berurutan dalam satu Run.',
+            'Jalur menuju Pos 2 mulai tertutup asap. Tangki sekarang menyimpan 5 unit. Di Pos 2, buat variabel air_pos untuk menyimpan jumlah air yang diterima pos. Beri nilai awal 0 dengan air_pos = 0, lalu simpan 5 unit dari tangki dengan air_pos += isi_air. Terakhir, tulis isi_air = 0 agar tangki kosong. Jalankan ketiga baris berurutan dalam satu Run.',
             'Menambah isi_air dari 3 menjadi 5.',
             'Bagaimana Pos 2 menerima 5 unit sambil mengosongkan tangki?',
             'Mulai air_pos dari 0, tambahkan isi_air, lalu kosongkan tangki.',
         ),
         3: bridge(
             'Pemeriksaan Misi',
-            'Air sudah disimpan, dibawa, lalu diserahkan dengan variabel. Sekarang ikuti jalan menuju FINISH agar seluruh rangkaian misi diperiksa.',
+            'Pos 2 kembali aman dan suplai air sudah tersampaikan. Air sudah disimpan, dibawa, lalu diserahkan dengan variabel. Sekarang ikuti jalan menuju FINISH agar seluruh rangkaian misi diperiksa.',
             'Menambahkan 5 unit dari isi_air ke air_pos lalu mengubah isi_air menjadi 0.',
             'Apakah seluruh urutan pengiriman sudah selesai?',
             'Capai FINISH untuk menyelesaikan Level 1.',
@@ -139,25 +139,25 @@ export function getGuideInstruction({ levelNumber, challengeNumber, state = {} }
         }
         if (challengeNumber === 1) {
             return state.atPump
-                ? 'Kamu sudah berada di pompa air. Variabel isi_air menyimpan jumlah air dalam tangki. Misi: Simpan 3 unit air dengan menulis isi_air = 3.'
-                : 'Pergi ke pompa air di tepi sungai. Gunakan perintah gerak untuk mencapai penandanya.';
+                ? 'Misi: Buat variabel dengan nama isi_air dengan nilai 3.'
+                : 'Misi: Pergi ke pompa air.';
         }
         if (challengeNumber === 2) {
-            if (state.water === 5) return 'Penjumlahan selesai. isi_air sekarang 5. Lanjutkan pengiriman ke Pos 2.';
+            if (state.water === 5) return 'Misi: Pergi ke Pos 2 sambil membawa 5 unit air.';
             return state.atPost1
-                ? 'Tangki berisi 3 unit air. Tambahkan persediaan di Pos 1. Misi: Tambahkan 2 unit dengan isi_air += 2. | Pastikan isi_air menjadi 5.'
-                : 'Pergi ke Pos 1 sambil membawa 3 unit air dari pompa. Di sana kamu akan menambah 2 unit.';
+                ? 'Misi: Tambahkan nilai isi_air sebanyak 2 dengan isi_air += 2.'
+                : 'Misi: Pergi ke Pos 1.';
         }
-        if (state.hasDeliveredWater) return 'Air diterima Pos 2, tangki kosong. Lanjutkan menuju FINISH untuk menyelesaikan level.';
+        if (state.hasDeliveredWater) return 'Misi: Pergi ke FINISH.';
         return state.atPost2
-            ? 'Kamu sudah berada di Pos 2. Serahkan air dan kosongkan tangki. Misi: Siapkan catatan dengan air_pos = 0. | Tambahkan air dengan air_pos += isi_air. | Kosongkan tangki dengan isi_air = 0.'
-            : 'Pergi ke Pos 2. Bawa 5 unit air untuk diserahkan kepada penjaga pos.';
+            ? 'Misi: Buat variabel dengan nama air_pos dengan nilai 0. | Tambahkan isi_air ke air_pos. | Kosongkan isi_air dengan nilai 0.'
+            : 'Misi: Pergi ke Pos 2.';
     }
 
     if (challengeNumber === 4) {
         return state.fireOut
-            ? 'Api evaluasi sudah padam! Pergi ke petak FINISH untuk menyelesaikan misi.'
-            : 'Siapkan pasokan air, padamkan api evaluasi, lalu capai FINISH. Gunakan konsep yang sebelumnya sudah kamu pelajari.';
+            ? 'Misi: Pergi ke FINISH.'
+            : 'Misi: Isi tangki, padamkan api, lalu pergi ke FINISH.';
     }
     const completedSprays = state.sprays ?? 0;
     const remaining = Math.max(0, level2Challenges[challengeNumber].requiredWater - completedSprays);
@@ -165,25 +165,23 @@ export function getGuideInstruction({ levelNumber, challengeNumber, state = {} }
     if (needsLevel2Water(challengeNumber, state.water, state.sprays, level2Challenges)) {
         const refillTarget = completedSprays > 0 ? remaining : waterTarget;
         return state.atPump
-            ? `Kamu sudah berada di pompa air. Misi: Isi tangki dengan ${refillTarget} unit air.`
-            : 'Pergi ke penanda pompa untuk mengambil air sebelum mendekati api.';
+            ? `Misi: Buat variabel dengan nama isi_air dengan nilai ${refillTarget}.`
+            : 'Misi: Pergi ke pompa air.';
     }
     if (!state.atFire) {
-        return 'Pergi ke titik kebakaran dan lakukan pemadaman api.';
+        return 'Misi: Pergi ke titik api.';
     }
     if (challengeNumber === 1) {
-        const sprayTask = remaining === 1
-            ? 'Misi: lakukan satu semprotan lagi agar api benar-benar padam.'
-            : 'Misi: Tulis semprot() pada dua baris. | Jalankan kode untuk memadamkan api.';
-        return `Kamu sudah tiba di api pertama. Satu semprot() menghasilkan satu semprotan. ${sprayTask}`;
+        return remaining === 1
+            ? 'Misi: Jalankan semprot() satu kali lagi.'
+            : 'Misi: Jalankan semprot() sebanyak 2 kali.';
     }
     if (challengeNumber === 2) {
-        const sprayTask = completedSprays > 0
-            ? `Misi: lakukan ${remaining} semprotan lagi menggunakan perulangan.`
-            : 'Misi: Buat perulangan 4 kali dengan for dan range(4). | Letakkan semprot() di dalam perulangan.';
-        return `Kamu sudah tiba di api kedua. Gunakan perulangan agar semprot() dijalankan beberapa kali. ${sprayTask}`;
+        return completedSprays > 0
+            ? `Misi: Buat perulangan ${remaining} kali untuk semprot().`
+            : 'Misi: Buat perulangan 4 kali untuk semprot().';
     }
-    return `Kamu sudah tiba di api ketiga. Simpan jumlah semprotan dalam variabel. Misi: Simpan angka ${remaining} pada jumlah_semprot. | Gunakan range(jumlah_semprot) pada perulangan. | Letakkan semprot() di dalam perulangan.`;
+    return `Misi: Buat variabel dengan nama jumlah_semprot dengan nilai ${remaining}. | Buat perulangan sejumlah jumlah_semprot untuk semprot().`;
 }
 
 export function getGuidePresentation({ levelNumber, challengeNumber, state = {} }) {
@@ -274,7 +272,7 @@ export function explainExecutedCommands({ levelNumber, challengeNumber, commands
         } else if (command.type === 'transferWater') {
             messages.push(`air_pos = isi_air menyalin nilai ${water} ke air_pos. isi_air masih ${water}. Assignment Python tidak menghapus variabel asal.`);
         } else if (command.type === 'initializePostWater') {
-            messages.push('air_pos = 0 membuat nilai awal pada catatan Pos 2. Sekarang air_pos dapat ditambah memakai +=.');
+            messages.push('air_pos = 0 membuat variabel untuk menyimpan air yang diterima Pos 2, dengan nilai awal 0. Sekarang air_pos dapat menyimpan air dari tangki memakai +=.');
         } else if (command.type === 'addPostWater') {
             messages.push(`air_pos += isi_air membaca air_pos yang semula 0, menambahkan ${water} dari isi_air, lalu menyimpan ${water} ke air_pos. isi_air masih ${water}.`);
         } else if (command.type === 'addWater') {

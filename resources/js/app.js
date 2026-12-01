@@ -8,6 +8,7 @@ import '../css/main-menu-refresh.css';
 import '../css/level1-tutorial.css';
 import '../css/profile.css';
 import '../css/profile-refresh.css';
+import '../css/certificate.css';
 import '../css/site-footer.css';
 import { initPageLoader, waitForStoryImages } from './ui/PageLoader.js';
 import { initMenuMusic } from './game/audio/MenuMusic.js';
@@ -23,6 +24,9 @@ if (document.body.matches('.auth-page')) {
     import('./auth/AuthPassword.js').then(({ initAuthPassword }) => initAuthPassword());
 }
 initMenuMusic(document.querySelector('[data-menu-music-toggle]'));
+if (document.body.matches('.certificate-payment-page')) {
+    import('./certificates/CertificatePayment.js').then(({ initCertificatePayment }) => initCertificatePayment());
+}
 if (document.body.matches('.main-menu-page')) {
     window.addEventListener('pageshow', event => {
         if (event.persisted) location.reload();

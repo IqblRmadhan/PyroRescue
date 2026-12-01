@@ -39,7 +39,7 @@ export function createLevel1Suggestions(requiredWater = 5, challengeNumber = 1) 
                 selectionStart: 10, selectionLength: 1,
                 kind: 'Inisialisasi variabel',
                 description: 'Beri air_pos nilai awal 0 sebelum menambahnya dengan operator +=.',
-                example: 'air_pos = 0', parameter: '0', parameterDescription: 'Nilai awal catatan Pos 2.',
+                example: 'air_pos = 0', parameter: '0', parameterDescription: 'Nilai awal wadah air Pos 2.',
             },
             {
                 label: 'air_pos += isi_air', value: 'air_pos += isi_air',
@@ -79,7 +79,6 @@ export function createLevel2Suggestions() {
 }
 
 export function createLevel3Suggestions(requiredCount, challengeNumber) {
-    if (challengeNumber === 4) return [];
     return createLevel1Suggestions().slice(0, 4);
 }
 

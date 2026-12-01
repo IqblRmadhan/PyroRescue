@@ -126,8 +126,10 @@ Di sana tersedia pompa kedua dan satu api terakhir dengan sprite
 tetap memakai kapasitas tangki enam unit. Pemain mengambil minimal 5 unit air,
 memakai variabel `jumlah_semprot` bersama `for/range()` untuk memadamkannya,
 lalu menuju petak FINISH. Panel materi, kamus, dan tombol Hint disembunyikan
-selama evaluasi. Rekomendasi Ctrl+Space tetap tersedia, tetapi hanya berisi
-urutan gerak `atas`, `bawah`, `kanan`, dan `kiri`. Nilai dan bintang dihitung
+selama evaluasi, tetapi tombol Cek Misi tetap dapat dibuka dari mana saja untuk
+menjelaskan tujuan saat ini. PyroPad tetap kosong. Rekomendasi Ctrl+Space tetap
+tersedia, tetapi hanya berisi urutan gerak `atas`, `bawah`, `kanan`, dan `kiri`.
+Nilai dan bintang dihitung
 setelah FINISH dicapai. Checklist evaluasi menyebut bahwa jumlah perulangan
 harus berasal dari variabel tanpa menampilkan susunan jawaban lengkap.
 
@@ -156,9 +158,8 @@ Checkpoint C2 mengembalikan empat unit air, checkpoint C3 memulai dengan tangki 
 dan checkpoint evaluasi memulai dengan tangki kosong di jalan sebelah pompa
 kedua.
 
-Pada tiga challenge latihan Level 2, kesalahan kode tidak mengurangi HP agar
-pemain bebas mencoba. Tabrakan mengurangi 5 HP. Evaluasi memakai aturan penuh:
-kesalahan kode mengurangi 5 HP dan tabrakan mengurangi 10 HP.
+Kesalahan kode Level 2, termasuk pada evaluasi, tidak mengurangi HP agar pemain
+bebas mencoba. Tabrakan selalu mengurangi 5 HP.
 
 ---
 
@@ -206,15 +207,15 @@ Akun menyimpan snapshot JSON melalui /progress/level3-checkpoint; tamu hanya
 menyimpan state sesi. Penyelesaian challenge tetap memakai endpoint progres
 lama. Nilai percobaan/hint ikut snapshot; HP habis mengulang Level 3 dari awal.
 
-Pada Challenge 1–3, kesalahan kode tidak mengurangi HP dan tabrakan mengurangi
-5 HP. Evaluasi mempertahankan seluruh skenario dan memakai penalti penuh 5/10.
+Pada seluruh Challenge dan evaluasi Level 3, kesalahan kode tidak mengurangi HP
+dan tabrakan selalu mengurangi 5 HP.
 Objek api serta bekantan tetap terlihat, tetapi marker merah hanya menunjukkan
 tujuan submisi aktif.
 
   Aktivasi titik Level 3 mengikuti Level 2: hanya satu marker merah untuk submisi
   aktif yang tampil. Api dan bekantan lain tetap terlihat sebagai bagian dunia,
-  tetapi belum dapat diproses. Marker biru pompa tetap tersedia ketika pengisian
-  air dibutuhkan.
+  tetapi belum dapat diproses. Marker biru pompa hanya tampil ketika submisi
+  aktif meminta pengisian air.
 
 Story dan dialog Level 3 memakai komandan.webp di kanan dan mission-guide.webp
 sebagai karakter pemain di kiri. Dialog menyebut variabel yang harus diperiksa

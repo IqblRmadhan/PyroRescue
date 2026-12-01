@@ -24,7 +24,7 @@
 
 ## Menu, progres, dan pencapaian
 
-- Navbar menu mengarah ke Petualangan dan Modul. Tautan profil pemain membuka
+- Navbar menu mengarah ke Petualangan, Profil pemain, dan Sertifikat. Tautan profil pemain membuka
   progres, pencapaian, identitas akun, serta pengaturan audio dan tampilan.
   Carousel tetap memakai ketiga gambar pulau semula dan tombol panahnya;
   navigasi angka di bawah carousel dihapus.
@@ -48,6 +48,15 @@
 - Pemain yang masuk dapat memilih satu dari delapan avatar karakter PyroRescue.
   Avatar tersimpan di akun dan tampil pada profil serta menu. Tiga avatar baru
   menggunakan aset WebP ringan; pemain tidak mengunggah foto.
+- Halaman mandiri `/sertifikat` menampilkan koleksi dan status sertifikat setiap
+  level. Setelah menyelesaikan sebuah level, pemain dapat membeli sertifikat
+  level tersebut melalui Midtrans Sandbox,
+  mengisi ulang nama yang akan tercetak, lalu mengunduh PDF setelah pembayaran
+  terkonfirmasi. QR pada PDF membuka halaman verifikasi publik.
+- Layar hasil menampilkan tombol sertifikat setelah level selesai. Tombol pemain
+  menunggu progres tersimpan, sedangkan akun debug admin dapat langsung menguji
+  sertifikat seluruh level. Sertifikat admin selalu diberi label mode pengujian
+  dan tidak membuat data progres penelitian.
 
 ## Implementasi ruang belajar Level 1
 
@@ -122,10 +131,12 @@ kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuk
   materi berikutnya melalui tiga kotak: **Baru dilakukan**, **Masalah**, dan
   **Solusi berikutnya**. Peralihan ini dibaca sebelum challenge berikutnya
   diaktifkan agar konsep baru terasa sebagai jawaban atas keterbatasan cara lama.
-- Cubit touchpad (atau Ctrl + scroll) di peta untuk zoom. Geser dua jari atau
-  klik dan seret untuk menggeser kamera tanpa tombol tambahan. Zoom keluar
-  dibatasi agar map tetap memenuhi area game dan tidak terlalu kecil; zoom masuk
-  maksimal 2,5 kali.
+- Pada layar sentuh, cubit dua jari untuk zoom dan geser untuk menggeser kamera;
+  di desktop, Ctrl + scroll atau cubit touchpad juga mengatur zoom, sedangkan
+  klik dan seret menggeser kamera. Tidak ada tombol zoom di atas peta.
+  Layar kecil memulai dengan zoom lebih lebar. Batas zoom keluar menyesuaikan
+  viewport tanpa memaksa tampilan terlalu dekat, sedangkan zoom masuk maksimal
+  2,5 kali.
 - Navigasi manual menghentikan kamera mengikuti pemain. Run atau Reset
   mengaktifkan kembali kamera mengikuti pemain, dengan zoom pilihan pengguna.
 - Awan bergerak di atas map dengan bayangan yang tampak di tanah. Awan digambar
@@ -187,10 +198,12 @@ kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuk
   jalan `(38,17)`.
 - Marker evaluasi berada pada petak jalan `(24,27)`, dua petak di atas FINISH.
   Label **EVALUASI AKHIR** berada pada posisi `(1100,1080)`.
-- Setiap pompa memiliki titik biru, sedangkan api memiliki titik merah pada
+- Pompa yang diperlukan misi aktif memiliki titik biru, sedangkan api memiliki titik merah pada
   petak interaksinya. FINISH Level 2 memakai ubin kotak-kotak yang sama dengan
   Level 1 tanpa label dan marker merah.
-  Titik merah yang selesai menghilang, sedangkan titik biru pompa tetap tersedia.
+  Titik merah yang selesai menghilang. Titik biru hanya tampil ketika pemain
+  perlu mengisi air, sedangkan titik merah api baru tampil setelah persediaan
+  air untuk challenge aktif siap.
   Saat kamera menyorot api, label status memakai nama lengkap **CHALLENGE 1**,
   **CHALLENGE 2**, **CHALLENGE 3**, atau **EVALUASI AKHIR**, lalu menampilkan
   kebutuhan, sisa semprotan, atau status padam. Di luar transisi kamera label
@@ -202,7 +215,8 @@ kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuk
   bawah dengan kapasitas 6 unit; pemain mengisi ulang 3 unit untuk C3 dan 5 unit
   untuk evaluasi. Ubin FINISH menyelesaikan
   level setelah api evaluasi padam. Selama evaluasi, Hint, materi, dan kamus
-  disembunyikan. Rekomendasi Ctrl+Space tetap tersedia hanya untuk urutan
+  disembunyikan, tetapi tombol Cek Misi tetap dapat dibuka dari mana saja.
+  PyroPad tidak diisi jawaban otomatis. Rekomendasi Ctrl+Space tetap tersedia hanya untuk urutan
   gerak `atas`, `bawah`, `kanan`, dan `kiri`. Checklist tetap menyebut bahwa
   jumlah perulangan harus memakai variabel, tanpa menampilkan jawaban lengkap.
 - HUD Level 2 dan Level 3 menampilkan kebutuhan semprotan sebagai deretan ikon
@@ -234,9 +248,8 @@ kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuk
   unit tersedia untuk semprotan pertama. Sesudah penyemprotan dimulai, kamera
   membandingkan isi tangki dengan sisa semprotan; jika masih cukup, tujuan tetap
   api. Setelah api evaluasi padam tombol **Lihat Tujuan** menyorot FINISH.
-- Pada Challenge 1–3 Level 2, kesalahan kode tidak mengurangi HP dan tabrakan
-  mengurangi 5 HP. Evaluasi kembali memakai penalti penuh 5/10 agar eksperimen
-  selama materi tidak langsung menghukum pemain.
+- Pada seluruh Challenge dan evaluasi Level 2, kesalahan kode tidak mengurangi
+  HP dan tabrakan selalu mengurangi 5 HP.
 - Akun menyimpan checkpoint tiap challenge dan memuatnya kembali saat level dibuka.
   Posisi langkah di dalam challenge tidak disimpan. Tamu mengulang dari awal
   ketika halaman dimuat ulang, tanpa penulisan progres ke database.
@@ -304,12 +317,10 @@ kiri dan balon teks di kanan. Latar game sedikit diredupkan selama dialog terbuk
 
 ## Umpan balik tabrakan dan bar HP
 
-- HUD memakai bar HP 0–100 sebagai tampilan nilai permainan. Pada Challenge
-  1–3 di setiap level, kesalahan kode tidak mengurangi HP dan tabrakan mengurangi
-  5 HP. Aturan yang sama berlaku sampai FINISH di Level 1 karena tidak ada
-  evaluasi. Evaluasi Level 2 dan 3 memakai penalti penuh: kode atau aksi salah
-  mengurangi 5 HP, sedangkan tabrakan mengurangi 10 HP satu kali dan menghentikan Run.
-- Saat tabrakan atau kode salah, karakter memerah selama 360 ms, kamera bergetar ringan selama
+- HUD memakai bar HP 0–100 sebagai tampilan nilai permainan. Kode atau aksi salah
+  tidak mengurangi HP pada seluruh level; tabrakan selalu mengurangi 5 HP satu kali
+  dan menghentikan Run.
+- Saat tabrakan, karakter memerah selama 360 ms, kamera bergetar ringan selama
   220 ms, dan tepi peta memerah singkat. Dialog pemandu tidak dibuka.
   Preferensi reduced motion mematikan getaran dan mengurangi efek merah.
 - Kesalahan kode dan aksi selain tabrakan ditampilkan sebagai pesan kecil di

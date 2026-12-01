@@ -1,13 +1,23 @@
 export const MAP_CAMERA_ZOOM = 1.15;
 export const MAP_CAMERA_FOLLOW_LERP = 0.09;
+export const MAP_CAMERA_MOBILE_ZOOM = 0.75;
+export const MAP_CAMERA_MIN_ZOOM = 0.45;
 
-// Zoom terjauh masih menutup seluruh bidang canvas, dengan sedikit detail map tersisa.
 export function getMinimumMapZoom(viewWidth, viewHeight, mapWidth, mapHeight) {
-    return Math.max(0.82, viewWidth / mapWidth, viewHeight / mapHeight);
+    return Math.max(MAP_CAMERA_MIN_ZOOM, viewWidth / mapWidth, viewHeight / mapHeight);
+}
+
+export function getDefaultMapZoom(viewWidth) {
+    return viewWidth <= 600 ? MAP_CAMERA_MOBILE_ZOOM : MAP_CAMERA_ZOOM;
+}
+
+export function clampMapZoom(zoom, viewWidth, viewHeight, mapWidth, mapHeight) {
+    const minimum = getMinimumMapZoom(viewWidth, viewHeight, mapWidth, mapHeight);
+    return Math.max(minimum, Math.min(Math.max(2.5, minimum), zoom));
 }
 
 export function isMapPanGesture(event = {}) {
-    return event.button === 0 && event.isPrimary
+    return event.button === 0 && (event.isPrimary || event.pointerType === 'touch')
         && !event.ctrlKey && !event.metaKey;
 }
 
@@ -18,8 +28,9 @@ export function followMapPlayer(scene, position = null) {
     return camera;
 }
 
-export function configureMapCamera(scene, map, zoom = MAP_CAMERA_ZOOM) {
+export function configureMapCamera(scene, map) {
     const camera = scene.cameras.main;
+    const zoom = getDefaultMapZoom(camera.width);
     camera.setBounds(0, 0, map.width, map.height);
     camera.setZoom(zoom);
     camera.setRoundPixels(true);
@@ -32,7 +43,7 @@ export function configureMapCamera(scene, map, zoom = MAP_CAMERA_ZOOM) {
 // Sinkronkan ulang kamera setelah overlay story mengubah layout halaman.
 // Fungsi ini hanya dipanggil sekali saat game mulai agar zoom pilihan pemain
 // tidak terus-menerus direset selama permainan.
-export function stabilizeMapCamera(scene, map = scene.map, zoom = MAP_CAMERA_ZOOM) {
+export function stabilizeMapCamera(scene, map = scene.map) {
     const camera = scene.cameras.main;
 
     scene.missionCameraReturnEvent?.remove(false);
@@ -45,7 +56,7 @@ export function stabilizeMapCamera(scene, map = scene.map, zoom = MAP_CAMERA_ZOO
     camera.panEffect?.reset();
     camera.stopFollow();
     camera.setBounds(0, 0, map.width, map.height);
-    camera.setZoom(zoom);
+    camera.setZoom(getDefaultMapZoom(camera.width));
     camera.setRoundPixels(true);
     followMapPlayer(scene, { x: scene.player.x, y: scene.player.y });
 
@@ -57,10 +68,12 @@ export function enableMapCameraControls(scene, map) {
     const camera = scene.cameras.main;
     const canvas = scene.game.canvas;
     let drag = null;
+    let pinch = null;
+    const pointers = new Map();
+    let userChangedZoom = false;
 
     function limitZoom(zoom) {
-        const minimum = getMinimumMapZoom(camera.width, camera.height, map.width, map.height);
-        return Math.max(minimum, Math.min(Math.max(2.5, minimum), zoom));
+        return clampMapZoom(zoom, camera.width, camera.height, map.width, map.height);
     }
 
     function updateBounds() {
@@ -76,6 +89,38 @@ export function enableMapCameraControls(scene, map) {
         );
     }
 
+    function zoomAtPoint(zoom, clientX, clientY) {
+        if (scene.missionCameraActive) return;
+        const bounds = canvas.getBoundingClientRect();
+        const scaleX = scene.scale.width / bounds.width;
+        const scaleY = scene.scale.height / bounds.height;
+        const x = (clientX - bounds.left) * scaleX - camera.x - camera.width / 2;
+        const y = (clientY - bounds.top) * scaleY - camera.y - camera.height / 2;
+        const previousZoom = camera.zoom;
+        const nextZoom = limitZoom(zoom);
+
+        if (nextZoom === previousZoom) return;
+        camera.stopFollow();
+        camera.setZoom(nextZoom);
+        camera.setScroll(
+            camera.scrollX + x * (1 / previousZoom - 1 / nextZoom),
+            camera.scrollY + y * (1 / previousZoom - 1 / nextZoom),
+        );
+        userChangedZoom = true;
+        updateBounds();
+    }
+
+    function getPinchState() {
+        const [first, second] = [...pointers.values()];
+        if (!first || !second) return null;
+        return {
+            distance: Math.hypot(first.x - second.x, first.y - second.y),
+            centerX: (first.x + second.x) / 2,
+            centerY: (first.y + second.y) / 2,
+            zoom: camera.zoom,
+        };
+    }
+
     function onWheel(event) {
         if (scene.missionCameraActive) {
             event.preventDefault();
@@ -89,18 +134,7 @@ export function enableMapCameraControls(scene, map) {
 
         // Pinch touchpad dikirim browser sebagai wheel dengan ctrlKey.
         if (event.ctrlKey || event.metaKey) {
-            camera.stopFollow();
-            const previousZoom = camera.zoom;
-            const zoom = limitZoom(previousZoom * Math.exp(-event.deltaY * unit * 0.01));
-            const x = (event.clientX - bounds.left) * scaleX - camera.x - camera.width / 2;
-            const y = (event.clientY - bounds.top) * scaleY - camera.y - camera.height / 2;
-            camera.setZoom(zoom);
-            // Pertahankan titik dunia di bawah kursor selama zoom.
-            camera.setScroll(
-                camera.scrollX + x * (1 / previousZoom - 1 / zoom),
-                camera.scrollY + y * (1 / previousZoom - 1 / zoom),
-            );
-            updateBounds();
+            zoomAtPoint(camera.zoom * Math.exp(-event.deltaY * unit * 0.01), event.clientX, event.clientY);
             return;
         }
 
@@ -110,13 +144,32 @@ export function enableMapCameraControls(scene, map) {
     function onPointerDown(event) {
         if (scene.missionCameraActive) return;
         if (!isMapPanGesture(event)) return;
-        drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+        pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
         canvas.setPointerCapture(event.pointerId);
-        canvas.style.cursor = 'grabbing';
+        if (pointers.size >= 2) {
+            drag = null;
+            pinch = getPinchState();
+            return;
+        }
+        drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+        if (event.pointerType !== 'touch') canvas.style.cursor = 'grabbing';
     }
 
     function onPointerMove(event) {
         if (scene.missionCameraActive) return;
+        if (!pointers.has(event.pointerId)) return;
+        pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        if (pointers.size >= 2) {
+            const currentPinch = getPinchState();
+            if (!pinch || !currentPinch || pinch.distance === 0) {
+                pinch = currentPinch;
+                return;
+            }
+            const nextZoom = pinch.zoom * currentPinch.distance / pinch.distance;
+            zoomAtPoint(nextZoom, currentPinch.centerX, currentPinch.centerY);
+            pinch = { ...currentPinch, zoom: camera.zoom };
+            return;
+        }
         if (!drag || drag.id !== event.pointerId) return;
         const bounds = canvas.getBoundingClientRect();
         pan(
@@ -127,21 +180,31 @@ export function enableMapCameraControls(scene, map) {
         drag.y = event.clientY;
     }
 
-    function stopDrag() {
-        const pointerId = drag?.id;
-        drag = null;
-        if (pointerId !== undefined && canvas.hasPointerCapture(pointerId)) {
-            canvas.releasePointerCapture(pointerId);
+    function stopDrag(event) {
+        if (event?.pointerId !== undefined) {
+            pointers.delete(event.pointerId);
+            if (canvas.hasPointerCapture(event.pointerId)) {
+                canvas.releasePointerCapture(event.pointerId);
+            }
         }
-        canvas.style.cursor = 'grab';
+        pinch = pointers.size >= 2 ? getPinchState() : null;
+        if (pointers.size === 1) {
+            const [id, point] = [...pointers.entries()][0];
+            drag = { id, ...point };
+        } else {
+            drag = null;
+        }
+        if (event?.pointerType !== 'touch') canvas.style.cursor = 'grab';
     }
 
     function onResize() {
-        camera.setZoom(limitZoom(camera.zoom));
+        const zoom = userChangedZoom ? camera.zoom : getDefaultMapZoom(camera.width);
+        camera.setZoom(limitZoom(zoom));
         updateBounds();
     }
 
     canvas.style.cursor = 'grab';
+    canvas.style.touchAction = 'none';
     canvas.addEventListener('wheel', onWheel, { passive: false });
     canvas.addEventListener('pointerdown', onPointerDown);
     canvas.addEventListener('pointermove', onPointerMove);
@@ -153,7 +216,9 @@ export function enableMapCameraControls(scene, map) {
 
     scene.events.once('shutdown', () => {
         stopDrag();
+        pointers.clear();
         canvas.style.cursor = '';
+        canvas.style.touchAction = '';
         canvas.removeEventListener('wheel', onWheel);
         canvas.removeEventListener('pointerdown', onPointerDown);
         canvas.removeEventListener('pointermove', onPointerMove);

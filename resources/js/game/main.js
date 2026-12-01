@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import ProgressSync from './core/ProgressSync.js';
+import GameActivitySync from './core/GameActivitySync.js';
 import CodeAutocomplete, { createLevel1Suggestions, createLevel2Suggestions, createLevel3Suggestions } from './ui/CodeAutocomplete.js';
 import CodeValidator from './core/CodeValidator.js';
 import { isDebugInteractionTarget } from './world/DebugTeleport.js';
@@ -12,6 +13,7 @@ import { renderGuideMessage } from './ui/GuideMessage.js';
 import level2Challenges, {
     getLevel2WaterCapacity,
     isLevel2WaterTargetComplete,
+    needsLevel2Water,
 } from './levels/level2/Level2Challenges.js';
 import Level2Scene from './scenes/Level2Scene.js';
 import Level3Scene from './scenes/Level3Scene.js';
@@ -76,8 +78,10 @@ const hintButton = document.getElementById('hint');
 const hintButtonLabel = hintButton.querySelector('.hint-button__label');
 const missionFocusButton = document.getElementById('mission-focus');
 const missionCheckButton = document.getElementById('mission-check');
+const mobileMapControlsToggle = document.getElementById('mobile-map-controls-toggle');
+const mapControls = mobileMapControlsToggle?.closest('.game-map-controls');
 const debugPreviousMissionButton = document.getElementById('debug-previous-mission');
-const debugSkipMissionButton = document.getElementById('debug-skip-mission');
+const debugNextMissionButton = document.getElementById('debug-next-mission');
 const debugSkipChallengeButton = document.getElementById('debug-skip-challenge');
 const debugAnswerButton = document.getElementById('debug-answer');
 const debugStoryToggleButton = document.getElementById('debug-story-toggle');
@@ -129,6 +133,7 @@ let hintIndex = 0;
 let latestState = {};
 let completedTargets = new Set();
 const shownStarterCodes = new Set();
+let suppressNextGuideInstruction = false;
 const completedChallenges = new Set(Array.from({ length: currentChallenge - 1 }, (_, index) => index + 1));
 let levelCompleted = false;
 let score = 100;
@@ -174,6 +179,43 @@ const progressSync = gameContainer.dataset.progressUrl ? new ProgressSync({
         showNextAchievement();
     },
 }) : null;
+const activitySync = gameContainer.dataset.activityUrl ? new GameActivitySync({
+    url: gameContainer.dataset.activityUrl,
+    token: document.querySelector('meta[name="csrf-token"]').content,
+    level: levelNumber,
+}) : null;
+let activeStartedAt = document.visibilityState === 'visible' ? performance.now() : null;
+let activeRemainderMs = 0;
+
+function captureActiveTime() {
+    if (!activitySync || activeStartedAt === null) return;
+    const now = performance.now();
+    activeRemainderMs += Math.max(0, now - activeStartedAt);
+    activeStartedAt = now;
+    const seconds = Math.floor(activeRemainderMs / 1000);
+    if (seconds < 1) return;
+    activeRemainderMs -= seconds * 1000;
+    activitySync.addActiveSeconds(seconds);
+}
+
+window.setInterval(() => {
+    if (document.visibilityState !== 'visible') return;
+    captureActiveTime();
+    void activitySync?.flush();
+}, 15000);
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+        captureActiveTime();
+        activeStartedAt = null;
+        void activitySync?.flush({ keepalive: true });
+    } else {
+        activeStartedAt = performance.now();
+    }
+});
+window.addEventListener('pagehide', () => {
+    captureActiveTime();
+    void activitySync?.flush({ keepalive: true });
+});
 progressRetry.addEventListener('click', () => { void progressSync?.flush(); });
 let pendingLevel3Checkpoint = null;
 let checkpointSaving = false;
@@ -308,6 +350,12 @@ async function nextGuideMessage() {
         if (hasExplanation) {
             const challengeBefore = currentChallenge;
             guideDialogue.next();
+            if (suppressNextGuideInstruction && !guideDialogue.current) {
+                suppressNextGuideInstruction = false;
+                hideFeedback();
+                editor.focus({ preventScroll: true });
+                return;
+            }
             if (cameraFocusInProgress || (isLevel2 && currentChallenge !== challengeBefore)) hideFeedback();
             else renderGuide(true);
         } else {
@@ -335,11 +383,12 @@ function updateControls() {
     clearButton.disabled = locked;
     missionFocusButton.disabled = locked;
     if (debugPreviousMissionButton) debugPreviousMissionButton.disabled = locked || debugHistory.length === 0;
-    if (debugSkipMissionButton) debugSkipMissionButton.disabled = locked;
+    if (debugNextMissionButton) debugNextMissionButton.disabled = locked;
     if (debugSkipChallengeButton) debugSkipChallengeButton.disabled = locked;
     if (debugAnswerButton) debugAnswerButton.disabled = locked || !getDebugAnswer(levelNumber, currentChallenge, latestState);
     if (missionCheckButton) {
-        const missionCheckAvailable = canOpenMissionCheck(levelNumber, latestState);
+        const missionCheckAvailable = (hasEvaluation && currentChallenge === 4)
+            || canOpenMissionCheck(levelNumber, latestState);
         missionCheckButton.disabled = locked;
         missionCheckButton.classList.toggle('is-unavailable', !missionCheckAvailable);
         missionCheckButton.setAttribute('aria-disabled', String(!missionCheckAvailable));
@@ -390,7 +439,7 @@ function showCodeError(message = '') {
     codeError.hidden = !message;
 }
 
-async function restartLevel() {
+async function restartLevel({ message = 'HP habis. Level diulang dari Challenge 1 dengan HP penuh.' } = {}) {
     hideFeedback();
     showCodeError();
     currentChallenge = 1;
@@ -405,7 +454,7 @@ async function restartLevel() {
     autocomplete.hide();
     gameAudio.play('reset');
     await scene.resetChallenge(1, true, true);
-    showCodeError('HP habis. Level diulang dari Challenge 1 dengan HP penuh.');
+    showCodeError(message);
 }
 
 async function applyDamage(penalty) {
@@ -477,7 +526,13 @@ function isTargetComplete(targetKey, state) {
         return targetKey.startsWith('step-') && Number(targetKey.slice(5)) < (state.step ?? 0);
     }
     if (isLevel2) {
-        return targetKey === 'location' ? state.atFire
+        const needsWater = needsLevel2Water(
+            currentChallenge,
+            state.water,
+            state.sprays,
+            challengeDefinitions,
+        );
+        return targetKey === 'location' ? state.atFire && !needsWater
             : targetKey === 'water' ? isLevel2WaterTargetComplete(currentChallenge, state.water)
                 : targetKey === 'fire' ? state.fireOut : targetKey === 'finish' && state.atFinish;
     }
@@ -833,7 +888,7 @@ function enableDebugProgress() {
     debugProgressActive = true;
     pendingLevel3Checkpoint = null;
     scene.enableDebugProgress?.();
-    document.getElementById('editor-action-status').textContent = 'Mode debug aktif. Progres skip tidak disimpan ke akun.';
+    document.getElementById('editor-action-status').textContent = 'Navigasi debug aktif. Perubahan progres tidak disimpan ke akun.';
 }
 
 function playLevel3RouteFogTransition() {
@@ -842,25 +897,38 @@ function playLevel3RouteFogTransition() {
     scene.transitionRouteFogToUpperRight(reducedMotion.matches, () => {
         cameraFocusInProgress = false;
         updateControls();
+        // Setelah transisi Challenge 2, tampilkan kembali tujuan C3 di persimpangan.
+        // Sebelumnya kamera kembali ke pemain tanpa membuka panduan atau fokus tujuan berikutnya.
+        if (!levelCompleted && currentChallenge === 3) {
+            showMissionTarget(undefined, 1400, () => renderGuide(true));
+            return;
+        }
+        renderGuide(true);
     });
 }
 
-function skipDebug({ wholeChallenge = false } = {}) {
+function rememberDebugMission() {
+    debugHistory.push({
+        mission: scene.debugSnapshot(),
+        completedChallenges: [...completedChallenges],
+    });
+}
+
+function navigateDebugForward({ wholeChallenge = false } = {}) {
     if (!isDebugAdmin || areControlsLocked()) return;
 
     hideFeedback();
     showCodeError();
     enableDebugProgress();
-    debugHistory.push({
-        mission: scene.debugSnapshot(),
-        completedChallenges: [...completedChallenges],
-    });
     operationInProgress = true;
     updateControls();
 
     try {
         let outcome;
         do {
+            // Simpan setiap submisi, termasuk ketika satu challenge dilewati sekaligus.
+            // Dengan begitu "Sebelumnya" selalu mundur tepat satu misi.
+            rememberDebugMission();
             outcome = scene.debugSkipMission();
         } while (wholeChallenge && !outcome.challengeComplete);
 
@@ -870,6 +938,10 @@ function skipDebug({ wholeChallenge = false } = {}) {
             advanceChallenge({ focusTarget: false, saveProgress: false });
             if (isLevel3 && !levelCompleted && completedChallenge === 2) playLevel3RouteFogTransition();
         }
+
+        document.getElementById('editor-action-status').textContent = wholeChallenge
+            ? 'Challenge dilewati. Cerita tetap mengikuti pengaturan yang dipilih.'
+            : 'Berpindah ke misi berikutnya. Cerita tetap mengikuti pengaturan yang dipilih.';
 
     } finally {
         operationInProgress = false;
@@ -893,6 +965,7 @@ function restorePreviousDebugMission() {
         for (const challenge of previous.completedChallenges) completedChallenges.add(challenge);
         configureChallenge({ updateScene: false });
         scene.debugRestoreMission(previous.mission);
+        document.getElementById('editor-action-status').textContent = 'Kembali ke misi sebelumnya. Pengaturan cerita tidak berubah.';
     } finally {
         operationInProgress = false;
         updateControls();
@@ -900,8 +973,8 @@ function restorePreviousDebugMission() {
 }
 
 debugPreviousMissionButton?.addEventListener('click', restorePreviousDebugMission);
-debugSkipMissionButton?.addEventListener('click', () => skipDebug());
-debugSkipChallengeButton?.addEventListener('click', () => skipDebug({ wholeChallenge: true }));
+debugNextMissionButton?.addEventListener('click', () => navigateDebugForward());
+debugSkipChallengeButton?.addEventListener('click', () => navigateDebugForward({ wholeChallenge: true }));
 debugAnswerButton?.addEventListener('click', () => {
     if (!isDebugAdmin || areControlsLocked()) return;
     const answer = getDebugAnswer(levelNumber, currentChallenge, latestState);
@@ -923,6 +996,7 @@ async function runCode() {
     showCodeError();
 
     const definition = challengeDefinitions[currentChallenge];
+    activitySync?.recordRun();
     const submittedCode = editor.value;
     const stepBeforeRun = latestState.step;
     if (isLevel3) {
@@ -943,6 +1017,8 @@ async function runCode() {
     );
 
     if (!result.syntaxValid || !result.conceptValid) {
+        activitySync?.recordMistake();
+        void activitySync?.flush();
         operationInProgress = true;
         updateControls();
         try {
@@ -983,6 +1059,8 @@ async function runCode() {
             deferredMissionTarget = getMissionCameraTarget(levelNumber, currentChallenge, scene, latestState);
         }
         if (outcome.status === 'error') {
+            activitySync?.recordMistake();
+            void activitySync?.flush();
             if (!outcome.collision) {
                 gameAudio.play('commandError');
                 showCodeError(outcome.message);
@@ -1004,6 +1082,16 @@ async function runCode() {
             return;
         }
         if (outcome.missionSuccess) scene.markChallengeComplete();
+        const completedWaterFill = completedCommands.some((command) => command.type === 'setWater');
+        const shouldClearEditor = completedWaterFill
+            || (isLevel3 && latestState.step !== stepBeforeRun && !outcome.missionSuccess)
+            || (isLevel2 && latestState.fireOut
+                && completedCommands.some((command) => command.type === 'spray'));
+        if (shouldClearEditor) {
+            editor.value = '';
+            editor.dispatchEvent(new Event('input', { bubbles: true }));
+            autocomplete.hide();
+        }
         if (!outcome.missionSuccess && completedCommands.length > 0
             && editor.value === submittedCode) {
             showMarkerStarterCode();
@@ -1015,6 +1103,15 @@ async function runCode() {
             code: submittedCode,
             initialWater,
         }).map((message) => ({ message, state: 'info' }));
+
+        const hasPartialSpray = (isLevel2 || isLevel3) && !outcome.missionSuccess
+            && completedCommands.some((command) => command.type === 'spray');
+        // Pemadaman parsial hanya membutuhkan pengingat singkat tentang sisa api.
+        // Jangan buka ulang dialog misi lengkap atau menulis jawaban ke PyroPad.
+        if (hasPartialSpray && !latestState.fireOut) {
+            messages.splice(0, messages.length, { message: outcome.message, state: 'instruction' });
+            suppressNextGuideInstruction = true;
+        }
 
         const completedLevel2Lesson = isLevel2 && currentChallenge < 4 && outcome.missionSuccess;
         if (completedLevel2Lesson) {
@@ -1035,7 +1132,12 @@ async function runCode() {
         const shouldOpenGuide = guideDialogue.start(messages, () => {
             if (outcome.missionSuccess) advanceChallenge({ focusTarget: !outcome.routeTransition });
             if (outcome.routeTransition) playLevel3RouteFogTransition();
-            if (deferredMissionTarget && !outcome.routeTransition) showMissionTarget(deferredMissionTarget);
+            if (deferredMissionTarget && !outcome.routeTransition) {
+                showMissionTarget(deferredMissionTarget, 1400, () => {
+                    showMarkerStarterCode();
+                    renderGuide(true);
+                });
+            }
             if (outcome.reachedFinish && !levelCompleted) {
                 if (levelNumber === 1 && currentChallenge === 4 && outcome.missionSuccess) advanceChallenge();
             }
@@ -1076,6 +1178,8 @@ function toggleHint() {
         ? getLevel3Hints(currentChallenge, latestState.step)
         : challengeDefinitions[currentChallenge].hints;
     if (!hints.length) return;
+    activitySync?.recordHint();
+    void activitySync?.flush();
     const currentHint = Math.min(hintIndex, hints.length - 1);
     hintText.textContent = hints[currentHint];
     hintText.hidden = false;
@@ -1085,25 +1189,19 @@ function toggleHint() {
     hintIndex = Math.min(currentHint + 1, hints.length - 1);
 }
 
-async function resetChallenge() {
+async function resetGame() {
     if (areControlsLocked()) return;
-    showCodeError();
-
-    gameAudio.play('reset');
-
     operationInProgress = true;
     updateControls();
-    configureChallenge({ updateScene: false });
 
     try {
-        await scene.resetChallenge(currentChallenge, true);
-        showMarkerStarterCode();
+        await restartLevel({ message: 'Game diulang dari titik awal dengan HP penuh.' });
         autocomplete.hide();
         hideFeedback();
         renderGuide(true);
     } catch (error) {
-        console.error('Challenge tidak dapat diulang.', error);
-        showCodeError('Challenge belum berhasil diulang. Coba tekan Ulangi lagi.');
+        console.error('Game tidak dapat diulang.', error);
+        showCodeError('Game belum berhasil diulang. Coba tekan Ulangi lagi.');
     } finally {
         operationInProgress = false;
         updateControls();
@@ -1126,9 +1224,16 @@ function clearCode() {
 editor.addEventListener('input', updateLineNumbers);
 editor.addEventListener('scroll', updateLineNumbers);
 runButton.addEventListener('click', runCode);
-resetButton.addEventListener('click', resetChallenge);
+resetButton.addEventListener('click', resetGame);
 clearButton.addEventListener('click', clearCode);
 hintButton.addEventListener('click', toggleHint);
+mobileMapControlsToggle?.addEventListener('click', () => {
+    const isOpen = mapControls.classList.toggle('is-mobile-open');
+    mobileMapControlsToggle.setAttribute('aria-expanded', String(isOpen));
+    mobileMapControlsToggle.setAttribute('aria-label', isOpen
+        ? 'Tutup tombol bantuan peta'
+        : 'Buka tombol bantuan peta');
+});
 feedbackOkButton.addEventListener('click', nextGuideMessage);
 feedback.addEventListener('cancel', (event) => {
     event.preventDefault();

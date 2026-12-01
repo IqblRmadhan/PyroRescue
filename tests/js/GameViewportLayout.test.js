@@ -36,14 +36,11 @@ function measureGameViewport(width, height, { debug = false } = {}) {
             <link rel="stylesheet" href="${tutorialCss}">
         </head><body class="game-prototype game-workspace game-scale-80${debug ? ' game-has-debug' : ''}">
             <div class="prototype-page">
-                <header class="game-header">
-                    <div class="game-brand-logo"></div>
-                    <div class="level-title wood-sign"><h1>Tepi Sungai Terbakar</h1></div>
-                    <div class="forest-message wood-sign">Python · Variabel</div>
-                </header>
                 <main class="game-layout">
                     <section class="game-area wood-frame"><div id="game-container"></div></section>
                     <aside class="game-panel wood-frame">
+                        <header class="game-panel__context"><div><strong>Tepi Sungai Terbakar</strong></div><div><strong>Python · Variabel</strong></div></header>
+                        <aside class="movement-command-card"><strong>Perintah Jalan</strong><div><code>atas(n)</code><code>bawah(n)</code><code>kiri(n)</code><code>kanan(n)</code></div></aside>
                         <section class="mission-card"><div><h2>Challenge</h2><ul class="target-list"><li>Target misi</li></ul></div></section>
                         <div class="panel-content">
                             <div class="code-editor-wrapper"><div class="code-editor-screen"></div></div>
@@ -67,6 +64,11 @@ function measureGameViewport(width, height, { debug = false } = {}) {
                 metrics.dataset.scrollHeight = scrolling.scrollHeight;
                 metrics.dataset.overflowY = getComputedStyle(document.body).overflowY;
                 metrics.dataset.footerBottom = Math.ceil(document.querySelector('.game-tutorial-footer').getBoundingClientRect().bottom);
+                metrics.dataset.footerTop = Math.floor(document.querySelector('.game-tutorial-footer').getBoundingClientRect().top);
+                metrics.dataset.layoutBottom = Math.ceil(document.querySelector('.game-layout').getBoundingClientRect().bottom);
+                metrics.dataset.areaBottom = Math.ceil(document.querySelector('.game-area').getBoundingClientRect().bottom);
+                metrics.dataset.layoutAlign = getComputedStyle(document.querySelector('.game-layout')).alignItems;
+                metrics.dataset.panelHeight = getComputedStyle(document.querySelector('.game-panel')).height;
                 const wrapper = document.querySelector('.code-editor-wrapper');
                 const screen = document.querySelector('.code-editor-screen');
                 const wrapperRect = wrapper.getBoundingClientRect();
@@ -99,6 +101,11 @@ function measureGameViewport(width, height, { debug = false } = {}) {
             scrollHeight: Number(readMetric(html, 'scroll-height')),
             overflowY: readMetric(html, 'overflow-y'),
             footerBottom: Number(readMetric(html, 'footer-bottom')),
+            footerTop: Number(readMetric(html, 'footer-top')),
+            layoutBottom: Number(readMetric(html, 'layout-bottom')),
+            areaBottom: Number(readMetric(html, 'area-bottom')),
+            layoutAlign: readMetric(html, 'layout-align'),
+            panelHeight: readMetric(html, 'panel-height'),
             wrapperWidth: Number(readMetric(html, 'wrapper-width')),
             wrapperHeight: Number(readMetric(html, 'wrapper-height')),
             screenTopInset: Number(readMetric(html, 'screen-top-inset')),
@@ -120,6 +127,9 @@ test('desktop game fills common laptop viewports without page scrolling', { skip
         assert.equal(metrics.overflowY, 'hidden');
         assert.ok(metrics.scrollHeight <= metrics.innerHeight);
         assert.ok(metrics.footerBottom <= metrics.innerHeight);
+        assert.ok(metrics.layoutBottom >= metrics.footerTop - 12, 'area game memakai ruang sampai footer');
+        assert.ok(metrics.areaBottom >= metrics.footerTop - 12, 'peta memakai tinggi area game yang tersedia');
+        assert.ok(metrics.panelBottom >= metrics.footerTop - 12, 'panel PyroPad memakai tinggi area game yang tersedia');
         assert.ok(metrics.wrapperWidth > 0);
         assert.ok(metrics.wrapperHeight > 0);
         assert.ok(

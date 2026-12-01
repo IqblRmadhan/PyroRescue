@@ -7,7 +7,7 @@ import {
     bekantanPlayerFacing,
 } from '../levels/level3/Level3Assets.js';
 import { level3Map, isLevel3Walkable, level3TileToWorld, level3WorldToTile } from '../levels/level3/Level3Map.js';
-import challenges, { shouldShowLevel3RouteMarker } from '../levels/level3/Level3Challenges.js';
+import challenges, { getLevel3WaterTarget, shouldShowLevel3RouteMarker } from '../levels/level3/Level3Challenges.js';
 import {
     Level3Mission,
     canRescueLevel3Bekantan,
@@ -25,6 +25,7 @@ import {
     level3RouteFogCameraTargets,
     shouldBlockLevel3RouteFog,
 } from '../levels/level3/Level3RouteFog.js';
+
 import {
     createLevel3ObservationSmoke,
     revealLevel3ObservationSmoke,
@@ -32,6 +33,8 @@ import {
 } from '../levels/level3/Level3ObservationSmoke.js';
 import { skipLevel3Mission } from '../levels/level3/Level3Debug.js';
 
+// Bekantan yang menunggu tidak boleh menutup sprite pemadam (depth pemain = 9).
+const BEKANTAN_STATIC_DEPTH = 8.5;
 
 export default class Level3Scene extends Level2Scene {
     constructor(options) {
@@ -118,7 +121,7 @@ export default class Level3Scene extends Level2Scene {
         for (const [number, animal] of Object.entries(this.map.bekantan)) {
             const home = getBekantanHomeAppearance(animal);
             const sprite = this.add.sprite(home.x, home.y, 'bekantan', 'worried1')
-                .setOrigin(0.5, 0.9).setDisplaySize(home.size, home.size).setDepth(10)
+                .setOrigin(0.5, 0.9).setDisplaySize(home.size, home.size).setDepth(BEKANTAN_STATIC_DEPTH)
                 .setFlipX(home.flipX)
                 .play('bekantan-worried-idle');
             sprite.setData('home', { x: home.x, y: home.y });
@@ -269,7 +272,7 @@ export default class Level3Scene extends Level2Scene {
         sprite.bekantanBusy = false;
         sprite.setPosition(targetX, targetY)
             .setDisplaySize(target.size, target.size)
-            .setDepth(10)
+            .setDepth(BEKANTAN_STATIC_DEPTH)
             .setFlipX(target.flipX)
             .play(`bekantan-${delivered ? 'rescued' : 'worried'}-idle`, true);
     }
@@ -335,7 +338,8 @@ export default class Level3Scene extends Level2Scene {
         } else {
             this.objectiveMarker?.setVisible(false);
         }
-        this.pumpMarker?.setVisible(true).setAlpha(1);
+        const needsWater = getLevel3WaterTarget(m.challenge, m.step) !== null;
+        this.pumpMarker?.setVisible(needsWater).setAlpha(1);
         const routeTarget = m.challenge === 3 ? this.map.northCrossing : this.map.crossing;
         const routePoint = level3TileToWorld(routeTarget.column, routeTarget.row);
         this.routeMarker?.setPosition(routePoint.x, routePoint.y)
@@ -484,9 +488,20 @@ export default class Level3Scene extends Level2Scene {
             if (!behavior.valid) return this.commandError(behavior.message);
             if (stage.behavior === 'water' && !features.hasLoop) return this.commandError('Gunakan for untuk mengulang semprotan di dalam pemeriksaan air.');
         }
+        // Cek dulu pada salinan state. Tanpa ini, semprotan terakhir yang berlebih
+        // baru gagal setelah api sudah telanjur padam sehingga submisi bisa macet.
+        try {
+            await executeLevel3Program(commands, {
+                ...m.world,
+                sisa_api: m.requiredWater - m.sprays[m.fireNumber],
+            });
+        } catch (error) {
+            return this.commandError(error.message);
+        }
         this.followPlayer();
         const world = { ...m.world, sisa_api: m.requiredWater - m.sprays[m.fireNumber] };
         const startStep = m.step;
+        const spraysBeforeRun = m.sprays[m.fireNumber];
         try {
             await executeLevel3Program(commands, world, async command => {
                 if (command.type === 'branch') {
@@ -504,6 +519,10 @@ export default class Level3Scene extends Level2Scene {
                     if (!pump) throw new Error('Pengisian air hanya boleh dilakukan di penanda pompa.');
                     if (!((m.challenge === 1 && m.step === 1) || (m.challenge === 2 && m.step === 2)
                         || (m.challenge === 3 && m.step === 3))) throw new Error('Ikuti urutan submisi sebelum mengisi air kembali.');
+                    const target = getLevel3WaterTarget(m.challenge, m.step);
+                    if (command.amount !== target) {
+                        throw new Error(`Kamu mengisi isi_air = ${command.amount}, tetapi misi membutuhkan tepat ${target} unit air. Ganti menjadi isi_air = ${target}, lalu jalankan kembali.`);
+                    }
                     await this.fillWater(command.amount, pump);
                     m.water = this.water;
                 } else if (command.type === 'spray') {
@@ -544,16 +563,21 @@ export default class Level3Scene extends Level2Scene {
             const missionSuccess = m.step === challenges[m.challenge].steps.length;
             const routeTransition = this.challengeNumber === 2 && missionSuccess;
             const fogCleared = this.routeFogCleared && m.rescued.length === 3 && !this.finalRescueDialogueShown;
+            const remainingSprays = m.requiredWater - m.sprays[m.fireNumber];
+            const partialExtinguish = m.sprays[m.fireNumber] > spraysBeforeRun && remainingSprays > 0;
             if (fogCleared) this.finalRescueDialogueShown = true;
             return { status: missionSuccess ? 'success' : 'progress', missionSuccess,
                 reachedFinish: missionSuccess && m.challenge === 4,
                 routeTransition,
                 fogCleared,
                 message: fogCleared
-                    ? 'Selamat, bekantan ketiga berhasil diselamatkan. Semua kebakaran hutan telah padam dan seluruh bekantan sudah berada di Pos Evakuasi.'
+                    ? 'Kabut yang menutupi habitat telah hilang. Bekantan ketiga berhasil diselamatkan, seluruh api telah padam, dan ketiga bekantan aman di Pos Evakuasi.'
                     : missionSuccess ? m.challenge === 4
-                    ? 'Tiga api padam, tiga bekantan tiba di pos, dan evaluasi lulus. PyroRescue selesai!'
-                    : `Challenge ${m.challenge} selesai. Checkpoint tersimpan.` : this.activeStep.instruction };
+                    ? 'Tiga api telah padam, tiga bekantan tiba di pos dengan selamat, dan seluruh pemeriksaan evaluasi lulus. Suaka bekantan aman kembali. PyroRescue selesai!'
+                    : `Challenge ${m.challenge} selesai. Jalur operasi berikutnya sudah terbuka dan checkpoint tersimpan.`
+                    : partialExtinguish
+                        ? `Api belum padam. Sisa ${remainingSprays} semprotan. Gunakan kode yang sama lagi dengan jumlah semprotan yang tersisa.`
+                        : this.activeStep.instruction };
         } catch (error) { return this.commandError(error.message, error.collision); }
         finally { this.onBranch(null); }
     }

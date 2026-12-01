@@ -118,10 +118,6 @@
                         </article>
                     </div>
                 </section>
-                <section class="menu-resources" id="modul" aria-labelledby="module-heading">
-                    <div><span class="adventure-eyebrow">MODUL LAPANGAN</span><h2 id="module-heading">Siapkan bekal sebelum berangkat.</h2><p>Ringkasan variabel, perulangan, dan percabangan selalu siap kamu buka lagi.</p></div>
-                    <a class="menu-button" href="{{ route('module.download') }}" download>↓ Unduh Modul PDF</a>
-                </section>
             </div>
         </main>
         @include('partials.site-footer')

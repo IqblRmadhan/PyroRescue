@@ -3,27 +3,27 @@ import { getChallengeStarterCode } from '../../core/ChallengeStarterCode.js';
 
 const travel = {
     1: [
-        'Operasi dimulai menuju Pos Evakuasi. Misi: ikuti jembatan menuju pondok tengah dan laporkan kedatanganmu di Pos Evakuasi.',
-        'Kamu sudah tiba di Pos Evakuasi. Pos ini adalah tempat aman untuk mengantar setiap bekantan yang berhasil diselamatkan agar evakuasinya tercatat. Nanti, setelah menemukan bekantan yang perlu dievakuasi, bawa mereka kembali ke pos ini. Kebetulan persediaan airmu belum siap. Misi: pergi ke titik biru pompa air. Di sana kamu akan mengisi air.',
-        'Jalur utama tertutup kabut. Misi: pergi ke persimpangan untuk membaca kondisi jalur yang berkabut.',
-        'Ternyata jalur utama berkabut. Sebaiknya melewati jalur alternatif. Selanjutnya ayo padamkan api !!! Misi: pergi ke area kebakaran pertama. Padamkan api akan memakai perulangan.',
-        'Api sudah ditangani. Misi: dekati bekantan pertama dan baca variabel api_padam sebelum menolongnya.',
-        'Bekantan pertama sudah mengikuti kamu. Misi: antar ia kembali ke Pos Evakuasi agar penyelamatannya tercatat.',
+        'Operasi penyelamatan pertama dimulai. Teteskan perhatian pada posisi pemadam dan ikuti jembatan ke tempat aman. Misi: Pergi ke Pos Evakuasi.',
+        'Pos Evakuasi adalah tempat aman untuk mencatat bekantan yang diselamatkan. Bekantan pertama membutuhkan tempat aman sebelum keadaan memburuk. Misi: Pergi ke pompa air.',
+        'Kabut semakin tebal dan jalur utama belum pasti aman. Misi: Pergi ke persimpangan untuk membaca kondisi jalur.',
+        'Pilih jalur yang aman menuju bekantan pertama. Misi: Pergi ke area kebakaran.',
+        'Api pertama sudah ditangani. Akses menuju bekantan kini harus diperiksa sebelum mendekat. Misi: Dekati bekantan pertama.',
+        'Bekantan pertama kini mengikuti kamu. Cepat tetapi hati-hati, bawa ia kembali ke tempat aman. Misi: Antar bekantan ke Pos Evakuasi.',
     ],
     2: [
-        'Asap terlihat dari arah selatan. Misi: pergi ke Menara Pengamatan untuk mencari sumbernya dari tempat yang lebih tinggi.',
-        'Dari menara terlihat asap tebal di pulau bawah. Disitu ada titik kebakaran dan bekantan yang terjebak! Misi: pergi ke lokasi itu dan kita akan membandingkan unit air dalam tangki kita dengan kebutuhan air yang diperlukan untuk memeriksa apakah air masih cukup atau tidak.',
-        'Air belum cukup untuk pemadaman. Misi: kembali ke pompa dan isi air berisi 5 unit.',
-        'Persediaan sudah siap. Misi: kembali ke api kedua dan gunakan kebutuhan_air sebagai jumlah perulangan semprot().',
-        'Api kedua sudah padam. Misi: dekati bekantan dan periksa variabel bekantan_terjebak serta api_padam secara bertingkat.',
-        'Bekantan kedua sudah mengikuti kamu. Misi: antar bekantan ke Pos Evakuasi sebelum operasi dilanjutkan ke habitat utara.',
+        'Dua jalur sudah dilalui, tetapi asap baru terlihat dari pulau bawah. Misi: Pergi ke Menara Pengamatan.',
+        'Ada api dan bekantan di pulau bawah, dan asap semakin tebal. Periksa kebutuhan air sebelum mendekat. Misi: Pergi ke lokasi kebakaran kedua.',
+        'Persediaan air tidak cukup untuk menyelesaikan pemadaman kedua. Misi: Pergi ke pompa air dan isi kembali tangki.',
+        'Persediaan siap. Waktu semakin penting, tetapi pertimbangkan kondisi air sebelum menyemprot. Misi: Kembali ke api kedua.',
+        'Api kedua sudah padam. Bekantan dapat diselamatkan jika keadaan tetap aman. Misi: Dekati bekantan kedua.',
+        'Bekantan kedua kini mengikuti kamu. Bawa ia ke Pos Evakuasi sebelum operasi selanjutnya dimulai. Misi: Antar bekantan ke Pos Evakuasi.',
     ],
     3: [
-        'Dua bekantan sudah aman. Misi: pergi ke titik merah di pusat persimpangan berbentuk tanda tambah.',
-        'Kamu tiba di persimpangan. Jalur utara dan timur tertutup kabut. Misi: periksa jalur_atas_aman dan jalur_kiri_aman untuk memilih jalan yang dapat dilewati.',
-        'Bekantan ketiga berada dekat api terakhir. Misi: pergi ke habitat dan periksa bekantan_terjebak, jalur_aman, serta api_padam.',
-        'Operasi terakhir membutuhkan tangki penuh. Misi: kembali ke pompa dan isi variabel isi_air hingga 5 unit.',
-        'Persediaan sudah siap. Misi: bawa tangki ke checkpoint aman di sebelah habitat untuk memulai evaluasi.',
+        'Dua bekantan sudah aman di Pos Evakuasi. Satu bekantan terakhir masih terisolasi. Misi: Pergi ke titik merah di persimpangan.',
+        'Jalur utara dan timur tertutup kabut. Jangan memilih jalan sebelum memeriksa semua kondisi. Misi: Periksa kondisi jalur di persimpangan.',
+        'Bekantan ketiga berada di habitat terakhir dan api masih membahayakan jalurnya. Misi: Pergi ke habitat.',
+        'Operasi terakhir membutuhkan tangki penuh tanpa meninggalkan bekantan di belakang. Misi: Pergi ke pompa air.',
+        'Persediaan siap. Kembalilah ke titik aman sebelum melaksanakan penyelamatan terakhir. Misi: Pergi ke checkpoint di sebelah habitat.',
     ],
 };
 
@@ -92,12 +92,12 @@ const decisionAnalogies = {
 };
 
 const evaluationAnalogy = {
-    title: 'Dua pilihan evaluasi',
-    intro: 'Evaluasi memakai dua cabang sederhana. Jalankan kode yang sama lagi setelah api padam agar cabang if menyelamatkan bekantan.',
+    title: 'Satu kode, dua kondisi',
+    intro: 'Kamu tidak perlu memeriksa jalur lagi. Jalankan kode yang sama saat api masih menyala dan setelah api padam.',
     rows: [
-        { label: 'Jika benar (if)', text: 'Jika api_padam benar, jalankan selamatkan_bekantan().', type: 'yes' },
-        { label: 'Jika belum padam (elif)', text: 'Jika isi_air >= kebutuhan_air, ulangi semprot() dengan for.', type: 'question' },
-        { label: 'Setelah api padam', text: 'Jalankan kode yang sama lagi agar cabang if menyelamatkan bekantan.', type: 'yes' },
+        { label: 'Jika api menyala', text: 'api_padam bernilai False. elif memeriksa isi_air >= kebutuhan_air, lalu for menjalankan semprot().', type: 'question' },
+        { label: 'Jika api padam', text: 'api_padam bernilai True. if menjalankan selamatkan_bekantan().', type: 'yes' },
+        { label: 'Yang diketik', text: 'Cukup if api_padam, elif isi_air >= kebutuhan_air, dan satu for di dalam elif. Tidak perlu if jalur_aman.', type: 'yes' },
     ],
 };
 
@@ -108,17 +108,17 @@ function getEvaluationGuidance(state) {
 
     if (index === 1 && state.atObjective) {
         return {
-            message: 'Kamu sudah berada di habitat terakhir. Periksa api_padam dan isi_air >= kebutuhan_air. Misi: jika api sudah padam, jalankan selamatkan_bekantan(). Jika api belum padam tetapi air cukup, gunakan elif dan for dengan range(kebutuhan_air) untuk menjalankan semprot(). Jalankan kode yang sama lagi setelah api padam.',
+            message: 'Kode memeriksa api_padam, lalu isi_air >= kebutuhan_air. Misi: Jika api belum padam dan air cukup, maka elif menjalankan for i in range(kebutuhan_air) untuk semprot(). | Jika api sudah padam, maka jalankan kode yang sama lagi agar if menjalankan selamatkan_bekantan(). | Tidak perlu memeriksa jalur_aman lagi.',
             code: '',
             analogy: evaluationAnalogy,
         };
     }
 
     const messages = [
-        'Operasi terakhir dimulai. Misi: berangkat dari checkpoint menuju habitat untuk memulai penyelamatan terakhir.',
+        'Misi: Pergi ke habitat terakhir.',
         `Misi: ${mission.instruction}`,
-        'Bekantan ketiga sudah mengikuti kamu. Misi: bawa bekantan kembali melalui jembatan menuju Pos Evakuasi agar penyelamatannya tercatat.',
-        'Seluruh api dan bekantan sudah ditangani. Misi: ikuti jembatan utama ke kanan sampai petak FINISH untuk menutup operasi.',
+        'Misi: Antar bekantan ke Pos Evakuasi.',
+        'Misi: Pergi ke FINISH.',
     ];
     return { message: messages[index], code: '', analogy: null };
 }
@@ -139,17 +139,16 @@ export function getLevel3Guidance(challenge, state = {}) {
     let topic = '';
     if (filling) {
         const target = challenge === 1 ? 4 : 5;
-        const water = state.water ?? 0;
-        message = `Kamu sudah berada di pompa air. Variabel isi_air menyimpan jumlah air di dalam tangki dan perlu diubah dari ${water} menjadi ${target} unit. Tanda = menyimpan nilai baru ke variabel, bukan menambahkan air ke nilai lama. Misi: ubah isi_air hingga tangki berisi ${target} unit.`;
+        message = `Misi: Buat variabel dengan nama isi_air dengan nilai ${target}.`;
         analogy = null;
     } else if (starter) {
         const instructions = {
-            route: 'Kabut menutup jalur utama. Pilih jalan berdasarkan kondisi jalur_aman. Misi: Jika aman, gunakan if untuk menjalankan atas(3). | Jika tidak aman, gunakan else untuk menjalankan kanan(2).',
-            routeHorizontal: 'Jalur atas dan kanan tertutup kabut. Pilih jalan aman dengan urutan if, elif, lalu else. Misi: Cek jalur_atas_aman dan jalankan atas(3) jika benar. | Jika salah, cek jalur_kiri_aman dan jalankan kiri(2). | Jika keduanya salah, jalankan bawah(1).',
-            water: 'Api kedua membutuhkan 3 semprotan. Bandingkan persediaan dengan kebutuhan sebelum bertindak. Misi: Periksa apakah isi_air >= kebutuhan_air. | Jika cukup, ulangi semprot() sebanyak kebutuhan_air. | Jika kurang, gunakan kiri(1) untuk kembali ke jalan aman.',
-            rescue: 'Bekantan hanya boleh didekati setelah api padam. Misi: Periksa kondisi api_padam. | Jika benar, jalankan selamatkan_bekantan(). | Jika salah, gunakan bawah(1) untuk menjauh.',
-            nested: 'Periksa keadaan bekantan sebelum mendekatinya. Misi: Periksa bekantan_terjebak terlebih dahulu. | Jika terjebak, periksa api_padam lalu selamatkan ketika aman. | Jika api masih menyala, gunakan kiri(1). Jika bekantan tidak terjebak, jalankan lanjut_patroli().',
-            habitat: 'Penyelamatan ketiga membutuhkan tiga pemeriksaan keselamatan. Misi: Periksa bekantan_terjebak, lalu jalur_aman, kemudian api_padam. | Selamatkan bekantan hanya jika ketiganya benar. | Jika jalur atau api tidak aman, gunakan kiri(1). Jika bekantan tidak terjebak, lanjutkan patroli.',
+            route: 'Misi: Jika jalur_aman benar, maka jalankan atas(3). | Jika jalur_aman salah, maka jalankan kanan(2).',
+            routeHorizontal: 'Misi: Jika jalur_atas_aman benar, maka jalankan atas(3). | Jika jalur_kiri_aman benar, maka jalankan kiri(2). | Jika keduanya salah, maka jalankan bawah(1).',
+            water: 'Misi: Jika isi_air >= kebutuhan_air, maka ulangi semprot() sebanyak kebutuhan_air. | Jika kurang, maka jalankan kiri(1).',
+            rescue: 'Misi: Jika api_padam benar, maka jalankan selamatkan_bekantan(). | Jika api_padam salah, maka jalankan bawah(1).',
+            nested: 'Misi: Jika bekantan_terjebak benar, maka periksa api_padam. | Jika api masih menyala, maka jalankan kiri(1). | Jika bekantan_terjebak salah, maka jalankan lanjut_patroli().',
+            habitat: 'Misi: Jika bekantan_terjebak, jalur_aman, dan api_padam benar, maka selamatkan bekantan. | Jika jalur atau api tidak aman, maka jalankan kiri(1). | Jika bekantan tidak terjebak, maka lanjutkan patroli.',
         };
         message = instructions[mission.behavior] ?? 'Kamu sudah berada di area api pertama. Untuk memadamkan api membutuhkan 2 semprotan. Misi: gunakan perulangan for i in range(jumlah semprotan), lalu jalankan semprot().';
         analogy = decisionAnalogies[mission.behavior] ?? decisionAnalogies.loop;

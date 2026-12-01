@@ -9,6 +9,8 @@
 .adventure-topbar .menu-music-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 115px; padding: 8px 10px; color: #f8d88f; border-color: #c29850; background: #18394a; white-space: nowrap; }
 .adventure-topbar .menu-music-toggle:hover, .adventure-topbar .menu-music-toggle.is-playing { background: #24536a; }
 .menu-music-toggle__icon { display: inline-block; color: #ffd573; font: 24px/1 Georgia, serif; }
+.menu-music-toggle.is-muted .menu-music-toggle__icon { position: relative; }
+.menu-music-toggle.is-muted .menu-music-toggle__icon::after { position: absolute; top: 50%; left: -2px; width: 30px; height: 3px; content: ''; background: currentColor; border-radius: 2px; box-shadow: 0 0 0 1px #18394a; transform: rotate(-45deg); }
 .menu-music-toggle.is-playing .menu-music-toggle__icon { animation: menu-note-bounce 800ms ease-in-out infinite alternate; }
 @keyframes menu-note-bounce { to { transform: translateY(-3px) rotate(7deg); } }
 .menu-player { display: flex; align-items: center; gap: 9px; color: #f5f1df; text-decoration: none; }
