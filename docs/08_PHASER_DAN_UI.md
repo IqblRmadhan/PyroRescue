@@ -368,10 +368,12 @@ arahan sesuai posisi pemain. Tur tidak mengubah challenge atau progres akun.
 - `GameAudio.js` memuat musik latar, ambience api berbasis jarak, dan efek
   suara dari `public/assets/audio` melalui Web Audio API. `fire.wav`
   merupakan hasil konversi `fire.mp3`.
-- Menu memakai hasil ElevenLabs `menu-action-loop.wav`. Musik game memakai
-  `music-loop.wav`. Tombol Musik di
-  navbar menu dapat memutar atau menghentikannya. Browser mulai memainkan lagu
-  setelah interaksi pertama jika autoplay belum diizinkan.
+- Menu dan game menyediakan tiga pilihan musik: Jelajah Rimba
+  (`menu-action-loop.wav`), Siaga Bara (`music-loop.wav`), dan Lari di Kanopi
+  (`forest-action-loop.wav`, aransemen sintetis orisinal). Tombol Musik membuka
+  pemilih lagu dan kontrol hidup/mati. Pilihan serta status musik tersimpan di
+  browser dan berlaku saat berpindah halaman. Bila autoplay diblokir browser,
+  musik mulai setelah interaksi pemain.
 - Pada Level 2, `fire.wav` berulang hanya ketika pemain berada dalam area
   5 × 5 petak yang berpusat pada penanda interaksi api yang belum padam.
   Suara berhenti ketika pemain keluar dari area atau api tersebut padam.

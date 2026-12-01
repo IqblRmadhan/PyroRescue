@@ -65,6 +65,47 @@ test('music and effects preferences persist separately and label both controls',
     assert.equal(legacy.isEffectsMuted(), true);
 });
 
+test('song selection follows the menu preference and rejects unknown tracks', () => {
+    const storage = createStorage({ 'pyrorescue.musicTrack': 'kanopi' });
+    const audio = new GameAudio({ storage });
+
+    assert.equal(audio.getMusicTrack(), 'kanopi');
+    assert.equal(audio.setMusicTrack('rimba'), 'rimba');
+    assert.equal(storage.getItem('pyrorescue.musicTrack'), 'rimba');
+    assert.equal(audio.setMusicTrack('unknown'), 'rimba');
+});
+
+test('switching songs replaces the loop while effects remain separate', async () => {
+    const started = [];
+    const stopped = [];
+    class FakeAudioContext {
+        constructor() { this.state = 'running'; this.currentTime = 0; this.destination = {}; }
+        createGain() { return { gain: { value: 1 }, connect() {} }; }
+        createBufferSource() {
+            return {
+                buffer: null, connect() {},
+                start() { started.push(this.buffer.fileName); },
+                stop() { stopped.push(this.buffer.fileName); },
+            };
+        }
+        async decodeAudioData(data) { return data; }
+        async resume() {}
+        async close() {}
+    }
+    const engine = createWebAudioEngine({
+        AudioContextClass: FakeAudioContext,
+        fetchFile: async url => ({ ok: true, async arrayBuffer() { return { fileName: url.split('/').pop() }; } }),
+        baseUrl: '/audio',
+    });
+    engine.startBackground();
+    await engine.preload();
+    engine.setMusicTrack('kanopi');
+    await new Promise(resolve => setImmediate(resolve));
+
+    assert.deepEqual(started, ['music-loop.wav', 'forest-action-loop.wav']);
+    assert.deepEqual(stopped, ['music-loop.wav']);
+});
+
 test('unlock safely reports an unavailable or rejected audio engine', async () => {
     const unavailableAudio = new GameAudio({
         storage: createStorage(),

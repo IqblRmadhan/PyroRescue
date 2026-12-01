@@ -9,6 +9,7 @@ const expectedAudioFiles = [
     'fire.wav',
     'menu-action-loop.wav',
     'music-loop.wav',
+    'forest-action-loop.wav',
     'ui-click.wav',
     'typing.wav',
     'story-next.wav',

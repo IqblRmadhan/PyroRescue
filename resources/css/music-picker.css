@@ -1,0 +1,25 @@
+.menu-music-control { position: relative; }
+.music-track-panel {
+    position: absolute; z-index: 30; top: calc(100% + 10px); right: 0;
+    display: grid; gap: 5px; width: min(275px, calc(100vw - 24px)); padding: 11px;
+    border: 1px solid #c9a45e; border-radius: 10px;
+    background: #102e3d; box-shadow: 0 12px 30px #061823c7, inset 0 1px #92bcb54d;
+    color: #fff1cc;
+}
+.music-track-panel[hidden] { display: none; }
+.music-track-panel > strong { padding: 4px 6px 7px; color: #f8cf7b; font-size: 10px; letter-spacing: .18em; }
+.music-track-panel button {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    width: 100%; min-height: 47px; padding: 7px 10px; border: 1px solid #567b80;
+    border-radius: 6px; background: #1a4050; color: #f4ead0; text-align: left; cursor: pointer;
+}
+.music-track-panel button:hover, .music-track-panel button:focus-visible { border-color: #f2c776; background: #265668; outline: none; }
+.music-track-panel button[data-music-track][aria-pressed='true'],
+.music-track-panel button[data-game-music-track][aria-pressed='true'] { border-color: #ffd37c; background: #275567; box-shadow: inset 3px 0 #ffd37c; }
+.music-track-panel button[data-music-track][aria-pressed='true'] > span:last-child,
+.music-track-panel button[data-game-music-track][aria-pressed='true'] > span:last-child { color: #ffda82; }
+.music-track-panel button b { display: block; font-size: 12px; }
+.music-track-panel button small { display: block; margin-top: 3px; color: #bed3d0; font-size: 10px; }
+.music-track-panel .music-track-panel__mute { justify-content: center; min-height: 35px; margin-top: 5px; border-color: #9b815b; background: #183746; color: #f8d99b; text-align: center; font-size: 11px; font-weight: 800; }
+.music-track-panel--game { position: static; width: 100%; margin: 2px 0 6px; box-shadow: none; }
+.game-settings-menu .music-track-panel button { font-family: 'Trebuchet MS', sans-serif; }

@@ -4,6 +4,7 @@ import '../css/developer-refresh.css';
 import '../css/page-loader.css';
 import '../css/auth-refresh.css';
 import '../css/menu-dashboard.css';
+import '../css/music-picker.css';
 import '../css/main-menu-refresh.css';
 import '../css/level1-tutorial.css';
 import '../css/profile.css';

@@ -24,12 +24,23 @@
         @endif
     </nav>
     <div class="adventure-account">
-        <button class="menu-music-toggle" type="button" data-menu-music-toggle
-                data-music-url="{{ asset($menuMusicFile) }}"
-                aria-label="Putar musik menu" aria-pressed="false">
-            <span class="menu-music-toggle__icon" aria-hidden="true">&#128266;</span>
-            <span data-menu-music-label>Putar Musik</span>
-        </button>
+        <div class="menu-music-control">
+            <button class="menu-music-toggle" type="button" data-menu-music-toggle
+                    data-music-url="{{ asset($menuMusicFile) }}"
+                    aria-label="Pilih musik menu" aria-expanded="false" aria-controls="menu-music-panel">
+                <span class="menu-music-toggle__icon" aria-hidden="true">&#127925;</span>
+                <span data-menu-music-label>Musik</span>
+            </button>
+            <div id="menu-music-panel" class="music-track-panel" data-menu-music-panel role="group" aria-label="Pilihan lagu" hidden>
+                <strong>PILIH LAGU</strong>
+                @foreach([['rimba', 'Jelajah Rimba', 'Petualangan hutan'], ['bara', 'Siaga Bara', 'Aksi penyelamatan'], ['kanopi', 'Lari di Kanopi', 'Ritme hutan cepat']] as [$trackId, $trackTitle, $trackMood])
+                    <button type="button" data-music-track="{{ $trackId }}" aria-pressed="false">
+                        <span><b>{{ $trackTitle }}</b><small>{{ $trackMood }}</small></span><span aria-hidden="true">♪</span>
+                    </button>
+                @endforeach
+                <button class="music-track-panel__mute" type="button" data-music-mute>Matikan musik</button>
+            </div>
+        </div>
         <a class="menu-player" href="{{ route($navIsGuest ? 'register' : 'profile') }}" @if($navCurrent === 'adventure' && !$navIsGuest) data-no-page-loader @endif
            aria-label="{{ $navIsGuest ? 'Profil pemain terkunci, buat akun' : 'Profil '.$navPlayerName }}">
             @include('game.partials.player-avatar', ['player' => $navPlayer, 'class' => 'menu-player__avatar'])

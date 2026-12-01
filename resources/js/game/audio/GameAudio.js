@@ -5,6 +5,7 @@ import {
     readAudioPreference,
     saveAudioPreference,
 } from './AudioPreferences.js';
+import { findMusicTrack, readMusicTrack, saveMusicTrack } from './MusicTracks.js';
 
 const masterVolume = 1.35;
 const sourceVolume = 1;
@@ -85,20 +86,18 @@ export function createWebAudioEngine({
     let effectsInitialized = false;
 
     const buffers = new Map();
-    const backgroundSources = [];
+    let musicSource = null;
+    let playingMusicKey = null;
+    let selectedMusicTrack = 'bara';
     const loadingAssets = new Map();
     const retryAfter = new Map();
-    const startedBackgroundTracks = new Set();
     const normalizedBaseUrl = baseUrl.replace(/\/$/, '');
     let backgroundRequested = false;
     let fireNearbyRequested = false;
     let fireSource = null;
 
-    const allAudioFiles = [
-        ...Object.entries(backgroundAudioFiles),
-        ...Object.entries(proximityAudioFiles),
-        ...Object.entries(audioCueFiles),
-    ];
+    const musicKey = () => selectedMusicTrack === 'bara' ? 'music' : `music:${selectedMusicTrack}`;
+    const musicFile = () => findMusicTrack(selectedMusicTrack)?.file ?? backgroundAudioFiles.music;
 
     async function loadBuffer(key, fileName) {
         if (buffers.has(key)) return true;
@@ -140,7 +139,8 @@ export function createWebAudioEngine({
 
     async function loadAssets() {
         const results = await Promise.all(
-            allAudioFiles.map(([key, fileName]) => loadBuffer(key, fileName)),
+            [[musicKey(), musicFile()], ...Object.entries(proximityAudioFiles), ...Object.entries(audioCueFiles)]
+                .map(([key, fileName]) => loadBuffer(key, fileName)),
         );
         return results.every(Boolean);
     }
@@ -160,17 +160,15 @@ export function createWebAudioEngine({
         return source;
     }
 
-    function startBackgroundTrack(key, volume) {
-        if (startedBackgroundTracks.has(key)) return;
-        const source = playBuffer(key, { loop: true, volume, channel: 'music' });
-        if (!source) return;
-        startedBackgroundTracks.add(key);
-        backgroundSources.push(source);
-    }
-
     function startRequestedBackgroundTracks() {
         if (!backgroundRequested) return;
-        startBackgroundTrack('music', sourceVolume);
+        const key = musicKey();
+        if (playingMusicKey === key) return;
+        const nextSource = playBuffer(key, { loop: true, volume: sourceVolume, channel: 'music' });
+        if (!nextSource) return;
+        try { musicSource?.stop(); } catch { /* Source lama mungkin sudah berhenti. */ }
+        musicSource = nextSource;
+        playingMusicKey = key;
     }
 
     function syncFireTrack() {
@@ -208,6 +206,14 @@ export function createWebAudioEngine({
             backgroundRequested = true;
             startRequestedBackgroundTracks();
         },
+        setMusicTrack(id) {
+            if (!findMusicTrack(id)) return;
+            selectedMusicTrack = id;
+            startRequestedBackgroundTracks();
+            if (backgroundRequested && playingMusicKey !== musicKey()) {
+                void loadBuffer(musicKey(), musicFile());
+            }
+        },
         setFireNearby(nearby) {
             fireNearbyRequested = Boolean(nearby);
             syncFireTrack();
@@ -232,13 +238,7 @@ export function createWebAudioEngine({
             return Boolean(playBuffer(name, { volume: audioCueVolumes[name] ?? sourceVolume }));
         },
         destroy() {
-            for (const source of backgroundSources) {
-                try {
-                    source.stop();
-                } catch {
-                    // Source yang sudah berhenti tidak perlu dihentikan lagi.
-                }
-            }
+            try { musicSource?.stop(); } catch { /* Source lama mungkin sudah berhenti. */ }
             if (fireSource) {
                 try {
                     fireSource.stop();
@@ -259,12 +259,17 @@ export class GameAudio {
         this.unlocked = false;
         this.unlockPromise = null;
         this.musicMuted = readAudioPreference(storage, musicMutedKey);
+        this.musicTrack = readMusicTrack(storage, 'bara');
         this.effectsMuted = readAudioPreference(storage, effectsMutedKey);
         this.fireNearby = false;
     }
 
     isMusicMuted() {
         return this.musicMuted;
+    }
+
+    getMusicTrack() {
+        return this.musicTrack;
     }
 
     isEffectsMuted() {
@@ -319,6 +324,7 @@ export class GameAudio {
             if (!this.unlocked) {
                 this.engine.setMusicMuted(this.musicMuted);
                 this.engine.setEffectsMuted(this.effectsMuted);
+                this.engine.setMusicTrack?.(this.musicTrack);
                 this.engine.startBackground();
                 this.engine.setFireNearby?.(this.fireNearby);
                 this.unlocked = true;
@@ -372,6 +378,13 @@ export class GameAudio {
         return this.musicMuted;
     }
 
+    setMusicTrack(id) {
+        if (!saveMusicTrack(this.storage, id)) return this.musicTrack;
+        this.musicTrack = id;
+        this.engine?.setMusicTrack?.(id);
+        return id;
+    }
+
     setEffectsMuted(muted) {
         this.effectsMuted = Boolean(muted);
         saveAudioPreference(this.storage, effectsMutedKey, this.effectsMuted);
@@ -396,6 +409,8 @@ export const gameAudio = new GameAudio();
 
 // Kontrol halaman menggunakan preferensi dan engine yang sama dengan cerita pembuka.
 export function initGameAudioControls(musicButton, effectsButton) {
+    const musicPanel = document.getElementById('game-music-panel');
+    const muteButton = document.getElementById('game-music-mute');
     function renderButtons() {
         for (const [button, channel, muted] of [
             [musicButton, 'music', gameAudio.isMusicMuted()],
@@ -404,17 +419,42 @@ export function initGameAudioControls(musicButton, effectsButton) {
             const presentation = getAudioButtonPresentation(channel, muted);
             button.querySelector('.hint-button__icon').textContent = presentation.icon;
             button.querySelector('.hint-button__label').textContent = presentation.label;
-            button.setAttribute('aria-label', presentation.ariaLabel);
+            button.setAttribute('aria-label', channel === 'music' && musicPanel ? 'Pilih lagu dan atur musik game' : presentation.ariaLabel);
             button.setAttribute('aria-pressed', String(presentation.pressed));
             button.classList.toggle('is-muted', muted);
+        }
+        if (musicPanel) {
+            musicPanel.querySelectorAll('[data-game-music-track]').forEach(option => {
+                option.setAttribute('aria-pressed', String(option.dataset.gameMusicTrack === gameAudio.getMusicTrack()));
+            });
+            muteButton.textContent = gameAudio.isMusicMuted() ? 'Nyalakan musik' : 'Matikan musik';
+            muteButton.setAttribute('aria-pressed', String(gameAudio.isMusicMuted()));
         }
     }
 
     musicButton.addEventListener('click', () => {
         gameAudio.play('uiClick');
-        const muted = gameAudio.toggleMusicMuted();
+        if (musicPanel) {
+            musicPanel.hidden = !musicPanel.hidden;
+            musicButton.setAttribute('aria-expanded', String(!musicPanel.hidden));
+        } else {
+            const muted = gameAudio.toggleMusicMuted();
+            if (!muted) void gameAudio.unlock();
+        }
         renderButtons();
+    });
+    musicPanel?.querySelectorAll('[data-game-music-track]').forEach(option => {
+        option.addEventListener('click', () => {
+            gameAudio.setMusicTrack(option.dataset.gameMusicTrack);
+            gameAudio.setMusicMuted(false);
+            void gameAudio.unlock();
+            renderButtons();
+        });
+    });
+    muteButton?.addEventListener('click', () => {
+        const muted = gameAudio.toggleMusicMuted();
         if (!muted) void gameAudio.unlock();
+        renderButtons();
     });
     effectsButton.addEventListener('click', () => {
         if (!gameAudio.isEffectsMuted()) gameAudio.play('uiClick');

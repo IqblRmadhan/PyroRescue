@@ -214,9 +214,18 @@
                                 <small>Kontrol permainan</small>
                             </div>
                             <button id="music-toggle" class="game-settings-menu__item" type="button" role="menuitem"
-                                    aria-label="Matikan musik game" aria-pressed="true">
+                                    aria-label="Pilih musik game" aria-pressed="true" aria-expanded="false" aria-controls="game-music-panel">
                                 <span class="hint-button__icon" aria-hidden="true">&#127925;</span><strong class="hint-button__label">Musik</strong>
                             </button>
+                            <div id="game-music-panel" class="music-track-panel music-track-panel--game" role="group" aria-label="Pilihan lagu" hidden>
+                                <strong>PILIH LAGU</strong>
+                                @foreach([['rimba', 'Jelajah Rimba', 'Petualangan hutan'], ['bara', 'Siaga Bara', 'Aksi penyelamatan'], ['kanopi', 'Lari di Kanopi', 'Ritme hutan cepat']] as [$trackId, $trackTitle, $trackMood])
+                                    <button type="button" data-game-music-track="{{ $trackId }}" aria-pressed="false">
+                                        <span><b>{{ $trackTitle }}</b><small>{{ $trackMood }}</small></span><span aria-hidden="true">♪</span>
+                                    </button>
+                                @endforeach
+                                <button class="music-track-panel__mute" id="game-music-mute" type="button">Matikan musik</button>
+                            </div>
                             <button id="audio-toggle" class="game-settings-menu__item" type="button" role="menuitem"
                                     aria-label="Matikan efek suara dan karakter" aria-pressed="true">
                                 <span class="hint-button__icon" aria-hidden="true">&#128266;</span><strong class="hint-button__label">SFX</strong>
