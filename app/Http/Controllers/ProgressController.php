@@ -14,7 +14,6 @@ class ProgressController extends Controller
     {
         // Tamu tidak membuat catatan progres, termasuk ketika endpoint dipanggil langsung.
         if (!$request->user()) return response()->json(['saved' => false, 'guest' => true]);
-        abort_if($request->user()->isDebugAdmin(), 403);
         $data = $request->validate([
             'level' => ['required', 'integer', 'in:1,2,3'],
             'challenge' => ['required', 'integer', 'min:1', 'max:4'],

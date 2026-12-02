@@ -285,6 +285,67 @@
     line-height: 1.7;
 }
 
+.home-page .splash-certificate {
+    display: grid;
+    grid-template-columns: minmax(360px, .9fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: clamp(44px, 7vw, 95px);
+    padding-block: 70px 110px;
+}
+
+.home-page .splash-certificate__preview {
+    position: relative;
+    padding: 23px;
+    border: 1px solid #81b8aa59;
+    border-radius: 24px;
+    background: radial-gradient(circle at 50% 15%, #69b39426, transparent 55%), #0b2c3a;
+    box-shadow: 0 24px 55px #03141d70;
+    transform: rotate(-2deg);
+}
+
+.home-page .splash-certificate__preview::before {
+    position: absolute;
+    z-index: -1;
+    inset: 24px -20px -20px 24px;
+    border: 1px solid #d7ac5b40;
+    border-radius: 24px;
+    content: '';
+}
+
+.home-page .splash-certificate__paper {
+    position: relative;
+    min-height: 390px;
+    padding: 42px 38px;
+    border: 8px double #ca9139;
+    border-radius: 4px;
+    background: radial-gradient(circle at center, #fffdf5, #f4e9cd);
+    color: #173d49;
+    text-align: center;
+}
+
+.home-page .splash-certificate__brand { display: block; color: #b94e2d; font-weight: 900; letter-spacing: .2em; }
+.home-page .splash-certificate__paper > small { display: block; margin-top: 14px; color: #9d7339; font-size: 8px; font-weight: 900; letter-spacing: .2em; }
+.home-page .splash-certificate__paper > strong { display: block; margin: 62px 0 16px; font-family: Georgia, serif; font-size: clamp(25px, 3vw, 37px); font-weight: 500; line-height: 1.18; }
+.home-page .splash-certificate__paper > i { display: block; width: 60%; margin: 0 auto 25px; border-top: 1px solid #d2ad63; }
+.home-page .splash-certificate__paper > div { display: grid; grid-template-columns: repeat(2, auto); justify-content: center; gap: 4px 50px; color: #806f4e; font-size: 9px; text-transform: uppercase; }
+.home-page .splash-certificate__paper > div b { color: #174455; font-size: 14px; }
+.home-page .splash-certificate__paper > em { position: absolute; right: 28px; bottom: 25px; display: grid; place-items: center; width: 48px; height: 48px; border: 3px dotted #173d49; color: #173d49; font-size: 10px; font-style: normal; font-weight: 900; }
+
+.home-page .splash-certificate__copy > p { max-width: 690px; color: #c2d9d0; font-size: 14px; line-height: 1.8; }
+.home-page .splash-certificate__copy h2 { margin: 15px 0 17px; }
+.home-page .splash-certificate__steps { display: grid; gap: 10px; margin: 25px 0; padding: 0; list-style: none; }
+.home-page .splash-certificate__steps li { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 14px; padding: 13px 15px; border: 1px solid #7fac9e45; border-radius: 11px; background: #103443b8; }
+.home-page .splash-certificate__steps li > span { color: #efc16e; font: 15px 'PixelFont', monospace; }
+.home-page .splash-certificate__steps strong, .home-page .splash-certificate__steps small { display: block; }
+.home-page .splash-certificate__steps strong { color: #fff4d8; font-size: 13px; }
+.home-page .splash-certificate__steps small { margin-top: 4px; color: #a9c7bf; font-size: 11px; line-height: 1.5; }
+.home-page .splash-certificate__note { display: flex; gap: 10px; align-items: baseline; margin: 20px 0; padding-left: 15px; border-left: 3px solid #78c8a0; }
+.home-page .splash-certificate__note strong { flex: 0 0 auto; color: #9ce0b8; font-size: 12px; }
+.home-page .splash-certificate__note span { color: #b8d1c8; font-size: 11px; line-height: 1.5; }
+.home-page .splash-certificate__link { display: inline-flex; align-items: center; gap: 12px; margin-top: 4px; color: #ffdc94; font-weight: 900; }
+.home-page .splash-certificate__link span { font-size: 20px; transition: transform .2s ease; }
+.home-page .splash-certificate__link:hover span { transform: translateX(5px); }
+
 .home-page .splash-invite {
     position: relative;
     min-height: 205px;
@@ -327,6 +388,8 @@
     .home-page .splash-lessons { padding-block: 56px 66px; }
     .home-page .splash-lessons__grid { grid-template-columns: 1fr; }
     .home-page .splash-lessons article { min-height: 0; }
+    .home-page .splash-certificate { grid-template-columns: 1fr; gap: 52px; padding-block: 55px 80px; }
+    .home-page .splash-certificate__preview { width: min(530px, 100%); margin-inline: auto; }
     .home-page .splash-invite { display: block; margin-block: 8px 66px; }
 }
 
@@ -338,6 +401,11 @@
     .home-page .home-art__stage::before { width: 84%; }
     .home-page .splash-about > div:last-child { padding: 22px 22px 6px; }
     .home-page .splash-lessons article { padding: 24px; }
+    .home-page .splash-certificate__preview { padding: 13px; transform: none; }
+    .home-page .splash-certificate__paper { min-height: 330px; padding: 30px 18px; border-width: 5px; }
+    .home-page .splash-certificate__paper > strong { margin-top: 48px; }
+    .home-page .splash-certificate__steps li { grid-template-columns: 36px 1fr; padding-inline: 12px; }
+    .home-page .splash-certificate__note { align-items: flex-start; flex-direction: column; }
     .home-page .splash-invite { padding: 31px 25px; }
 }
 

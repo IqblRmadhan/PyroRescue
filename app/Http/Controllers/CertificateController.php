@@ -77,7 +77,6 @@ class CertificateController extends Controller
             'snapshot_score' => $result['score'],
             'snapshot_stars' => $result['stars'],
             'level_completed_at' => $result['completed_at'],
-            'is_debug' => $request->user()->isDebugAdmin(),
         ]);
 
         try {
@@ -157,10 +156,6 @@ class CertificateController extends Controller
         abort_unless($user, 403);
         abort_unless(in_array($number, [1, 2, 3], true), 404);
         $level = Level::where('level_number', $number)->firstOrFail();
-
-        if ($user->isDebugAdmin()) {
-            return [$level, ['score' => 100, 'stars' => 3, 'completed_at' => now()]];
-        }
 
         $progress = UserLevelProgress::where('user_id', $user->id)
             ->where('level_id', $level->id)

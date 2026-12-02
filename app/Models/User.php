@@ -18,11 +18,6 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    public function isDebugAdmin(): bool
-    {
-        return $this->is_admin && $this->email === 'admin@admin.com';
-    }
-
     public function userLevelProgress(): HasMany
     {
         return $this->hasMany(UserLevelProgress::class);
@@ -43,7 +38,6 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'is_admin' => 'boolean',
         ];
     }
 }

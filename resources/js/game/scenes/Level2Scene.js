@@ -1,5 +1,4 @@
 import Phaser from 'phaser';
-import { enableDebugTeleport } from '../world/DebugTeleport.js';
 import { firefighterAnimations } from '../levels/level1/Level1Assets.js';
 import GameSceneBase, {
     MARKER_FRAME_NAMES,
@@ -33,7 +32,6 @@ import challenges, {
     isPlayerNearBurningFire,
     needsLevel2Water,
 } from '../levels/level2/Level2Challenges.js';
-import { skipLevel2Mission } from '../core/GameDebug.js';
 import {
     getWaterSprayNozzlePosition,
     playWaterSprayEffect,
@@ -47,8 +45,6 @@ export default class Level2Scene extends GameSceneBase {
         onLoadError,
         onStateChange = () => {},
         onAudio = () => {},
-        onDebugTeleport = () => {},
-        debugTeleportEnabled = false,
     }, settings = {}) {
         const sceneKey = settings.sceneKey ?? 'Level2Scene';
         const map = settings.map ?? level2Map;
@@ -66,8 +62,6 @@ export default class Level2Scene extends GameSceneBase {
             onLoadError,
             onStateChange,
             onAudio,
-            onDebugTeleport,
-            debugTeleportEnabled,
         });
         // Level 3 memakai kembali rendering, gerakan, pompa, dan animasi Level 2.
         this.definitions = settings.challenges ?? challenges;
@@ -77,8 +71,6 @@ export default class Level2Scene extends GameSceneBase {
         this.mapForegroundImage = settings.mapForegroundImage === undefined
             ? getLevel2MapForegroundImage(settings.sceneKey ?? 'Level2Scene')
             : settings.mapForegroundImage;
-        this.debugWorldToTile = settings.worldToTile ?? level2WorldToTile;
-        this.debugIsWalkable = settings.debugIsWalkable ?? this.isWalkable;
         this.challengeNumber = 1;
         this.sprays = 0;
         this.water = 0;
@@ -106,12 +98,6 @@ export default class Level2Scene extends GameSceneBase {
         this.drawMissionObjects();
         this.atmosphere = createMovingClouds(this, this.map);
         this.configureCamera();
-        if (this.debugTeleportEnabled) enableDebugTeleport(this, {
-            worldToTile: this.debugWorldToTile,
-            isWalkable: this.debugIsWalkable,
-            teleport: (column, row) => this.teleportForTesting(column, row),
-            onTeleport: this.onDebugTeleport,
-        });
         this.resetChallenge(1).then(() => this.onReady());
     }
 
@@ -434,37 +420,4 @@ export default class Level2Scene extends GameSceneBase {
         this.setPlayerIdle(checkpoint.direction ?? 'east');
     }
 
-    debugSnapshot() {
-        return structuredClone({
-            challenge: this.challengeNumber,
-            column: this.playerColumn,
-            row: this.playerRow,
-            direction: this.direction,
-            water: this.water,
-            sprays: this.sprays,
-        });
-    }
-
-    debugSkipMission() {
-        const result = skipLevel2Mission(this, this.definitions, this.map);
-        const position = this.positionPlayer(this.playerColumn, this.playerRow);
-        this.updateFires();
-        this.publishState();
-        this.followPlayer(position);
-        return result;
-    }
-
-    debugRestoreMission(snapshot) {
-        this.setChallenge(snapshot.challenge);
-        this.playerColumn = snapshot.column;
-        this.playerRow = snapshot.row;
-        this.direction = snapshot.direction;
-        this.water = snapshot.water;
-        this.sprays = snapshot.sprays;
-        const position = this.positionPlayer(snapshot.column, snapshot.row);
-        this.updateFires();
-        this.publishState();
-        this.setPlayerIdle(snapshot.direction);
-        this.followPlayer(position);
-    }
 }

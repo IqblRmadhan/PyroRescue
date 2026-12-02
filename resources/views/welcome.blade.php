@@ -50,6 +50,30 @@
                     <article><img src="{{ asset('assets/ui/concept-conditional.webp') }}" alt="" loading="lazy" width="80" height="80"><span>03 / MATERI PERCABANGAN</span><h3>Tentukan pilihanmu</h3><p>Gunakan kondisi untuk memilih jalan dan menyelamatkan bekantan dengan aman.</p></article>
                 </div>
             </section>
+            <section class="splash-certificate splash-container" id="sertifikat" aria-labelledby="certificate-title">
+                <div class="splash-certificate__preview" aria-hidden="true">
+                    <div class="splash-certificate__paper">
+                        <span class="splash-certificate__brand">PYRORESCUE</span>
+                        <small>SERTIFIKAT PENCAPAIAN</small>
+                        <strong>Jejak belajarmu<br>layak dibuktikan.</strong>
+                        <i></i>
+                        <div><span>Nilai</span><b>100%</b><span>Bintang</span><b>3 / 3</b></div>
+                        <em>QR</em>
+                    </div>
+                </div>
+                <div class="splash-certificate__copy">
+                    <span class="splash-kicker">BUKTI BELAJAR YANG DAPAT DIVERIFIKASI</span>
+                    <h2 id="certificate-title">Tuntaskan level.<br>Bawa pulang pencapaianmu.</h2>
+                    <p>Setelah menyelesaikan sebuah level, kamu dapat membeli sertifikat digital sebagai bukti bahwa materi Python telah dituntaskan. Sertifikat mencantumkan nama, level, kompetensi, nilai, bintang, dan tanggal penyelesaian.</p>
+                    <ol class="splash-certificate__steps">
+                        <li><span>01</span><div><strong>Selesaikan level</strong><small>Sertifikat baru tersedia setelah seluruh misi pada level tersebut selesai.</small></div></li>
+                        <li><span>02</span><div><strong>Konfirmasi nama dan pembayaran</strong><small>Periksa nama yang akan dicetak, lalu lakukan pembayaran Rp5.000 per level.</small></div></li>
+                        <li><span>03</span><div><strong>Unduh dan verifikasi</strong><small>Setiap sertifikat memiliki nomor unik dan QR untuk memeriksa keasliannya.</small></div></li>
+                    </ol>
+                    <div class="splash-certificate__note"><strong>Sepenuhnya opsional</strong><span>Membeli sertifikat tidak memengaruhi progres, nilai, atau akses ke level berikutnya.</span></div>
+                    <a class="splash-certificate__link" href="{{ auth()->check() ? route('certificates.index') : route('login') }}" @guest data-no-page-loader @endguest>{{ auth()->check() ? 'Lihat sertifikat saya' : 'Mulai belajar untuk mendapat sertifikat' }} <span aria-hidden="true">→</span></a>
+                </div>
+            </section>
         </div>
         <section class="splash-invite splash-container" aria-labelledby="invite-title"><div><span class="splash-kicker">GILIRANMU MENGAMBIL PERAN</span><h2 id="invite-title">Hutan menunggu pahlawan berikutnya.</h2><p>Mulai dari satu misi, satu baris kode, dan rasa ingin tahu.</p></div><a class="splash-button" href="{{ auth()->check() ? route('main-menu') : route('login') }}" @guest data-no-page-loader @endguest>{{ auth()->check() ? 'Lanjutkan Permainan →' : 'Mulai Petualangan →' }}</a></section>
     </main>

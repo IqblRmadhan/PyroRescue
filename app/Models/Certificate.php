@@ -9,7 +9,7 @@ class Certificate extends Model
 {
     protected $fillable = [
         'user_id', 'level_id', 'certificate_purchase_id', 'certificate_number',
-        'verification_code', 'recipient_name', 'score', 'stars', 'is_debug',
+        'verification_code', 'recipient_name', 'score', 'stars',
         'level_completed_at', 'issued_at',
     ];
 
@@ -18,7 +18,6 @@ class Certificate extends Model
         return [
             'score' => 'integer',
             'stars' => 'integer',
-            'is_debug' => 'boolean',
             'level_completed_at' => 'datetime',
             'issued_at' => 'datetime',
         ];

@@ -109,7 +109,6 @@ class MidtransService
                 'recipient_name' => $purchase->recipient_name,
                 'score' => $purchase->snapshot_score,
                 'stars' => $purchase->snapshot_stars,
-                'is_debug' => $purchase->is_debug,
                 'level_completed_at' => $purchase->level_completed_at,
                 'issued_at' => now(),
             ]

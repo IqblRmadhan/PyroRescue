@@ -1779,46 +1779,6 @@
 
 .game-settings-menu__item--exit > span { background: #813a3e; }
 
-.game-debug-footer {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 14px;
-    min-height: 42px;
-    margin-top: 8px;
-    padding: 6px 10px;
-    color: #d8e5e8;
-    border: 1px solid #47636b;
-    border-radius: 6px;
-    background: #172b33;
-    font: 600 12px/1.2 Arial, sans-serif;
-}
-
-.game-debug-footer > div {
-    display: flex;
-    gap: 7px;
-}
-
-.game-debug-footer button {
-    padding: 6px 12px;
-    color: #eff7f8;
-    border: 1px solid #6d858b;
-    border-radius: 4px;
-    background: #314a52;
-    font: 600 12px/1.2 Arial, sans-serif;
-    cursor: pointer;
-}
-
-.game-debug-footer button:hover:not(:disabled) { background: #405f69; }
-.game-debug-footer button:disabled { cursor: default; opacity: .45; }
-.game-debug-footer #debug-story-toggle { border-color: #c69055; background: #70462d; }
-.game-debug-footer #debug-story-toggle:hover { background: #8a5837; }
-.game-debug-footer #debug-story-toggle[aria-pressed='true'] { border-color: #77ad88; background: #315e43; }
-
-@media (max-width: 700px) {
-    .game-debug-footer { flex-direction: column; }
-    .game-debug-footer > div { flex-wrap: wrap; justify-content: center; }
-}
 
 .hint-button {
     display: grid;
@@ -2954,117 +2914,6 @@
     }
 }
 
-/* Tabel baca-saja untuk rekap data pengujian admin. */
-.research-data {
-    width: min(1440px, calc(100% - 32px));
-    min-height: calc(100vh - 96px);
-    margin: 0 auto;
-    padding: 42px 0 64px;
-}
-.research-data__header {
-    display: flex;
-    align-items: end;
-    justify-content: space-between;
-    gap: 24px;
-    margin-bottom: 22px;
-}
-.research-data__header h1 {
-    margin: 8px 0 6px;
-    color: #f8f1d8;
-    font: 800 clamp(30px, 4vw, 48px)/1.05 'Trebuchet MS', Arial, sans-serif;
-}
-.research-data__header p { margin: 0; color: #b9d0cb; }
-.research-data__count {
-    flex: 0 0 auto;
-    padding: 9px 14px;
-    color: #173b42;
-    border-radius: 999px;
-    background: #f6c75f;
-    font-weight: 800;
-}
-.research-data__panel {
-    overflow: hidden;
-    border: 1px solid #638d8f;
-    border-radius: 14px;
-    background: #f7f5e9;
-    box-shadow: 0 18px 45px #03151f80;
-}
-.research-data__table-wrap { overflow-x: auto; }
-.research-data__table {
-    width: 100%;
-    min-width: 1040px;
-    border-collapse: collapse;
-    color: #233d49;
-    font: 500 14px/1.45 'Trebuchet MS', Arial, sans-serif;
-}
-.research-data__table th {
-    padding: 13px 14px;
-    color: #f8f2d9;
-    background: #153f4b;
-    font-size: 12px;
-    letter-spacing: .055em;
-    text-align: left;
-    text-transform: uppercase;
-    white-space: nowrap;
-}
-.research-data__table td {
-    padding: 13px 14px;
-    border-bottom: 1px solid #d7ddd7;
-    vertical-align: middle;
-}
-.research-data__table tbody tr:nth-child(even) { background: #edf3ed; }
-.research-data__table tbody tr:hover { background: #e5efe8; }
-.research-data__table tbody tr:last-child td { border-bottom: 0; }
-.research-data__table td strong,
-.research-data__table td small { display: block; }
-.research-data__table td small { margin-top: 2px; color: #64777c; }
-.research-data__scores { white-space: nowrap; }
-.research-data__scores span { display: inline-block; margin-right: 8px; }
-.research-data__status {
-    display: inline-block;
-    padding: 4px 8px;
-    color: #26534b;
-    border: 1px solid #a9c7b8;
-    border-radius: 999px;
-    background: #e3f0e6;
-    font-size: 12px;
-    font-weight: 800;
-    white-space: nowrap;
-}
-.research-data__empty { color: #78878a; }
-.research-data__empty-state { padding: 42px !important; text-align: center; }
-.research-data__pagination { padding: 12px 14px; border-top: 1px solid #d7ddd7; }
-.research-data__note {
-    margin: 14px 2px 0;
-    color: #b9d0cb;
-    font-size: 13px;
-}
-.research-data__flash {
-    margin: 0 0 18px;
-    padding: 11px 14px;
-    color: #174d3e;
-    border: 1px solid #77ae94;
-    border-radius: 8px;
-    background: #e4f4e8;
-    font-weight: 700;
-}
-.research-data__delete {
-    padding: 7px 10px;
-    color: #8c271e;
-    border: 1px solid #d49a8d;
-    border-radius: 6px;
-    background: #fff1ed;
-    font: 800 12px/1.2 'Trebuchet MS', Arial, sans-serif;
-    white-space: nowrap;
-    cursor: pointer;
-}
-.research-data__delete:hover { color: #fff; border-color: #9f3126; background: #b73b2d; }
-.research-data__delete:focus-visible { outline: 3px solid #e6ad52; outline-offset: 2px; }
-
-@media (max-width: 720px) {
-    .research-data { width: min(100% - 20px, 1440px); padding-top: 28px; }
-    .research-data__header { align-items: flex-start; flex-direction: column; }
-}
 
 @media (min-width: 901px) and (max-height: 800px) {
     .game-prototype.game-workspace .game-header {
@@ -4760,11 +4609,6 @@
         aspect-ratio: 3 / 2;
     }
 
-    /* Footer debug mengambil ruang tambahan pada laptop pendek. Batasi PyroPad
-       berdasarkan tinggi viewport agar tidak menimpa tombol Run dan Hapus. */
-    .game-prototype.game-workspace.game-has-debug .panel-content > .code-editor-wrapper {
-        width: min(76%, 660px, calc((100dvh - 414px) * 1.5));
-    }
 
     .game-prototype.game-workspace .target-list--compact {
         grid-template-columns: repeat(2, minmax(0, 1fr));

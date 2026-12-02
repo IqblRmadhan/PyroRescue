@@ -1,6 +1,5 @@
 import Phaser from 'phaser';
 import { createLevel1Atmosphere } from '../levels/level1/Level1Atmosphere.js';
-import { enableDebugTeleport } from '../world/DebugTeleport.js';
 import { addFinishTile, getChallengeMarkerStyle, getMarkerTexture, showChallengeMarker } from '../world/MapMarkers.js';
 import { addPostLabel, addPumpLabel, registerMissionLabel } from '../world/PumpLabel.js';
 import GameSceneBase, {
@@ -28,7 +27,6 @@ import {
     tileToWorld,
     worldToTile,
 } from '../levels/level1/Level1Map.js';
-import { skipLevel1Mission } from '../core/GameDebug.js';
 
 const npcPost1Scale = 0.37;
 const npcPost2Scale = 0.4;
@@ -41,8 +39,6 @@ export default class Level1Scene extends GameSceneBase {
         onLoadError,
         onStateChange = () => {},
         onAudio = () => {},
-        onDebugTeleport = () => {},
-        debugTeleportEnabled = false,
     }) {
         super('Level1Scene', {
             map: level1Map,
@@ -56,8 +52,6 @@ export default class Level1Scene extends GameSceneBase {
             onLoadError,
             onStateChange,
             onAudio,
-            onDebugTeleport,
-            debugTeleportEnabled,
         });
         this.challengeNumber = 1;
         this.requiredWater = 3;
@@ -93,12 +87,6 @@ export default class Level1Scene extends GameSceneBase {
         this.drawMissionObjects();
         this.atmosphere = createLevel1Atmosphere(this);
         this.configureCamera();
-        if (this.debugTeleportEnabled) enableDebugTeleport(this, {
-            worldToTile,
-            isWalkable,
-            teleport: (column, row) => this.teleportForTesting(column, row),
-            onTeleport: this.onDebugTeleport,
-        });
         this.resetChallenge(1).then(() => this.onReady());
     }
 
@@ -640,38 +628,4 @@ export default class Level1Scene extends GameSceneBase {
         this.setPlayerIdle(this.direction);
     }
 
-    debugSnapshot() {
-        return structuredClone({
-            challenge: this.challengeNumber,
-            column: this.playerColumn,
-            row: this.playerRow,
-            direction: this.direction,
-            water: this.water,
-            postWater: this.postWater,
-            hasDeliveredWater: this.hasDeliveredWater,
-        });
-    }
-
-    debugSkipMission() {
-        const result = skipLevel1Mission(this);
-        const position = this.positionPlayer(this.playerColumn, this.playerRow);
-        this.setPlayerIdle(this.direction);
-        this.setChallenge(this.challengeNumber);
-        this.followPlayer(position);
-        return result;
-    }
-
-    debugRestoreMission(snapshot) {
-        this.challengeNumber = snapshot.challenge;
-        this.playerColumn = snapshot.column;
-        this.playerRow = snapshot.row;
-        this.direction = snapshot.direction;
-        this.water = snapshot.water;
-        this.postWater = snapshot.postWater;
-        this.hasDeliveredWater = snapshot.hasDeliveredWater;
-        const position = this.positionPlayer(snapshot.column, snapshot.row);
-        this.setChallenge(snapshot.challenge);
-        this.setPlayerIdle(snapshot.direction);
-        this.followPlayer(position);
-    }
 }
