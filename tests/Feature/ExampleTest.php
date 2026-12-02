@@ -14,6 +14,10 @@ class ExampleTest extends TestCase
     {
         $response = $this->get('/');
 
-        $response->assertStatus(200);
+        $response->assertStatus(200)
+            ->assertSee('Tuntaskan level.')
+            ->assertSee('Rp5.000 per level')
+            ->assertSee('QR untuk memeriksa keasliannya')
+            ->assertSee('Membeli sertifikat tidak memengaruhi progres');
     }
 }
