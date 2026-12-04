@@ -31,7 +31,6 @@ import {
     revealLevel3ObservationSmoke,
     shouldShowLevel3ObservationSmoke,
 } from '../levels/level3/Level3ObservationSmoke.js';
-import { skipLevel3Mission } from '../levels/level3/Level3Debug.js';
 
 // Bekantan yang menunggu tidak boleh menutup sprite pemadam (depth pemain = 9).
 const BEKANTAN_STATIC_DEPTH = 8.5;
@@ -44,19 +43,16 @@ export default class Level3Scene extends Level2Scene {
             mapForegroundImage: level3MapForegroundImage,
             mapShadowImage: level3MapShadowImage, isWalkable: isLevel3Walkable,
             tileToWorld: level3TileToWorld,
-            worldToTile: level3WorldToTile, debugIsWalkable: isLevel3Walkable,
         });
         this.mission = new Level3Mission();
         this.isWalkable = (column, row) => isLevel3Walkable(column, row)
             && (!this.isRouteFogTile(column, row) || !this.isRouteFogLocked());
         this.onCheckpoint = options.onCheckpoint ?? (() => {});
         this.onBranch = options.onBranch ?? (() => {});
-        this.onDebugTeleport = options.onDebugTeleport ?? (() => {});
         this.savedCheckpoint = options.savedCheckpoint;
         this.routeFogCleared = false;
         this.finalRescueDialogueShown = false;
         this.routeFogTransitionActive = false;
-        this.debugProgressActive = false;
     }
 
     createAnimations() {
@@ -100,20 +96,6 @@ export default class Level3Scene extends Level2Scene {
         this.pumpMarker = this.evaluationPumpMarker;
     }
 
-    teleportForTesting(column, row) {
-        this.tweens.killTweensOf(this.player);
-        const target = this.activeStep?.target;
-        const reachedObjective = target?.column === column && target?.row === row;
-        const position = this.positionPlayer(column, row);
-        this.mission.column = column;
-        this.mission.row = row;
-        this.setPlayerIdle(this.direction ?? 'east');
-        this.checkArrival();
-        this.updateFires();
-        this.publishState();
-        this.followPlayer(position);
-        return { reachedObjective };
-    }
 
     drawMissionObjects() {
         super.drawMissionObjects();
@@ -285,7 +267,7 @@ export default class Level3Scene extends Level2Scene {
             this.mission = new Level3Mission(challengeNumber);
             Object.assign(this.mission, { attempts, hintsUsed, column: this.playerColumn, row: this.playerRow });
             this.mission.saveCheckpoint();
-            if (!this.debugProgressActive) this.onCheckpoint(this.mission.checkpoint);
+            this.onCheckpoint(this.mission.checkpoint);
         }
         this.challengeNumber = challengeNumber;
         this.requiredWater = this.mission.requiredWater;
@@ -622,51 +604,4 @@ export default class Level3Scene extends Level2Scene {
         this.setPlayerIdle(this.isAt(this.map.start) ? this.map.start.direction : 'north');
     }
 
-    enableDebugProgress() {
-        this.debugProgressActive = true;
-    }
-
-    debugSnapshot() {
-        return this.mission.snapshot();
-    }
-
-    debugSkipMission() {
-        this.enableDebugProgress();
-        const result = skipLevel3Mission(this.mission);
-        const m = this.mission;
-        this.playerColumn = m.column;
-        this.playerRow = m.row;
-        this.water = m.water;
-        this.sprays = m.sprays[m.fireNumber];
-        const position = this.positionPlayer(m.column, m.row);
-        this.routeFogCleared = m.rescued.length === 3;
-        if (this.routeFogCleared) this.routeFog?.setAlpha(0).setVisible(false);
-        this.updateFires();
-        this.publishState();
-        this.followPlayer(position);
-        return result;
-    }
-
-    debugRestoreMission(snapshot) {
-        this.enableDebugProgress();
-        this.mission = new Level3Mission(snapshot.challenge, snapshot);
-        const m = this.mission;
-        this.playerColumn = m.column;
-        this.playerRow = m.row;
-        this.water = m.water;
-        this.sprays = m.sprays[m.fireNumber];
-        this.routeFogCleared = m.rescued.length === 3;
-        this.finalRescueDialogueShown = this.routeFogCleared;
-        const position = this.positionPlayer(m.column, m.row);
-        this.setChallenge(m.challenge);
-        if (this.routeFogCleared) {
-            this.routeFog?.setAlpha(0).setVisible(false);
-        } else {
-            this.routeFog?.setAlpha(1).setVisible(this.isRouteFogLocked());
-            this.routeFog?.transitionTo?.(m.challenge >= 3 ? 'upper-right' : 'lower', 0);
-        }
-        this.updateFires();
-        this.publishState();
-        this.followPlayer(position);
-    }
 }

@@ -33,8 +33,6 @@ export default class GameSceneBase extends Phaser.Scene {
         onLoadError,
         onStateChange = () => {},
         onAudio = () => {},
-        onDebugTeleport = () => {},
-        debugTeleportEnabled = false,
     } = {}) {
         super(sceneKey);
         this.map = map;
@@ -47,8 +45,6 @@ export default class GameSceneBase extends Phaser.Scene {
         this.onLoadError = onLoadError;
         this.onStateChange = onStateChange;
         this.onAudio = onAudio;
-        this.onDebugTeleport = onDebugTeleport;
-        this.debugTeleportEnabled = debugTeleportEnabled;
     }
 
     registerAssetFrames(assets) {
@@ -188,14 +184,6 @@ export default class GameSceneBase extends Phaser.Scene {
         this.setPlayerIdle(direction);
         this.publishState();
         return true;
-    }
-
-    teleportForTesting(column, row) {
-        this.tweens.killTweensOf(this.player);
-        const position = this.positionPlayer(column, row);
-        this.setPlayerIdle(this.direction ?? this.defaultDirection);
-        this.publishState();
-        this.followPlayer(position);
     }
 
     playPlayerAnimation(name) {

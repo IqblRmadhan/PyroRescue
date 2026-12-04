@@ -41,9 +41,9 @@
                 @foreach([1 => ['Tepi Sungai Terbakar', 'Variabel dan operator penugasan', 'VAR'], 2 => ['Hutan Gambut Berasap', 'Perulangan for dan range', 'LOOP'], 3 => ['Suaka Bekantan', 'Percabangan dan logika Python', 'IF']] as $number => [$title, $material, $mark])
                     @php
                         $certificate = $certificates->get($number);
-                        $available = $levels[$number]['completed'] || $player->isDebugAdmin();
-                        $score = $player->isDebugAdmin() ? 100 : $levels[$number]['score'];
-                        $stars = $player->isDebugAdmin() ? 3 : $levels[$number]['stars'];
+                        $available = $levels[$number]['completed'];
+                        $score = $levels[$number]['score'];
+                        $stars = $levels[$number]['stars'];
                     @endphp
                     <article class="certificate-card certificate-card--catalog {{ $certificate ? 'is-issued' : ($available ? 'is-ready' : 'is-locked') }}">
                         <div class="certificate-card__topline">

@@ -17,11 +17,6 @@ class UserLevelProgress extends Model
         'completed_challenges',
         'stars',
         'score',
-        'play_seconds',
-        'run_attempts',
-        'mistake_count',
-        'hints_used',
-        'last_played_at',
         'level3_checkpoint',
     ];
 
@@ -32,11 +27,6 @@ class UserLevelProgress extends Model
             'completed_challenges' => 'integer',
             'stars' => 'integer',
             'score' => 'integer',
-            'play_seconds' => 'integer',
-            'run_attempts' => 'integer',
-            'mistake_count' => 'integer',
-            'hints_used' => 'integer',
-            'last_played_at' => 'datetime',
             'level3_checkpoint' => 'array',
         ];
     }

@@ -13,7 +13,6 @@ class Level3CheckpointController extends Controller
     public function store(Request $request)
     {
         if (!$request->user()) return response()->json(['saved' => false, 'guest' => true]);
-        abort_if($request->user()->isDebugAdmin(), 403);
         abort_unless(PlayerProgress::canPlay($request->user(), 3), 403);
 
         $data = $request->validate([

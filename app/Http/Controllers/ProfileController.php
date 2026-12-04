@@ -44,8 +44,7 @@ class ProfileController extends Controller
         abort_unless($user, 403);
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id),
-                $user->isDebugAdmin() ? Rule::in(['admin@admin.com']) : Rule::notIn(['admin@admin.com'])],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
         ]);
         $user->update($data);
 

@@ -15,7 +15,7 @@ class PlayerProgress
             $record = $records?->get($number);
             $completed = $record?->status === 'completed';
             $levels[$number] = [
-                'unlocked' => $user ? ($user->isDebugAdmin() || $previousCompleted) : $number === 1,
+                'unlocked' => $user ? $previousCompleted : $number === 1,
                 'completed' => $completed,
                 'challenges' => $completed ? $totalChallenges : ($record?->completed_challenges ?? 0),
                 'total_challenges' => $totalChallenges,

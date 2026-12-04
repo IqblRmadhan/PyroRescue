@@ -19,9 +19,6 @@
             <a href="{{ route('profile') }}" @class(['is-current' => $navCurrent === 'profile']) @if($navCurrent === 'adventure') data-no-page-loader @endif>Profil pemain</a>
             <a href="{{ route('certificates.index') }}" @class(['is-current' => $navCurrent === 'certificates'])>Sertifikat</a>
         @endif
-        @if($navPlayer?->isDebugAdmin())
-            <a href="{{ route('admin.research-data') }}" @class(['is-current' => $navCurrent === 'research-data'])>Data Pengujian</a>
-        @endif
     </nav>
     <div class="adventure-account">
         <div class="menu-music-control">

@@ -16,7 +16,6 @@ import '../css/certificate-refresh.css';
 import { initPageLoader, waitForStoryImages } from './ui/PageLoader.js';
 import { initMenuMusic } from './game/audio/MenuMusic.js';
 import { initPlayerPreferences } from './game/ui/PlayerPreferences.js';
-import { readDebugStoryDisabled } from './game/ui/DebugStoryPreference.js';
 
 initPlayerPreferences();
 
@@ -118,15 +117,7 @@ if (isGamePage) {
     })();
 
     const storyElement = document.getElementById('level-story');
-    const gameContainer = document.getElementById('game-container');
-    const skipDisabledAdminStory = gameContainer?.dataset.debugAdmin === 'true'
-        && readDebugStoryDisabled();
-
-    if (storyElement && skipDisabledAdminStory) {
-        storyElement.hidden = true;
-        document.getElementById('prototype-page').removeAttribute('inert');
-        startGame();
-    } else if (storyElement) {
+    if (storyElement) {
         import('./game/ui/StoryIntro.js')
             .then(({ default: StoryIntro }) => {
                 storyElement.classList.add('story-entering');

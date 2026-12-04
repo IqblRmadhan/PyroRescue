@@ -35,11 +35,6 @@ return [
         ],
     ],
 
-    'elevenlabs' => [
-        'key' => env('ELEVENLABS_API_KEY'),
-        'ca_bundle' => env('ELEVENLABS_CA_BUNDLE'),
-    ],
-
     'midtrans' => [
         'server_key' => env('MIDTRANS_SERVER_KEY'),
         'client_key' => env('MIDTRANS_CLIENT_KEY'),

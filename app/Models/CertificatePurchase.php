@@ -10,7 +10,7 @@ class CertificatePurchase extends Model
 {
     protected $fillable = [
         'user_id', 'level_id', 'order_id', 'recipient_name', 'amount',
-        'snapshot_score', 'snapshot_stars', 'level_completed_at', 'is_debug',
+        'snapshot_score', 'snapshot_stars', 'level_completed_at',
         'status', 'snap_token', 'payment_type', 'paid_at', 'midtrans_response',
     ];
 
@@ -21,7 +21,6 @@ class CertificatePurchase extends Model
             'snapshot_score' => 'integer',
             'snapshot_stars' => 'integer',
             'level_completed_at' => 'datetime',
-            'is_debug' => 'boolean',
             'paid_at' => 'datetime',
             'midtrans_response' => 'array',
         ];

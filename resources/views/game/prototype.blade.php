@@ -90,7 +90,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @include('partials.favicon')
 </head>
-<body class="game-prototype game-workspace game-scale-80 is-page-loading{{ $isLevel3 ? ' game-level3' : '' }}{{ ($isDebugAdmin ?? false) ? ' game-has-debug' : '' }}" data-audio-base-url="{{ asset('assets/audio') }}" style="--icon-sheet: url('{{ asset('assets/ui/icons.webp') }}')">
+<body class="game-prototype game-workspace game-scale-80 is-page-loading{{ $isLevel3 ? ' game-level3' : '' }}" data-audio-base-url="{{ asset('assets/audio') }}" style="--icon-sheet: url('{{ asset('assets/ui/icons.webp') }}')">
     @include('partials.page-loader')
     <section id="level-story" class="level-story" role="dialog" aria-modal="true" aria-labelledby="story-title" inert
              data-game-page="prototype-page" data-level-number="{{ $levelNumber }}">
@@ -165,13 +165,11 @@
                 </div>
 
                 <div id="game-container" role="img"
-                     aria-label="Peta hutan Kalimantan. Gunakan tombol zoom atau cubit dua jari untuk mengatur tampilan peta. Geser untuk menggeser peta; kamera mengikuti pemadam saat kode dijalankan.@if($isDebugAdmin ?? false) Untuk pengujian, tahan Control lalu klik petak jalan untuk teleport.@endif"
+                     aria-label="Peta hutan Kalimantan. Gunakan tombol zoom atau cubit dua jari untuk mengatur tampilan peta. Geser untuk menggeser peta; kamera mengikuti pemadam saat kode dijalankan."
                      data-level="{{ $levelNumber }}" data-asset-base-url="{{ asset('assets') }}"
-                     data-debug-admin="{{ ($isDebugAdmin ?? false) ? 'true' : 'false' }}"
                      data-has-account="{{ ($saveProgress ?? false) ? 'true' : 'false' }}"
-                     data-progress-url="{{ ($saveProgress ?? false) && !($isDebugAdmin ?? false) ? route('progress.challenge') : '' }}"
-                     data-activity-url="{{ ($saveProgress ?? false) && !($isDebugAdmin ?? false) ? route('progress.activity') : '' }}"
-                     data-checkpoint-url="{{ $isLevel3 && ($saveProgress ?? false) && !($isDebugAdmin ?? false) ? route('progress.level3-checkpoint') : '' }}"
+                     data-progress-url="{{ ($saveProgress ?? false) ? route('progress.challenge') : '' }}"
+                     data-checkpoint-url="{{ $isLevel3 && ($saveProgress ?? false) ? route('progress.level3-checkpoint') : '' }}"
                      data-level3-checkpoint="{{ json_encode($level3Checkpoint ?? null) }}"
                      data-earned-achievements="{{ json_encode($earnedAchievementKeys ?? []) }}"
                      data-resume-challenge="{{ $resumeChallenge ?? 1 }}"></div>
@@ -328,18 +326,6 @@
             </button>
         </footer>
 
-        @if($isDebugAdmin ?? false)
-        <footer class="game-debug-footer" aria-label="Kontrol debug Level {{ $levelNumber }}">
-            <span>Debug Level {{ $levelNumber }} · progres tidak disimpan</span>
-            <div>
-                <button id="debug-story-toggle" type="button" aria-pressed="false">Nonaktifkan Cerita</button>
-                <button id="debug-previous-mission" type="button" title="Kembali satu misi tanpa mengubah pengaturan cerita" disabled>Sebelumnya</button>
-                <button id="debug-next-mission" type="button" title="Maju satu misi tanpa mengubah pengaturan cerita" disabled>Berikutnya</button>
-                <button id="debug-skip-challenge" type="button" title="Selesaikan challenge aktif tanpa mengubah pengaturan cerita" disabled>Lewati Challenge</button>
-                <button id="debug-answer" type="button" disabled>Jawab</button>
-            </div>
-        </footer>
-        @endif
 
         <noscript>Aktifkan JavaScript untuk menampilkan area game.</noscript>
     </div>
@@ -500,7 +486,7 @@
                         <a id="next-level-link" href="{{ route('game.level'.($levelNumber + 1)) }}" data-level-entry="{{ $levelNumber + 1 }}" data-requires-save>Lanjut Level {{ $levelNumber + 1 }} <span aria-hidden="true">&rarr;</span></a>
                     @endif
                     @if($saveProgress ?? false)
-                        <a class="result-certificate-link" href="{{ route('certificates.checkout', $levelNumber) }}" @if(!($isDebugAdmin ?? false)) data-requires-save @endif>Sertifikat Level {{ $levelNumber }}</a>
+                        <a class="result-certificate-link" href="{{ route('certificates.checkout', $levelNumber) }}" data-requires-save>Sertifikat Level {{ $levelNumber }}</a>
                     @endif
                     <button id="result-replay" type="button">Main Lagi</button>
                     <a href="{{ route('main-menu') }}">Menu Utama</a>
